@@ -1,0 +1,451 @@
+{
+ "ClassName": "Folder",
+ "Children": [
+  {
+   "Name": "ElectricalPanel",
+   "ClassName": "Model",
+   "Children": [
+    {
+     "Name": "PanelBody",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       8,
+       7,
+       1.6
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         114,
+         4.5,
+         -127.6
+        ],
+        "orientation": [
+         [
+          1.0,
+          0,
+          0.0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          -0.0,
+          0,
+          1.0
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        70,
+        74,
+        70
+       ]
+      },
+      "Material": "DiamondPlate",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": true,
+      "CanQuery": true,
+      "CanTouch": false,
+      "CastShadow": true
+     }
+    },
+    {
+     "Name": "FuseSlot1",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       0.9,
+       1.6,
+       0.4
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         111.0,
+         5,
+         -126.65
+        ],
+        "orientation": [
+         [
+          1,
+          0,
+          0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          0,
+          0,
+          1
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        60,
+        30,
+        30
+       ]
+      },
+      "Material": "Neon",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "CastShadow": true
+     },
+     "attributes": {
+      "SlotIndex": 1
+     }
+    },
+    {
+     "Name": "FuseSlot2",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       0.9,
+       1.6,
+       0.4
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         112.5,
+         5,
+         -126.65
+        ],
+        "orientation": [
+         [
+          1,
+          0,
+          0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          0,
+          0,
+          1
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        60,
+        30,
+        30
+       ]
+      },
+      "Material": "Neon",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "CastShadow": true
+     },
+     "attributes": {
+      "SlotIndex": 2
+     }
+    },
+    {
+     "Name": "FuseSlot3",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       0.9,
+       1.6,
+       0.4
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         114.0,
+         5,
+         -126.65
+        ],
+        "orientation": [
+         [
+          1,
+          0,
+          0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          0,
+          0,
+          1
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        60,
+        30,
+        30
+       ]
+      },
+      "Material": "Neon",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "CastShadow": true
+     },
+     "attributes": {
+      "SlotIndex": 3
+     }
+    },
+    {
+     "Name": "FuseSlot4",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       0.9,
+       1.6,
+       0.4
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         115.5,
+         5,
+         -126.65
+        ],
+        "orientation": [
+         [
+          1,
+          0,
+          0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          0,
+          0,
+          1
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        60,
+        30,
+        30
+       ]
+      },
+      "Material": "Neon",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "CastShadow": true
+     },
+     "attributes": {
+      "SlotIndex": 4
+     }
+    },
+    {
+     "Name": "FuseSlot5",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       0.9,
+       1.6,
+       0.4
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         117.0,
+         5,
+         -126.65
+        ],
+        "orientation": [
+         [
+          1,
+          0,
+          0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          0,
+          0,
+          1
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        60,
+        30,
+        30
+       ]
+      },
+      "Material": "Neon",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "CastShadow": true
+     },
+     "attributes": {
+      "SlotIndex": 5
+     }
+    },
+    {
+     "Name": "Lever",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       0.6,
+       2.2,
+       0.6
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         117.2,
+         3.1,
+         -126.6
+        ],
+        "orientation": [
+         [
+          1.0,
+          0,
+          0.0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          -0.0,
+          0,
+          1.0
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        84,
+        88,
+        92
+       ]
+      },
+      "Material": "Metal",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": true,
+      "CanQuery": true,
+      "CanTouch": false,
+      "CastShadow": true
+     }
+    },
+    {
+     "Name": "InteractPoint",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       1,
+       1,
+       1
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         114,
+         3,
+         -124.1
+        ],
+        "orientation": [
+         [
+          1.0,
+          0,
+          0.0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          -0.0,
+          0,
+          1.0
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        255,
+        255,
+        255
+       ]
+      },
+      "Material": "SmoothPlastic",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "CastShadow": true,
+      "Transparency": 1
+     }
+    }
+   ],
+   "attributes": {
+    "Powered": false
+   },
+   "Properties": {
+    "Tags": [
+     "ElectricalPanel"
+    ]
+   }
+  }
+ ]
+}

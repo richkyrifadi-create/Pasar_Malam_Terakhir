@@ -1,0 +1,605 @@
+{
+ "ClassName": "Folder",
+ "Children": [
+  {
+   "Name": "FS_ENT_1",
+   "ClassName": "Part",
+   "Properties": {
+    "Anchored": true,
+    "Size": [
+     1,
+     1.6,
+     1
+    ],
+    "CFrame": {
+     "CFrame": {
+      "position": [
+       -24,
+       3.9,
+       113
+      ],
+      "orientation": [
+       [
+        1,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        0
+       ],
+       [
+        0,
+        0,
+        1
+       ]
+      ]
+     }
+    },
+    "Color": {
+     "Color3uint8": [
+      255,
+      210,
+      40
+     ]
+    },
+    "Material": "Neon",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CanCollide": false,
+    "CanQuery": false,
+    "CanTouch": false,
+    "CastShadow": true,
+    "Transparency": 0.3,
+    "Tags": [
+     "FuseSpawn"
+    ]
+   },
+   "attributes": {
+    "SpawnId": "FS_ENT_1",
+    "Zone": "Entrance"
+   }
+  },
+  {
+   "Name": "FS_ENT_2",
+   "ClassName": "Part",
+   "Properties": {
+    "Anchored": true,
+    "Size": [
+     1,
+     1.6,
+     1
+    ],
+    "CFrame": {
+     "CFrame": {
+      "position": [
+       36,
+       1,
+       104
+      ],
+      "orientation": [
+       [
+        1,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        0
+       ],
+       [
+        0,
+        0,
+        1
+       ]
+      ]
+     }
+    },
+    "Color": {
+     "Color3uint8": [
+      255,
+      210,
+      40
+     ]
+    },
+    "Material": "Neon",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CanCollide": false,
+    "CanQuery": false,
+    "CanTouch": false,
+    "CastShadow": true,
+    "Transparency": 0.3,
+    "Tags": [
+     "FuseSpawn"
+    ]
+   },
+   "attributes": {
+    "SpawnId": "FS_ENT_2",
+    "Zone": "Entrance"
+   }
+  },
+  {
+   "Name": "FS_FOOD_1",
+   "ClassName": "Part",
+   "Properties": {
+    "Anchored": true,
+    "Size": [
+     1,
+     1.6,
+     1
+    ],
+    "CFrame": {
+     "CFrame": {
+      "position": [
+       -134,
+       1,
+       12
+      ],
+      "orientation": [
+       [
+        1,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        0
+       ],
+       [
+        0,
+        0,
+        1
+       ]
+      ]
+     }
+    },
+    "Color": {
+     "Color3uint8": [
+      255,
+      210,
+      40
+     ]
+    },
+    "Material": "Neon",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CanCollide": false,
+    "CanQuery": false,
+    "CanTouch": false,
+    "CastShadow": true,
+    "Transparency": 0.3,
+    "Tags": [
+     "FuseSpawn"
+    ]
+   },
+   "attributes": {
+    "SpawnId": "FS_FOOD_1",
+    "Zone": "FoodStreet"
+   }
+  },
+  {
+   "Name": "FS_FOOD_2",
+   "ClassName": "Part",
+   "Properties": {
+    "Anchored": true,
+    "Size": [
+     1,
+     1.6,
+     1
+    ],
+    "CFrame": {
+     "CFrame": {
+      "position": [
+       -104,
+       1,
+       -50
+      ],
+      "orientation": [
+       [
+        1,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        0
+       ],
+       [
+        0,
+        0,
+        1
+       ]
+      ]
+     }
+    },
+    "Color": {
+     "Color3uint8": [
+      255,
+      210,
+      40
+     ]
+    },
+    "Material": "Neon",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CanCollide": false,
+    "CanQuery": false,
+    "CanTouch": false,
+    "CastShadow": true,
+    "Transparency": 0.3,
+    "Tags": [
+     "FuseSpawn"
+    ]
+   },
+   "attributes": {
+    "SpawnId": "FS_FOOD_2",
+    "Zone": "FoodStreet"
+   }
+  },
+  {
+   "Name": "FS_CARN_1",
+   "ClassName": "Part",
+   "Properties": {
+    "Anchored": true,
+    "Size": [
+     1,
+     1.6,
+     1
+    ],
+    "CFrame": {
+     "CFrame": {
+      "position": [
+       -15,
+       1.8,
+       47
+      ],
+      "orientation": [
+       [
+        1,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        0
+       ],
+       [
+        0,
+        0,
+        1
+       ]
+      ]
+     }
+    },
+    "Color": {
+     "Color3uint8": [
+      255,
+      210,
+      40
+     ]
+    },
+    "Material": "Neon",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CanCollide": false,
+    "CanQuery": false,
+    "CanTouch": false,
+    "CastShadow": true,
+    "Transparency": 0.3,
+    "Tags": [
+     "FuseSpawn"
+    ]
+   },
+   "attributes": {
+    "SpawnId": "FS_CARN_1",
+    "Zone": "Carnival"
+   }
+  },
+  {
+   "Name": "FS_CARN_2",
+   "ClassName": "Part",
+   "Properties": {
+    "Anchored": true,
+    "Size": [
+     1,
+     1.6,
+     1
+    ],
+    "CFrame": {
+     "CFrame": {
+      "position": [
+       22,
+       1,
+       -15
+      ],
+      "orientation": [
+       [
+        1,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        0
+       ],
+       [
+        0,
+        0,
+        1
+       ]
+      ]
+     }
+    },
+    "Color": {
+     "Color3uint8": [
+      255,
+      210,
+      40
+     ]
+    },
+    "Material": "Neon",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CanCollide": false,
+    "CanQuery": false,
+    "CanTouch": false,
+    "CastShadow": true,
+    "Transparency": 0.3,
+    "Tags": [
+     "FuseSpawn"
+    ]
+   },
+   "attributes": {
+    "SpawnId": "FS_CARN_2",
+    "Zone": "Carnival"
+   }
+  },
+  {
+   "Name": "FS_FERRIS_1",
+   "ClassName": "Part",
+   "Properties": {
+    "Anchored": true,
+    "Size": [
+     1,
+     1.6,
+     1
+    ],
+    "CFrame": {
+     "CFrame": {
+      "position": [
+       -10,
+       2,
+       -82
+      ],
+      "orientation": [
+       [
+        1,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        0
+       ],
+       [
+        0,
+        0,
+        1
+       ]
+      ]
+     }
+    },
+    "Color": {
+     "Color3uint8": [
+      255,
+      210,
+      40
+     ]
+    },
+    "Material": "Neon",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CanCollide": false,
+    "CanQuery": false,
+    "CanTouch": false,
+    "CastShadow": true,
+    "Transparency": 0.3,
+    "Tags": [
+     "FuseSpawn"
+    ]
+   },
+   "attributes": {
+    "SpawnId": "FS_FERRIS_1",
+    "Zone": "FerrisWheel"
+   }
+  },
+  {
+   "Name": "FS_FERRIS_2",
+   "ClassName": "Part",
+   "Properties": {
+    "Anchored": true,
+    "Size": [
+     1,
+     1.6,
+     1
+    ],
+    "CFrame": {
+     "CFrame": {
+      "position": [
+       -45,
+       1,
+       -100
+      ],
+      "orientation": [
+       [
+        1,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        0
+       ],
+       [
+        0,
+        0,
+        1
+       ]
+      ]
+     }
+    },
+    "Color": {
+     "Color3uint8": [
+      255,
+      210,
+      40
+     ]
+    },
+    "Material": "Neon",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CanCollide": false,
+    "CanQuery": false,
+    "CanTouch": false,
+    "CastShadow": true,
+    "Transparency": 0.3,
+    "Tags": [
+     "FuseSpawn"
+    ]
+   },
+   "attributes": {
+    "SpawnId": "FS_FERRIS_2",
+    "Zone": "FerrisWheel"
+   }
+  },
+  {
+   "Name": "FS_YARD_1",
+   "ClassName": "Part",
+   "Properties": {
+    "Anchored": true,
+    "Size": [
+     1,
+     1.6,
+     1
+    ],
+    "CFrame": {
+     "CFrame": {
+      "position": [
+       106,
+       1,
+       -10
+      ],
+      "orientation": [
+       [
+        1,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        0
+       ],
+       [
+        0,
+        0,
+        1
+       ]
+      ]
+     }
+    },
+    "Color": {
+     "Color3uint8": [
+      255,
+      210,
+      40
+     ]
+    },
+    "Material": "Neon",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CanCollide": false,
+    "CanQuery": false,
+    "CanTouch": false,
+    "CastShadow": true,
+    "Transparency": 0.3,
+    "Tags": [
+     "FuseSpawn"
+    ]
+   },
+   "attributes": {
+    "SpawnId": "FS_YARD_1",
+    "Zone": "CartYard"
+   }
+  },
+  {
+   "Name": "FS_YARD_2",
+   "ClassName": "Part",
+   "Properties": {
+    "Anchored": true,
+    "Size": [
+     1,
+     1.6,
+     1
+    ],
+    "CFrame": {
+     "CFrame": {
+      "position": [
+       120,
+       1,
+       50
+      ],
+      "orientation": [
+       [
+        1,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        0
+       ],
+       [
+        0,
+        0,
+        1
+       ]
+      ]
+     }
+    },
+    "Color": {
+     "Color3uint8": [
+      255,
+      210,
+      40
+     ]
+    },
+    "Material": "Neon",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CanCollide": false,
+    "CanQuery": false,
+    "CanTouch": false,
+    "CastShadow": true,
+    "Transparency": 0.3,
+    "Tags": [
+     "FuseSpawn"
+    ]
+   },
+   "attributes": {
+    "SpawnId": "FS_YARD_2",
+    "Zone": "CartYard"
+   }
+  }
+ ]
+}

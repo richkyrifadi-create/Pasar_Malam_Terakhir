@@ -1,0 +1,5534 @@
+{
+ "ClassName": "Folder",
+ "Children": [
+  {
+   "Name": "Locker01",
+   "ClassName": "Model",
+   "Children": [
+    {
+     "Name": "Body",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       4,
+       8,
+       3
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         -29,
+         4.0,
+         104
+        ],
+        "orientation": [
+         [
+          0.0,
+          0,
+          -1.0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          1.0,
+          0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        60,
+        78,
+        66
+       ]
+      },
+      "Material": "CorrodedMetal",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": true,
+      "CanQuery": true,
+      "CanTouch": false,
+      "CastShadow": true
+     }
+    },
+    {
+     "Name": "Door",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       3.4,
+       7,
+       0.2
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         -27.4,
+         4.0,
+         104.0
+        ],
+        "orientation": [
+         [
+          0.0,
+          0,
+          -1.0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          1.0,
+          0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        84,
+        88,
+        92
+       ]
+      },
+      "Material": "CorrodedMetal",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": true,
+      "CanQuery": true,
+      "CanTouch": false,
+      "CastShadow": true
+     }
+    },
+    {
+     "Name": "HidePoint",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       1,
+       1,
+       1
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         -29,
+         3,
+         104
+        ],
+        "orientation": [
+         [
+          0.0,
+          0,
+          -1.0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          1.0,
+          0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        255,
+        255,
+        255
+       ]
+      },
+      "Material": "SmoothPlastic",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "CastShadow": true,
+      "Transparency": 1
+     }
+    },
+    {
+     "Name": "ExitPoint",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       1,
+       1,
+       1
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         -25.0,
+         3,
+         104.0
+        ],
+        "orientation": [
+         [
+          0.0,
+          0,
+          -1.0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          1.0,
+          0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        255,
+        255,
+        255
+       ]
+      },
+      "Material": "SmoothPlastic",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "CastShadow": true,
+      "Transparency": 1
+     }
+    }
+   ],
+   "attributes": {
+    "SpotType": "Locker",
+    "SpotId": "HIDE_01",
+    "Capacity": 1
+   },
+   "Properties": {
+    "Tags": [
+     "HidingSpot"
+    ]
+   }
+  },
+  {
+   "Name": "Locker02",
+   "ClassName": "Model",
+   "Children": [
+    {
+     "Name": "Body",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       4,
+       8,
+       3
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         80,
+         4.0,
+         -126
+        ],
+        "orientation": [
+         [
+          -1.0,
+          0,
+          0.0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          -0.0,
+          0,
+          -1.0
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        60,
+        78,
+        66
+       ]
+      },
+      "Material": "CorrodedMetal",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": true,
+      "CanQuery": true,
+      "CanTouch": false,
+      "CastShadow": true
+     }
+    },
+    {
+     "Name": "Door",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       3.4,
+       7,
+       0.2
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         80.0,
+         4.0,
+         -124.4
+        ],
+        "orientation": [
+         [
+          -1.0,
+          0,
+          0.0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          -0.0,
+          0,
+          -1.0
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        84,
+        88,
+        92
+       ]
+      },
+      "Material": "CorrodedMetal",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": true,
+      "CanQuery": true,
+      "CanTouch": false,
+      "CastShadow": true
+     }
+    },
+    {
+     "Name": "HidePoint",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       1,
+       1,
+       1
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         80,
+         3,
+         -126
+        ],
+        "orientation": [
+         [
+          -1.0,
+          0,
+          0.0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          -0.0,
+          0,
+          -1.0
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        255,
+        255,
+        255
+       ]
+      },
+      "Material": "SmoothPlastic",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "CastShadow": true,
+      "Transparency": 1
+     }
+    },
+    {
+     "Name": "ExitPoint",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       1,
+       1,
+       1
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         80.0,
+         3,
+         -122.0
+        ],
+        "orientation": [
+         [
+          -1.0,
+          0,
+          0.0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          -0.0,
+          0,
+          -1.0
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        255,
+        255,
+        255
+       ]
+      },
+      "Material": "SmoothPlastic",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "CastShadow": true,
+      "Transparency": 1
+     }
+    }
+   ],
+   "attributes": {
+    "SpotType": "Locker",
+    "SpotId": "HIDE_02",
+    "Capacity": 1
+   },
+   "Properties": {
+    "Tags": [
+     "HidingSpot"
+    ]
+   }
+  },
+  {
+   "Name": "Locker03",
+   "ClassName": "Model",
+   "Children": [
+    {
+     "Name": "Body",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       4,
+       8,
+       3
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         92,
+         4.0,
+         -101
+        ],
+        "orientation": [
+         [
+          1.0,
+          0,
+          0.0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          -0.0,
+          0,
+          1.0
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        60,
+        78,
+        66
+       ]
+      },
+      "Material": "CorrodedMetal",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": true,
+      "CanQuery": true,
+      "CanTouch": false,
+      "CastShadow": true
+     }
+    },
+    {
+     "Name": "Door",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       3.4,
+       7,
+       0.2
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         92.0,
+         4.0,
+         -102.6
+        ],
+        "orientation": [
+         [
+          1.0,
+          0,
+          0.0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          -0.0,
+          0,
+          1.0
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        84,
+        88,
+        92
+       ]
+      },
+      "Material": "CorrodedMetal",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": true,
+      "CanQuery": true,
+      "CanTouch": false,
+      "CastShadow": true
+     }
+    },
+    {
+     "Name": "HidePoint",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       1,
+       1,
+       1
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         92,
+         3,
+         -101
+        ],
+        "orientation": [
+         [
+          1.0,
+          0,
+          0.0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          -0.0,
+          0,
+          1.0
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        255,
+        255,
+        255
+       ]
+      },
+      "Material": "SmoothPlastic",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "CastShadow": true,
+      "Transparency": 1
+     }
+    },
+    {
+     "Name": "ExitPoint",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       1,
+       1,
+       1
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         92.0,
+         3,
+         -105.0
+        ],
+        "orientation": [
+         [
+          1.0,
+          0,
+          0.0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          -0.0,
+          0,
+          1.0
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        255,
+        255,
+        255
+       ]
+      },
+      "Material": "SmoothPlastic",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "CastShadow": true,
+      "Transparency": 1
+     }
+    }
+   ],
+   "attributes": {
+    "SpotType": "Locker",
+    "SpotId": "HIDE_03",
+    "Capacity": 1
+   },
+   "Properties": {
+    "Tags": [
+     "HidingSpot"
+    ]
+   }
+  },
+  {
+   "Name": "Locker04",
+   "ClassName": "Model",
+   "Children": [
+    {
+     "Name": "Body",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       4,
+       8,
+       3
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         36,
+         4.0,
+         15
+        ],
+        "orientation": [
+         [
+          0.0,
+          0,
+          -1.0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          1.0,
+          0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        60,
+        78,
+        66
+       ]
+      },
+      "Material": "CorrodedMetal",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": true,
+      "CanQuery": true,
+      "CanTouch": false,
+      "CastShadow": true
+     }
+    },
+    {
+     "Name": "Door",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       3.4,
+       7,
+       0.2
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         37.6,
+         4.0,
+         15.0
+        ],
+        "orientation": [
+         [
+          0.0,
+          0,
+          -1.0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          1.0,
+          0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        84,
+        88,
+        92
+       ]
+      },
+      "Material": "CorrodedMetal",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": true,
+      "CanQuery": true,
+      "CanTouch": false,
+      "CastShadow": true
+     }
+    },
+    {
+     "Name": "HidePoint",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       1,
+       1,
+       1
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         36,
+         3,
+         15
+        ],
+        "orientation": [
+         [
+          0.0,
+          0,
+          -1.0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          1.0,
+          0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        255,
+        255,
+        255
+       ]
+      },
+      "Material": "SmoothPlastic",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "CastShadow": true,
+      "Transparency": 1
+     }
+    },
+    {
+     "Name": "ExitPoint",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       1,
+       1,
+       1
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         40.0,
+         3,
+         15.0
+        ],
+        "orientation": [
+         [
+          0.0,
+          0,
+          -1.0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          1.0,
+          0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        255,
+        255,
+        255
+       ]
+      },
+      "Material": "SmoothPlastic",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "CastShadow": true,
+      "Transparency": 1
+     }
+    }
+   ],
+   "attributes": {
+    "SpotType": "Locker",
+    "SpotId": "HIDE_04",
+    "Capacity": 1
+   },
+   "Properties": {
+    "Tags": [
+     "HidingSpot"
+    ]
+   }
+  },
+  {
+   "Name": "Barrel05",
+   "ClassName": "Model",
+   "Children": [
+    {
+     "Name": "Body",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       6,
+       5,
+       5
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         -32,
+         3.0,
+         40
+        ],
+        "orientation": [
+         [
+          0.0,
+          -1.0,
+          0
+         ],
+         [
+          1.0,
+          0.0,
+          0
+         ],
+         [
+          0,
+          0,
+          1
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        98,
+        74,
+        48
+       ]
+      },
+      "Material": "WoodPlanks",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": true,
+      "CanQuery": true,
+      "CanTouch": false,
+      "CastShadow": true,
+      "Shape": "Cylinder"
+     }
+    },
+    {
+     "Name": "Lid",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       0.4,
+       5.4,
+       5.4
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         -32,
+         6.2,
+         40
+        ],
+        "orientation": [
+         [
+          0.0,
+          -1.0,
+          0
+         ],
+         [
+          1.0,
+          0.0,
+          0
+         ],
+         [
+          0,
+          0,
+          1
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        92,
+        70,
+        50
+       ]
+      },
+      "Material": "WoodPlanks",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": true,
+      "CanQuery": true,
+      "CanTouch": false,
+      "CastShadow": true,
+      "Shape": "Cylinder"
+     }
+    },
+    {
+     "Name": "HidePoint",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       1,
+       1,
+       1
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         -32,
+         3,
+         40
+        ],
+        "orientation": [
+         [
+          0.0,
+          0,
+          -1.0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          1.0,
+          0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        255,
+        255,
+        255
+       ]
+      },
+      "Material": "SmoothPlastic",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "CastShadow": true,
+      "Transparency": 1
+     }
+    },
+    {
+     "Name": "ExitPoint",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       1,
+       1,
+       1
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         -27.5,
+         3,
+         40.0
+        ],
+        "orientation": [
+         [
+          0.0,
+          0,
+          -1.0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          1.0,
+          0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        255,
+        255,
+        255
+       ]
+      },
+      "Material": "SmoothPlastic",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "CastShadow": true,
+      "Transparency": 1
+     }
+    }
+   ],
+   "attributes": {
+    "SpotType": "Barrel",
+    "SpotId": "HIDE_05",
+    "Capacity": 1
+   },
+   "Properties": {
+    "Tags": [
+     "HidingSpot"
+    ]
+   }
+  },
+  {
+   "Name": "Barrel06",
+   "ClassName": "Model",
+   "Children": [
+    {
+     "Name": "Body",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       6,
+       5,
+       5
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         8,
+         3.0,
+         30
+        ],
+        "orientation": [
+         [
+          0.0,
+          -1.0,
+          0
+         ],
+         [
+          1.0,
+          0.0,
+          0
+         ],
+         [
+          0,
+          0,
+          1
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        98,
+        74,
+        48
+       ]
+      },
+      "Material": "WoodPlanks",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": true,
+      "CanQuery": true,
+      "CanTouch": false,
+      "CastShadow": true,
+      "Shape": "Cylinder"
+     }
+    },
+    {
+     "Name": "Lid",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       0.4,
+       5.4,
+       5.4
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         8,
+         6.2,
+         30
+        ],
+        "orientation": [
+         [
+          0.0,
+          -1.0,
+          0
+         ],
+         [
+          1.0,
+          0.0,
+          0
+         ],
+         [
+          0,
+          0,
+          1
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        92,
+        70,
+        50
+       ]
+      },
+      "Material": "WoodPlanks",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": true,
+      "CanQuery": true,
+      "CanTouch": false,
+      "CastShadow": true,
+      "Shape": "Cylinder"
+     }
+    },
+    {
+     "Name": "HidePoint",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       1,
+       1,
+       1
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         8,
+         3,
+         30
+        ],
+        "orientation": [
+         [
+          0.0,
+          0,
+          1.0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          -1.0,
+          0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        255,
+        255,
+        255
+       ]
+      },
+      "Material": "SmoothPlastic",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "CastShadow": true,
+      "Transparency": 1
+     }
+    },
+    {
+     "Name": "ExitPoint",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       1,
+       1,
+       1
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         3.5,
+         3,
+         30.0
+        ],
+        "orientation": [
+         [
+          0.0,
+          0,
+          1.0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          -1.0,
+          0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        255,
+        255,
+        255
+       ]
+      },
+      "Material": "SmoothPlastic",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "CastShadow": true,
+      "Transparency": 1
+     }
+    }
+   ],
+   "attributes": {
+    "SpotType": "Barrel",
+    "SpotId": "HIDE_06",
+    "Capacity": 1
+   },
+   "Properties": {
+    "Tags": [
+     "HidingSpot"
+    ]
+   }
+  },
+  {
+   "Name": "Barrel07",
+   "ClassName": "Model",
+   "Children": [
+    {
+     "Name": "Body",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       6,
+       5,
+       5
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         64,
+         3.0,
+         30
+        ],
+        "orientation": [
+         [
+          0.0,
+          -1.0,
+          0
+         ],
+         [
+          1.0,
+          0.0,
+          0
+         ],
+         [
+          0,
+          0,
+          1
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        98,
+        74,
+        48
+       ]
+      },
+      "Material": "WoodPlanks",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": true,
+      "CanQuery": true,
+      "CanTouch": false,
+      "CastShadow": true,
+      "Shape": "Cylinder"
+     }
+    },
+    {
+     "Name": "Lid",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       0.4,
+       5.4,
+       5.4
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         64,
+         6.2,
+         30
+        ],
+        "orientation": [
+         [
+          0.0,
+          -1.0,
+          0
+         ],
+         [
+          1.0,
+          0.0,
+          0
+         ],
+         [
+          0,
+          0,
+          1
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        92,
+        70,
+        50
+       ]
+      },
+      "Material": "WoodPlanks",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": true,
+      "CanQuery": true,
+      "CanTouch": false,
+      "CastShadow": true,
+      "Shape": "Cylinder"
+     }
+    },
+    {
+     "Name": "HidePoint",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       1,
+       1,
+       1
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         64,
+         3,
+         30
+        ],
+        "orientation": [
+         [
+          0.0,
+          0,
+          -1.0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          1.0,
+          0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        255,
+        255,
+        255
+       ]
+      },
+      "Material": "SmoothPlastic",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "CastShadow": true,
+      "Transparency": 1
+     }
+    },
+    {
+     "Name": "ExitPoint",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       1,
+       1,
+       1
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         68.5,
+         3,
+         30.0
+        ],
+        "orientation": [
+         [
+          0.0,
+          0,
+          -1.0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          1.0,
+          0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        255,
+        255,
+        255
+       ]
+      },
+      "Material": "SmoothPlastic",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "CastShadow": true,
+      "Transparency": 1
+     }
+    }
+   ],
+   "attributes": {
+    "SpotType": "Barrel",
+    "SpotId": "HIDE_07",
+    "Capacity": 1
+   },
+   "Properties": {
+    "Tags": [
+     "HidingSpot"
+    ]
+   }
+  },
+  {
+   "Name": "Barrel08",
+   "ClassName": "Model",
+   "Children": [
+    {
+     "Name": "Body",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       6,
+       5,
+       5
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         128,
+         3.0,
+         -90
+        ],
+        "orientation": [
+         [
+          0.0,
+          -1.0,
+          0
+         ],
+         [
+          1.0,
+          0.0,
+          0
+         ],
+         [
+          0,
+          0,
+          1
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        98,
+        74,
+        48
+       ]
+      },
+      "Material": "WoodPlanks",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": true,
+      "CanQuery": true,
+      "CanTouch": false,
+      "CastShadow": true,
+      "Shape": "Cylinder"
+     }
+    },
+    {
+     "Name": "Lid",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       0.4,
+       5.4,
+       5.4
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         128,
+         6.2,
+         -90
+        ],
+        "orientation": [
+         [
+          0.0,
+          -1.0,
+          0
+         ],
+         [
+          1.0,
+          0.0,
+          0
+         ],
+         [
+          0,
+          0,
+          1
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        92,
+        70,
+        50
+       ]
+      },
+      "Material": "WoodPlanks",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": true,
+      "CanQuery": true,
+      "CanTouch": false,
+      "CastShadow": true,
+      "Shape": "Cylinder"
+     }
+    },
+    {
+     "Name": "HidePoint",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       1,
+       1,
+       1
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         128,
+         3,
+         -90
+        ],
+        "orientation": [
+         [
+          0.0,
+          0,
+          1.0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          -1.0,
+          0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        255,
+        255,
+        255
+       ]
+      },
+      "Material": "SmoothPlastic",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "CastShadow": true,
+      "Transparency": 1
+     }
+    },
+    {
+     "Name": "ExitPoint",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       1,
+       1,
+       1
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         123.5,
+         3,
+         -90.0
+        ],
+        "orientation": [
+         [
+          0.0,
+          0,
+          1.0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          -1.0,
+          0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        255,
+        255,
+        255
+       ]
+      },
+      "Material": "SmoothPlastic",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "CastShadow": true,
+      "Transparency": 1
+     }
+    }
+   ],
+   "attributes": {
+    "SpotType": "Barrel",
+    "SpotId": "HIDE_08",
+    "Capacity": 1
+   },
+   "Properties": {
+    "Tags": [
+     "HidingSpot"
+    ]
+   }
+  },
+  {
+   "Name": "Barrel09",
+   "ClassName": "Model",
+   "Children": [
+    {
+     "Name": "Body",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       6,
+       5,
+       5
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         -30,
+         3.0,
+         -78
+        ],
+        "orientation": [
+         [
+          0.0,
+          -1.0,
+          0
+         ],
+         [
+          1.0,
+          0.0,
+          0
+         ],
+         [
+          0,
+          0,
+          1
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        98,
+        74,
+        48
+       ]
+      },
+      "Material": "WoodPlanks",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": true,
+      "CanQuery": true,
+      "CanTouch": false,
+      "CastShadow": true,
+      "Shape": "Cylinder"
+     }
+    },
+    {
+     "Name": "Lid",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       0.4,
+       5.4,
+       5.4
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         -30,
+         6.2,
+         -78
+        ],
+        "orientation": [
+         [
+          0.0,
+          -1.0,
+          0
+         ],
+         [
+          1.0,
+          0.0,
+          0
+         ],
+         [
+          0,
+          0,
+          1
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        92,
+        70,
+        50
+       ]
+      },
+      "Material": "WoodPlanks",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": true,
+      "CanQuery": true,
+      "CanTouch": false,
+      "CastShadow": true,
+      "Shape": "Cylinder"
+     }
+    },
+    {
+     "Name": "HidePoint",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       1,
+       1,
+       1
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         -30,
+         3,
+         -78
+        ],
+        "orientation": [
+         [
+          1.0,
+          0,
+          0.0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          -0.0,
+          0,
+          1.0
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        255,
+        255,
+        255
+       ]
+      },
+      "Material": "SmoothPlastic",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "CastShadow": true,
+      "Transparency": 1
+     }
+    },
+    {
+     "Name": "ExitPoint",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       1,
+       1,
+       1
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         -30.0,
+         3,
+         -82.5
+        ],
+        "orientation": [
+         [
+          1.0,
+          0,
+          0.0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          -0.0,
+          0,
+          1.0
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        255,
+        255,
+        255
+       ]
+      },
+      "Material": "SmoothPlastic",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "CastShadow": true,
+      "Transparency": 1
+     }
+    }
+   ],
+   "attributes": {
+    "SpotType": "Barrel",
+    "SpotId": "HIDE_09",
+    "Capacity": 1
+   },
+   "Properties": {
+    "Tags": [
+     "HidingSpot"
+    ]
+   }
+  },
+  {
+   "Name": "FoodCart10",
+   "ClassName": "Model",
+   "Children": [
+    {
+     "Name": "Deck",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       9,
+       0.6,
+       5
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         -137.5,
+         3.1,
+         25
+        ],
+        "orientation": [
+         [
+          0.0,
+          0,
+          -1.0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          1.0,
+          0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        150,
+        140,
+        120
+       ]
+      },
+      "Material": "Wood",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": true,
+      "CanQuery": true,
+      "CanTouch": false,
+      "CastShadow": true
+     }
+    },
+    {
+     "Name": "GlassCase",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       7,
+       3,
+       4
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         -137.5,
+         4.9,
+         25
+        ],
+        "orientation": [
+         [
+          0.0,
+          0,
+          -1.0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          1.0,
+          0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        170,
+        190,
+        200
+       ]
+      },
+      "Material": "Glass",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": true,
+      "CanQuery": true,
+      "CanTouch": false,
+      "CastShadow": true,
+      "Transparency": 0.6
+     }
+    },
+    {
+     "Name": "Canopy",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       10,
+       0.3,
+       6
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         -137.5,
+         8.15,
+         25
+        ],
+        "orientation": [
+         [
+          0.0,
+          0,
+          -1.0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          1.0,
+          0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        120,
+        58,
+        50
+       ]
+      },
+      "Material": "Fabric",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": true,
+      "CanQuery": true,
+      "CanTouch": false,
+      "CastShadow": true
+     }
+    },
+    {
+     "Name": "CanopyPole",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       0.3,
+       4.6,
+       0.3
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         -137.5,
+         5.7,
+         20.5
+        ],
+        "orientation": [
+         [
+          0.0,
+          0,
+          -1.0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          1.0,
+          0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        84,
+        88,
+        92
+       ]
+      },
+      "Material": "Metal",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": true,
+      "CanQuery": true,
+      "CanTouch": false,
+      "CastShadow": true
+     }
+    },
+    {
+     "Name": "CanopyPole",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       0.3,
+       4.6,
+       0.3
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         -137.5,
+         5.7,
+         29.5
+        ],
+        "orientation": [
+         [
+          0.0,
+          0,
+          -1.0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          1.0,
+          0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        84,
+        88,
+        92
+       ]
+      },
+      "Material": "Metal",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": true,
+      "CanQuery": true,
+      "CanTouch": false,
+      "CastShadow": true
+     }
+    },
+    {
+     "Name": "SkirtBack",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       9,
+       2.6,
+       0.2
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         -139.9,
+         1.5,
+         25.0
+        ],
+        "orientation": [
+         [
+          0.0,
+          0,
+          -1.0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          1.0,
+          0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        60,
+        72,
+        96
+       ]
+      },
+      "Material": "Fabric",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": true,
+      "CanQuery": true,
+      "CanTouch": false,
+      "CastShadow": true
+     }
+    },
+    {
+     "Name": "SkirtLeft",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       0.2,
+       2.6,
+       5
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         -137.5,
+         1.5,
+         20.6
+        ],
+        "orientation": [
+         [
+          0.0,
+          0,
+          -1.0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          1.0,
+          0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        60,
+        72,
+        96
+       ]
+      },
+      "Material": "Fabric",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": true,
+      "CanQuery": true,
+      "CanTouch": false,
+      "CastShadow": true
+     }
+    },
+    {
+     "Name": "SkirtRight",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       0.2,
+       2.6,
+       5
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         -137.5,
+         1.5,
+         29.4
+        ],
+        "orientation": [
+         [
+          0.0,
+          0,
+          -1.0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          1.0,
+          0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        60,
+        72,
+        96
+       ]
+      },
+      "Material": "Fabric",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": true,
+      "CanQuery": true,
+      "CanTouch": false,
+      "CastShadow": true
+     }
+    },
+    {
+     "Name": "SkirtFront",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       6,
+       2.6,
+       0.2
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         -135.1,
+         1.5,
+         23.5
+        ],
+        "orientation": [
+         [
+          0.0,
+          0,
+          -1.0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          1.0,
+          0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        60,
+        72,
+        96
+       ]
+      },
+      "Material": "Fabric",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": true,
+      "CanQuery": true,
+      "CanTouch": false,
+      "CastShadow": true
+     }
+    },
+    {
+     "Name": "Wheel",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       0.6,
+       2.4,
+       2.4
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         -134.8,
+         1.2,
+         21.8
+        ],
+        "orientation": [
+         [
+          0.0,
+          0,
+          -1.0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          1.0,
+          0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        92,
+        70,
+        50
+       ]
+      },
+      "Material": "Wood",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": true,
+      "CanQuery": true,
+      "CanTouch": false,
+      "CastShadow": true,
+      "Shape": "Cylinder"
+     }
+    },
+    {
+     "Name": "Wheel",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       0.6,
+       2.4,
+       2.4
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         -134.8,
+         1.2,
+         28.2
+        ],
+        "orientation": [
+         [
+          0.0,
+          0,
+          -1.0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          1.0,
+          0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        92,
+        70,
+        50
+       ]
+      },
+      "Material": "Wood",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": true,
+      "CanQuery": true,
+      "CanTouch": false,
+      "CastShadow": true,
+      "Shape": "Cylinder"
+     }
+    },
+    {
+     "Name": "HidePoint",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       1,
+       1,
+       1
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         -137.5,
+         1.2,
+         25
+        ],
+        "orientation": [
+         [
+          0.0,
+          0,
+          -1.0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          1.0,
+          0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        255,
+        255,
+        255
+       ]
+      },
+      "Material": "SmoothPlastic",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "CastShadow": true,
+      "Transparency": 1
+     }
+    },
+    {
+     "Name": "ExitPoint",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       1,
+       1,
+       1
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         -132.5,
+         3,
+         25.0
+        ],
+        "orientation": [
+         [
+          0.0,
+          0,
+          -1.0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          1.0,
+          0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        255,
+        255,
+        255
+       ]
+      },
+      "Material": "SmoothPlastic",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "CastShadow": true,
+      "Transparency": 1
+     }
+    }
+   ],
+   "attributes": {
+    "SpotType": "FoodCart",
+    "SpotId": "HIDE_10",
+    "Capacity": 1
+   },
+   "Properties": {
+    "Tags": [
+     "HidingSpot"
+    ]
+   }
+  },
+  {
+   "Name": "FoodCart11",
+   "ClassName": "Model",
+   "Children": [
+    {
+     "Name": "Deck",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       9,
+       0.6,
+       5
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         -108.5,
+         3.1,
+         72
+        ],
+        "orientation": [
+         [
+          0.0,
+          0,
+          -1.0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          1.0,
+          0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        150,
+        140,
+        120
+       ]
+      },
+      "Material": "Wood",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": true,
+      "CanQuery": true,
+      "CanTouch": false,
+      "CastShadow": true
+     }
+    },
+    {
+     "Name": "GlassCase",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       7,
+       3,
+       4
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         -108.5,
+         4.9,
+         72
+        ],
+        "orientation": [
+         [
+          0.0,
+          0,
+          -1.0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          1.0,
+          0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        170,
+        190,
+        200
+       ]
+      },
+      "Material": "Glass",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": true,
+      "CanQuery": true,
+      "CanTouch": false,
+      "CastShadow": true,
+      "Transparency": 0.6
+     }
+    },
+    {
+     "Name": "Canopy",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       10,
+       0.3,
+       6
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         -108.5,
+         8.15,
+         72
+        ],
+        "orientation": [
+         [
+          0.0,
+          0,
+          -1.0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          1.0,
+          0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        120,
+        58,
+        50
+       ]
+      },
+      "Material": "Fabric",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": true,
+      "CanQuery": true,
+      "CanTouch": false,
+      "CastShadow": true
+     }
+    },
+    {
+     "Name": "CanopyPole",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       0.3,
+       4.6,
+       0.3
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         -108.5,
+         5.7,
+         67.5
+        ],
+        "orientation": [
+         [
+          0.0,
+          0,
+          -1.0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          1.0,
+          0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        84,
+        88,
+        92
+       ]
+      },
+      "Material": "Metal",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": true,
+      "CanQuery": true,
+      "CanTouch": false,
+      "CastShadow": true
+     }
+    },
+    {
+     "Name": "CanopyPole",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       0.3,
+       4.6,
+       0.3
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         -108.5,
+         5.7,
+         76.5
+        ],
+        "orientation": [
+         [
+          0.0,
+          0,
+          -1.0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          1.0,
+          0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        84,
+        88,
+        92
+       ]
+      },
+      "Material": "Metal",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": true,
+      "CanQuery": true,
+      "CanTouch": false,
+      "CastShadow": true
+     }
+    },
+    {
+     "Name": "SkirtBack",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       9,
+       2.6,
+       0.2
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         -110.9,
+         1.5,
+         72.0
+        ],
+        "orientation": [
+         [
+          0.0,
+          0,
+          -1.0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          1.0,
+          0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        60,
+        72,
+        96
+       ]
+      },
+      "Material": "Fabric",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": true,
+      "CanQuery": true,
+      "CanTouch": false,
+      "CastShadow": true
+     }
+    },
+    {
+     "Name": "SkirtLeft",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       0.2,
+       2.6,
+       5
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         -108.5,
+         1.5,
+         67.6
+        ],
+        "orientation": [
+         [
+          0.0,
+          0,
+          -1.0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          1.0,
+          0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        60,
+        72,
+        96
+       ]
+      },
+      "Material": "Fabric",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": true,
+      "CanQuery": true,
+      "CanTouch": false,
+      "CastShadow": true
+     }
+    },
+    {
+     "Name": "SkirtRight",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       0.2,
+       2.6,
+       5
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         -108.5,
+         1.5,
+         76.4
+        ],
+        "orientation": [
+         [
+          0.0,
+          0,
+          -1.0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          1.0,
+          0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        60,
+        72,
+        96
+       ]
+      },
+      "Material": "Fabric",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": true,
+      "CanQuery": true,
+      "CanTouch": false,
+      "CastShadow": true
+     }
+    },
+    {
+     "Name": "SkirtFront",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       6,
+       2.6,
+       0.2
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         -106.1,
+         1.5,
+         70.5
+        ],
+        "orientation": [
+         [
+          0.0,
+          0,
+          -1.0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          1.0,
+          0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        60,
+        72,
+        96
+       ]
+      },
+      "Material": "Fabric",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": true,
+      "CanQuery": true,
+      "CanTouch": false,
+      "CastShadow": true
+     }
+    },
+    {
+     "Name": "Wheel",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       0.6,
+       2.4,
+       2.4
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         -105.8,
+         1.2,
+         68.8
+        ],
+        "orientation": [
+         [
+          0.0,
+          0,
+          -1.0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          1.0,
+          0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        92,
+        70,
+        50
+       ]
+      },
+      "Material": "Wood",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": true,
+      "CanQuery": true,
+      "CanTouch": false,
+      "CastShadow": true,
+      "Shape": "Cylinder"
+     }
+    },
+    {
+     "Name": "Wheel",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       0.6,
+       2.4,
+       2.4
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         -105.8,
+         1.2,
+         75.2
+        ],
+        "orientation": [
+         [
+          0.0,
+          0,
+          -1.0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          1.0,
+          0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        92,
+        70,
+        50
+       ]
+      },
+      "Material": "Wood",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": true,
+      "CanQuery": true,
+      "CanTouch": false,
+      "CastShadow": true,
+      "Shape": "Cylinder"
+     }
+    },
+    {
+     "Name": "HidePoint",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       1,
+       1,
+       1
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         -108.5,
+         1.2,
+         72
+        ],
+        "orientation": [
+         [
+          0.0,
+          0,
+          -1.0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          1.0,
+          0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        255,
+        255,
+        255
+       ]
+      },
+      "Material": "SmoothPlastic",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "CastShadow": true,
+      "Transparency": 1
+     }
+    },
+    {
+     "Name": "ExitPoint",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       1,
+       1,
+       1
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         -103.5,
+         3,
+         72.0
+        ],
+        "orientation": [
+         [
+          0.0,
+          0,
+          -1.0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          1.0,
+          0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        255,
+        255,
+        255
+       ]
+      },
+      "Material": "SmoothPlastic",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "CastShadow": true,
+      "Transparency": 1
+     }
+    }
+   ],
+   "attributes": {
+    "SpotType": "FoodCart",
+    "SpotId": "HIDE_11",
+    "Capacity": 1
+   },
+   "Properties": {
+    "Tags": [
+     "HidingSpot"
+    ]
+   }
+  },
+  {
+   "Name": "FoodCart12",
+   "ClassName": "Model",
+   "Children": [
+    {
+     "Name": "Deck",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       9,
+       0.6,
+       5
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         -108.5,
+         3.1,
+         -35
+        ],
+        "orientation": [
+         [
+          0.0,
+          0,
+          -1.0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          1.0,
+          0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        150,
+        140,
+        120
+       ]
+      },
+      "Material": "Wood",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": true,
+      "CanQuery": true,
+      "CanTouch": false,
+      "CastShadow": true
+     }
+    },
+    {
+     "Name": "GlassCase",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       7,
+       3,
+       4
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         -108.5,
+         4.9,
+         -35
+        ],
+        "orientation": [
+         [
+          0.0,
+          0,
+          -1.0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          1.0,
+          0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        170,
+        190,
+        200
+       ]
+      },
+      "Material": "Glass",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": true,
+      "CanQuery": true,
+      "CanTouch": false,
+      "CastShadow": true,
+      "Transparency": 0.6
+     }
+    },
+    {
+     "Name": "Canopy",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       10,
+       0.3,
+       6
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         -108.5,
+         8.15,
+         -35
+        ],
+        "orientation": [
+         [
+          0.0,
+          0,
+          -1.0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          1.0,
+          0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        120,
+        58,
+        50
+       ]
+      },
+      "Material": "Fabric",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": true,
+      "CanQuery": true,
+      "CanTouch": false,
+      "CastShadow": true
+     }
+    },
+    {
+     "Name": "CanopyPole",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       0.3,
+       4.6,
+       0.3
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         -108.5,
+         5.7,
+         -39.5
+        ],
+        "orientation": [
+         [
+          0.0,
+          0,
+          -1.0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          1.0,
+          0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        84,
+        88,
+        92
+       ]
+      },
+      "Material": "Metal",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": true,
+      "CanQuery": true,
+      "CanTouch": false,
+      "CastShadow": true
+     }
+    },
+    {
+     "Name": "CanopyPole",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       0.3,
+       4.6,
+       0.3
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         -108.5,
+         5.7,
+         -30.5
+        ],
+        "orientation": [
+         [
+          0.0,
+          0,
+          -1.0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          1.0,
+          0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        84,
+        88,
+        92
+       ]
+      },
+      "Material": "Metal",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": true,
+      "CanQuery": true,
+      "CanTouch": false,
+      "CastShadow": true
+     }
+    },
+    {
+     "Name": "SkirtBack",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       9,
+       2.6,
+       0.2
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         -110.9,
+         1.5,
+         -35.0
+        ],
+        "orientation": [
+         [
+          0.0,
+          0,
+          -1.0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          1.0,
+          0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        60,
+        72,
+        96
+       ]
+      },
+      "Material": "Fabric",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": true,
+      "CanQuery": true,
+      "CanTouch": false,
+      "CastShadow": true
+     }
+    },
+    {
+     "Name": "SkirtLeft",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       0.2,
+       2.6,
+       5
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         -108.5,
+         1.5,
+         -39.4
+        ],
+        "orientation": [
+         [
+          0.0,
+          0,
+          -1.0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          1.0,
+          0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        60,
+        72,
+        96
+       ]
+      },
+      "Material": "Fabric",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": true,
+      "CanQuery": true,
+      "CanTouch": false,
+      "CastShadow": true
+     }
+    },
+    {
+     "Name": "SkirtRight",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       0.2,
+       2.6,
+       5
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         -108.5,
+         1.5,
+         -30.6
+        ],
+        "orientation": [
+         [
+          0.0,
+          0,
+          -1.0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          1.0,
+          0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        60,
+        72,
+        96
+       ]
+      },
+      "Material": "Fabric",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": true,
+      "CanQuery": true,
+      "CanTouch": false,
+      "CastShadow": true
+     }
+    },
+    {
+     "Name": "SkirtFront",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       6,
+       2.6,
+       0.2
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         -106.1,
+         1.5,
+         -36.5
+        ],
+        "orientation": [
+         [
+          0.0,
+          0,
+          -1.0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          1.0,
+          0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        60,
+        72,
+        96
+       ]
+      },
+      "Material": "Fabric",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": true,
+      "CanQuery": true,
+      "CanTouch": false,
+      "CastShadow": true
+     }
+    },
+    {
+     "Name": "Wheel",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       0.6,
+       2.4,
+       2.4
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         -105.8,
+         1.2,
+         -38.2
+        ],
+        "orientation": [
+         [
+          0.0,
+          0,
+          -1.0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          1.0,
+          0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        92,
+        70,
+        50
+       ]
+      },
+      "Material": "Wood",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": true,
+      "CanQuery": true,
+      "CanTouch": false,
+      "CastShadow": true,
+      "Shape": "Cylinder"
+     }
+    },
+    {
+     "Name": "Wheel",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       0.6,
+       2.4,
+       2.4
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         -105.8,
+         1.2,
+         -31.8
+        ],
+        "orientation": [
+         [
+          0.0,
+          0,
+          -1.0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          1.0,
+          0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        92,
+        70,
+        50
+       ]
+      },
+      "Material": "Wood",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": true,
+      "CanQuery": true,
+      "CanTouch": false,
+      "CastShadow": true,
+      "Shape": "Cylinder"
+     }
+    },
+    {
+     "Name": "HidePoint",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       1,
+       1,
+       1
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         -108.5,
+         1.2,
+         -35
+        ],
+        "orientation": [
+         [
+          0.0,
+          0,
+          -1.0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          1.0,
+          0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        255,
+        255,
+        255
+       ]
+      },
+      "Material": "SmoothPlastic",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "CastShadow": true,
+      "Transparency": 1
+     }
+    },
+    {
+     "Name": "ExitPoint",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       1,
+       1,
+       1
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         -103.5,
+         3,
+         -35.0
+        ],
+        "orientation": [
+         [
+          0.0,
+          0,
+          -1.0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          1.0,
+          0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        255,
+        255,
+        255
+       ]
+      },
+      "Material": "SmoothPlastic",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "CastShadow": true,
+      "Transparency": 1
+     }
+    }
+   ],
+   "attributes": {
+    "SpotType": "FoodCart",
+    "SpotId": "HIDE_12",
+    "Capacity": 1
+   },
+   "Properties": {
+    "Tags": [
+     "HidingSpot"
+    ]
+   }
+  },
+  {
+   "Name": "FoodCart13",
+   "ClassName": "Model",
+   "Children": [
+    {
+     "Name": "Deck",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       9,
+       0.6,
+       5
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         66,
+         3.1,
+         55
+        ],
+        "orientation": [
+         [
+          0.0,
+          0,
+          1.0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          -1.0,
+          0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        150,
+        140,
+        120
+       ]
+      },
+      "Material": "Wood",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": true,
+      "CanQuery": true,
+      "CanTouch": false,
+      "CastShadow": true
+     }
+    },
+    {
+     "Name": "GlassCase",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       7,
+       3,
+       4
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         66,
+         4.9,
+         55
+        ],
+        "orientation": [
+         [
+          0.0,
+          0,
+          1.0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          -1.0,
+          0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        170,
+        190,
+        200
+       ]
+      },
+      "Material": "Glass",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": true,
+      "CanQuery": true,
+      "CanTouch": false,
+      "CastShadow": true,
+      "Transparency": 0.6
+     }
+    },
+    {
+     "Name": "Canopy",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       10,
+       0.3,
+       6
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         66,
+         8.15,
+         55
+        ],
+        "orientation": [
+         [
+          0.0,
+          0,
+          1.0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          -1.0,
+          0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        120,
+        58,
+        50
+       ]
+      },
+      "Material": "Fabric",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": true,
+      "CanQuery": true,
+      "CanTouch": false,
+      "CastShadow": true
+     }
+    },
+    {
+     "Name": "CanopyPole",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       0.3,
+       4.6,
+       0.3
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         66.0,
+         5.7,
+         59.5
+        ],
+        "orientation": [
+         [
+          0.0,
+          0,
+          1.0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          -1.0,
+          0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        84,
+        88,
+        92
+       ]
+      },
+      "Material": "Metal",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": true,
+      "CanQuery": true,
+      "CanTouch": false,
+      "CastShadow": true
+     }
+    },
+    {
+     "Name": "CanopyPole",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       0.3,
+       4.6,
+       0.3
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         66.0,
+         5.7,
+         50.5
+        ],
+        "orientation": [
+         [
+          0.0,
+          0,
+          1.0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          -1.0,
+          0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        84,
+        88,
+        92
+       ]
+      },
+      "Material": "Metal",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": true,
+      "CanQuery": true,
+      "CanTouch": false,
+      "CastShadow": true
+     }
+    },
+    {
+     "Name": "SkirtBack",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       9,
+       2.6,
+       0.2
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         68.4,
+         1.5,
+         55.0
+        ],
+        "orientation": [
+         [
+          0.0,
+          0,
+          1.0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          -1.0,
+          0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        60,
+        72,
+        96
+       ]
+      },
+      "Material": "Fabric",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": true,
+      "CanQuery": true,
+      "CanTouch": false,
+      "CastShadow": true
+     }
+    },
+    {
+     "Name": "SkirtLeft",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       0.2,
+       2.6,
+       5
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         66.0,
+         1.5,
+         59.4
+        ],
+        "orientation": [
+         [
+          0.0,
+          0,
+          1.0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          -1.0,
+          0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        60,
+        72,
+        96
+       ]
+      },
+      "Material": "Fabric",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": true,
+      "CanQuery": true,
+      "CanTouch": false,
+      "CastShadow": true
+     }
+    },
+    {
+     "Name": "SkirtRight",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       0.2,
+       2.6,
+       5
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         66.0,
+         1.5,
+         50.6
+        ],
+        "orientation": [
+         [
+          0.0,
+          0,
+          1.0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          -1.0,
+          0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        60,
+        72,
+        96
+       ]
+      },
+      "Material": "Fabric",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": true,
+      "CanQuery": true,
+      "CanTouch": false,
+      "CastShadow": true
+     }
+    },
+    {
+     "Name": "SkirtFront",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       6,
+       2.6,
+       0.2
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         63.6,
+         1.5,
+         56.5
+        ],
+        "orientation": [
+         [
+          0.0,
+          0,
+          1.0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          -1.0,
+          0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        60,
+        72,
+        96
+       ]
+      },
+      "Material": "Fabric",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": true,
+      "CanQuery": true,
+      "CanTouch": false,
+      "CastShadow": true
+     }
+    },
+    {
+     "Name": "Wheel",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       0.6,
+       2.4,
+       2.4
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         63.3,
+         1.2,
+         58.2
+        ],
+        "orientation": [
+         [
+          0.0,
+          0,
+          1.0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          -1.0,
+          0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        92,
+        70,
+        50
+       ]
+      },
+      "Material": "Wood",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": true,
+      "CanQuery": true,
+      "CanTouch": false,
+      "CastShadow": true,
+      "Shape": "Cylinder"
+     }
+    },
+    {
+     "Name": "Wheel",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       0.6,
+       2.4,
+       2.4
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         63.3,
+         1.2,
+         51.8
+        ],
+        "orientation": [
+         [
+          0.0,
+          0,
+          1.0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          -1.0,
+          0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        92,
+        70,
+        50
+       ]
+      },
+      "Material": "Wood",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": true,
+      "CanQuery": true,
+      "CanTouch": false,
+      "CastShadow": true,
+      "Shape": "Cylinder"
+     }
+    },
+    {
+     "Name": "HidePoint",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       1,
+       1,
+       1
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         66,
+         1.2,
+         55
+        ],
+        "orientation": [
+         [
+          0.0,
+          0,
+          1.0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          -1.0,
+          0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        255,
+        255,
+        255
+       ]
+      },
+      "Material": "SmoothPlastic",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "CastShadow": true,
+      "Transparency": 1
+     }
+    },
+    {
+     "Name": "ExitPoint",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       1,
+       1,
+       1
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         61.0,
+         3,
+         55.0
+        ],
+        "orientation": [
+         [
+          0.0,
+          0,
+          1.0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          -1.0,
+          0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        255,
+        255,
+        255
+       ]
+      },
+      "Material": "SmoothPlastic",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "CastShadow": true,
+      "Transparency": 1
+     }
+    }
+   ],
+   "attributes": {
+    "SpotType": "FoodCart",
+    "SpotId": "HIDE_13",
+    "Capacity": 1
+   },
+   "Properties": {
+    "Tags": [
+     "HidingSpot"
+    ]
+   }
+  },
+  {
+   "Name": "FoodCart14",
+   "ClassName": "Model",
+   "Children": [
+    {
+     "Name": "Deck",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       9,
+       0.6,
+       5
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         95,
+         3.1,
+         -25
+        ],
+        "orientation": [
+         [
+          -1.0,
+          0,
+          0.0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          -0.0,
+          0,
+          -1.0
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        150,
+        140,
+        120
+       ]
+      },
+      "Material": "Wood",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": true,
+      "CanQuery": true,
+      "CanTouch": false,
+      "CastShadow": true
+     }
+    },
+    {
+     "Name": "GlassCase",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       7,
+       3,
+       4
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         95,
+         4.9,
+         -25
+        ],
+        "orientation": [
+         [
+          -1.0,
+          0,
+          0.0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          -0.0,
+          0,
+          -1.0
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        170,
+        190,
+        200
+       ]
+      },
+      "Material": "Glass",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": true,
+      "CanQuery": true,
+      "CanTouch": false,
+      "CastShadow": true,
+      "Transparency": 0.6
+     }
+    },
+    {
+     "Name": "Canopy",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       10,
+       0.3,
+       6
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         95,
+         8.15,
+         -25
+        ],
+        "orientation": [
+         [
+          -1.0,
+          0,
+          0.0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          -0.0,
+          0,
+          -1.0
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        120,
+        58,
+        50
+       ]
+      },
+      "Material": "Fabric",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": true,
+      "CanQuery": true,
+      "CanTouch": false,
+      "CastShadow": true
+     }
+    },
+    {
+     "Name": "CanopyPole",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       0.3,
+       4.6,
+       0.3
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         99.5,
+         5.7,
+         -25.0
+        ],
+        "orientation": [
+         [
+          -1.0,
+          0,
+          0.0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          -0.0,
+          0,
+          -1.0
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        84,
+        88,
+        92
+       ]
+      },
+      "Material": "Metal",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": true,
+      "CanQuery": true,
+      "CanTouch": false,
+      "CastShadow": true
+     }
+    },
+    {
+     "Name": "CanopyPole",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       0.3,
+       4.6,
+       0.3
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         90.5,
+         5.7,
+         -25.0
+        ],
+        "orientation": [
+         [
+          -1.0,
+          0,
+          0.0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          -0.0,
+          0,
+          -1.0
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        84,
+        88,
+        92
+       ]
+      },
+      "Material": "Metal",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": true,
+      "CanQuery": true,
+      "CanTouch": false,
+      "CastShadow": true
+     }
+    },
+    {
+     "Name": "SkirtBack",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       9,
+       2.6,
+       0.2
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         95.0,
+         1.5,
+         -27.4
+        ],
+        "orientation": [
+         [
+          -1.0,
+          0,
+          0.0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          -0.0,
+          0,
+          -1.0
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        60,
+        72,
+        96
+       ]
+      },
+      "Material": "Fabric",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": true,
+      "CanQuery": true,
+      "CanTouch": false,
+      "CastShadow": true
+     }
+    },
+    {
+     "Name": "SkirtLeft",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       0.2,
+       2.6,
+       5
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         99.4,
+         1.5,
+         -25.0
+        ],
+        "orientation": [
+         [
+          -1.0,
+          0,
+          0.0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          -0.0,
+          0,
+          -1.0
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        60,
+        72,
+        96
+       ]
+      },
+      "Material": "Fabric",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": true,
+      "CanQuery": true,
+      "CanTouch": false,
+      "CastShadow": true
+     }
+    },
+    {
+     "Name": "SkirtRight",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       0.2,
+       2.6,
+       5
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         90.6,
+         1.5,
+         -25.0
+        ],
+        "orientation": [
+         [
+          -1.0,
+          0,
+          0.0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          -0.0,
+          0,
+          -1.0
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        60,
+        72,
+        96
+       ]
+      },
+      "Material": "Fabric",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": true,
+      "CanQuery": true,
+      "CanTouch": false,
+      "CastShadow": true
+     }
+    },
+    {
+     "Name": "SkirtFront",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       6,
+       2.6,
+       0.2
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         96.5,
+         1.5,
+         -22.6
+        ],
+        "orientation": [
+         [
+          -1.0,
+          0,
+          0.0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          -0.0,
+          0,
+          -1.0
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        60,
+        72,
+        96
+       ]
+      },
+      "Material": "Fabric",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": true,
+      "CanQuery": true,
+      "CanTouch": false,
+      "CastShadow": true
+     }
+    },
+    {
+     "Name": "Wheel",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       0.6,
+       2.4,
+       2.4
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         98.2,
+         1.2,
+         -22.3
+        ],
+        "orientation": [
+         [
+          -1.0,
+          0,
+          0.0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          -0.0,
+          0,
+          -1.0
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        92,
+        70,
+        50
+       ]
+      },
+      "Material": "Wood",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": true,
+      "CanQuery": true,
+      "CanTouch": false,
+      "CastShadow": true,
+      "Shape": "Cylinder"
+     }
+    },
+    {
+     "Name": "Wheel",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       0.6,
+       2.4,
+       2.4
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         91.8,
+         1.2,
+         -22.3
+        ],
+        "orientation": [
+         [
+          -1.0,
+          0,
+          0.0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          -0.0,
+          0,
+          -1.0
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        92,
+        70,
+        50
+       ]
+      },
+      "Material": "Wood",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": true,
+      "CanQuery": true,
+      "CanTouch": false,
+      "CastShadow": true,
+      "Shape": "Cylinder"
+     }
+    },
+    {
+     "Name": "HidePoint",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       1,
+       1,
+       1
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         95,
+         1.2,
+         -25
+        ],
+        "orientation": [
+         [
+          -1.0,
+          0,
+          0.0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          -0.0,
+          0,
+          -1.0
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        255,
+        255,
+        255
+       ]
+      },
+      "Material": "SmoothPlastic",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "CastShadow": true,
+      "Transparency": 1
+     }
+    },
+    {
+     "Name": "ExitPoint",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       1,
+       1,
+       1
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         95.0,
+         3,
+         -20.0
+        ],
+        "orientation": [
+         [
+          -1.0,
+          0,
+          0.0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          -0.0,
+          0,
+          -1.0
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        255,
+        255,
+        255
+       ]
+      },
+      "Material": "SmoothPlastic",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "CastShadow": true,
+      "Transparency": 1
+     }
+    }
+   ],
+   "attributes": {
+    "SpotType": "FoodCart",
+    "SpotId": "HIDE_14",
+    "Capacity": 1
+   },
+   "Properties": {
+    "Tags": [
+     "HidingSpot"
+    ]
+   }
+  }
+ ]
+}

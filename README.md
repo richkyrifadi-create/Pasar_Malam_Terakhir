@@ -35,4 +35,5 @@ Roblox Studio, Luau, PathfindingService, server-authoritative gameplay, modular 
 Bangun dan uji prototype inti terlebih dahulu. Jangan menambah dua hantu lain, polish besar, atau sistem kompleks sebelum loop utama terbukti stabil.
 
 ## Status implementasi
-Dokumen dan prompt awal disiapkan. **Belum ada klaim bahwa map atau script game sudah dibuat di Roblox Studio.**
+- **Phase A (greybox + fondasi script)** dibuat di [`game/`](game/README.md). Laporan: [PHASE_A_REPORT](development/phase-reports/PHASE_A_REPORT.md). **Playtest Studio: Not run.**
+- Cara kerja tim (Richky, Claude, GPT): [COLLABORATION.md](development/COLLABORATION.md).

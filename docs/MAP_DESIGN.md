@@ -12,6 +12,12 @@ Menguji navigasi, pacing, sightline, loop pencarian sekring, dan peluang menghin
 6. **Area panel listrik:** tujuan yang mudah dikenali tetapi berisiko.
 7. **Jalur keluar:** terkunci sampai panel aktif.
 
+### Keputusan prototype: satu gerbang (Phase A)
+- Di greybox Phase A, **jalur keluar = gerbang masuk utama** (part `MainGate`, tag `MainGate`, atribut `Locked = true`) di sisi selatan. Tidak ada exit kedua.
+- Atribut `Locked` saat ini hanya penanda. Mekanisme unlock dibuat di Phase B/escape: ketika panel mendapat daya (`Powered = true`), server membuka gerbang.
+- Kondisi menang tetap mensyaratkan pemain **mencapai escape trigger di luar gerbang**. Menyalakan panel saja belum cukup.
+- Status: keputusan sementara, menunggu konfirmasi Richky. Kalau nanti ditambah exit terpisah, perbarui bagian ini dan `GameConfig.Tags`.
+
 ## Penempatan sekring
 - Sebar lima sekring ke zona yang berbeda.
 - Hindari membuat semua sekring berada di jalur utama yang sama.

@@ -10,10 +10,10 @@ Status: [ ] Todo · [~] In progress · [x] Done
 - [ ] Setujui layout greybox dan lokasi lima fuse.
 
 ## M1 — Greybox
-- [ ] Buat struktur place dan folder Roblox Studio.
-- [ ] Bangun zona gerbang, wahana, kios, permainan, gudang, panel, exit.
-- [ ] Tambahkan waypoint patrol dan placeholder hiding.
-- [ ] Uji navigasi PC dan mobile.
+- [~] (Claude) Buat struktur place dan folder Roblox Studio — dibuat, menunggu playtest Studio.
+- [~] (Claude) Bangun zona gerbang, wahana, kios, permainan, gudang, panel, exit — dibuat, menunggu playtest Studio.
+- [~] (Claude) Tambahkan waypoint patrol dan placeholder hiding — dibuat, menunggu playtest Studio.
+- [ ] Uji navigasi PC dan mobile (Richky, checklist di phase-reports/PHASE_A_REPORT.md).
 
 ## M2 — Objective loop
 - [ ] Implementasikan lima fuse server-side.

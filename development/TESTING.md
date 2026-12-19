@@ -39,4 +39,6 @@ Pisahkan status **Not run**, **Pass**, **Fail**, dan **Blocked**. Jangan tandai 
 - Sinkronisasi fuse, panel, enemy target, dan win/lose.
 
 ## Current test status
-Belum ada hasil test Roblox Studio yang dicatat dalam repository ini.
+| Build | Test | Status | Catatan |
+|---|---|---|---|
+| Phase A (`feat/phase-a-greybox`) | Checklist 1–11 di `phase-reports/PHASE_A_REPORT.md` | Not run | Cek otomatis lolos: parse Luau, build Rojo, simulasi navigasi 2D 43/43. |
