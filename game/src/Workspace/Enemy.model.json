@@ -1,0 +1,1091 @@
+{
+ "ClassName": "Folder",
+ "Children": [
+  {
+   "Name": "PatrolPoints",
+   "ClassName": "Folder",
+   "Children": [
+    {
+     "Name": "PP_01",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       2,
+       0.4,
+       2
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         0,
+         0.2,
+         95
+        ],
+        "orientation": [
+         [
+          1,
+          0,
+          0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          0,
+          0,
+          1
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        200,
+        60,
+        255
+       ]
+      },
+      "Material": "Neon",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "CastShadow": true,
+      "Transparency": 0.4,
+      "Tags": [
+       "PatrolPoint"
+      ]
+     },
+     "attributes": {
+      "PointId": "PP_01",
+      "Zone": "Entrance"
+     }
+    },
+    {
+     "Name": "PP_02",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       2,
+       0.4,
+       2
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         -134,
+         0.2,
+         60
+        ],
+        "orientation": [
+         [
+          1,
+          0,
+          0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          0,
+          0,
+          1
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        200,
+        60,
+        255
+       ]
+      },
+      "Material": "Neon",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "CastShadow": true,
+      "Transparency": 0.4,
+      "Tags": [
+       "PatrolPoint"
+      ]
+     },
+     "attributes": {
+      "PointId": "PP_02",
+      "Zone": "FoodStreet"
+     }
+    },
+    {
+     "Name": "PP_03",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       2,
+       0.4,
+       2
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         -134,
+         0.2,
+         -30
+        ],
+        "orientation": [
+         [
+          1,
+          0,
+          0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          0,
+          0,
+          1
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        200,
+        60,
+        255
+       ]
+      },
+      "Material": "Neon",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "CastShadow": true,
+      "Transparency": 0.4,
+      "Tags": [
+       "PatrolPoint"
+      ]
+     },
+     "attributes": {
+      "PointId": "PP_03",
+      "Zone": "FoodStreet"
+     }
+    },
+    {
+     "Name": "PP_04",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       2,
+       0.4,
+       2
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         -104,
+         0.2,
+         30
+        ],
+        "orientation": [
+         [
+          1,
+          0,
+          0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          0,
+          0,
+          1
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        200,
+        60,
+        255
+       ]
+      },
+      "Material": "Neon",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "CastShadow": true,
+      "Transparency": 0.4,
+      "Tags": [
+       "PatrolPoint"
+      ]
+     },
+     "attributes": {
+      "PointId": "PP_04",
+      "Zone": "FoodStreet"
+     }
+    },
+    {
+     "Name": "PP_05",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       2,
+       0.4,
+       2
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         -104,
+         0.2,
+         -48
+        ],
+        "orientation": [
+         [
+          1,
+          0,
+          0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          0,
+          0,
+          1
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        200,
+        60,
+        255
+       ]
+      },
+      "Material": "Neon",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "CastShadow": true,
+      "Transparency": 0.4,
+      "Tags": [
+       "PatrolPoint"
+      ]
+     },
+     "attributes": {
+      "PointId": "PP_05",
+      "Zone": "FoodStreet"
+     }
+    },
+    {
+     "Name": "PP_06",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       2,
+       0.4,
+       2
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         -15,
+         0.2,
+         10
+        ],
+        "orientation": [
+         [
+          1,
+          0,
+          0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          0,
+          0,
+          1
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        200,
+        60,
+        255
+       ]
+      },
+      "Material": "Neon",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "CastShadow": true,
+      "Transparency": 0.4,
+      "Tags": [
+       "PatrolPoint"
+      ]
+     },
+     "attributes": {
+      "PointId": "PP_06",
+      "Zone": "Carnival"
+     }
+    },
+    {
+     "Name": "PP_07",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       2,
+       0.4,
+       2
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         -70,
+         0.2,
+         45
+        ],
+        "orientation": [
+         [
+          1,
+          0,
+          0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          0,
+          0,
+          1
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        200,
+        60,
+        255
+       ]
+      },
+      "Material": "Neon",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "CastShadow": true,
+      "Transparency": 0.4,
+      "Tags": [
+       "PatrolPoint"
+      ]
+     },
+     "attributes": {
+      "PointId": "PP_07",
+      "Zone": "Carnival"
+     }
+    },
+    {
+     "Name": "PP_08",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       2,
+       0.4,
+       2
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         15,
+         0.2,
+         75
+        ],
+        "orientation": [
+         [
+          1,
+          0,
+          0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          0,
+          0,
+          1
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        200,
+        60,
+        255
+       ]
+      },
+      "Material": "Neon",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "CastShadow": true,
+      "Transparency": 0.4,
+      "Tags": [
+       "PatrolPoint"
+      ]
+     },
+     "attributes": {
+      "PointId": "PP_08",
+      "Zone": "Carnival"
+     }
+    },
+    {
+     "Name": "PP_09",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       2,
+       0.4,
+       2
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         40,
+         0.2,
+         -5
+        ],
+        "orientation": [
+         [
+          1,
+          0,
+          0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          0,
+          0,
+          1
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        200,
+        60,
+        255
+       ]
+      },
+      "Material": "Neon",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "CastShadow": true,
+      "Transparency": 0.4,
+      "Tags": [
+       "PatrolPoint"
+      ]
+     },
+     "attributes": {
+      "PointId": "PP_09",
+      "Zone": "Carnival"
+     }
+    },
+    {
+     "Name": "PP_10",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       2,
+       0.4,
+       2
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         -10,
+         0.2,
+         -47
+        ],
+        "orientation": [
+         [
+          1,
+          0,
+          0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          0,
+          0,
+          1
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        200,
+        60,
+        255
+       ]
+      },
+      "Material": "Neon",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "CastShadow": true,
+      "Transparency": 0.4,
+      "Tags": [
+       "PatrolPoint"
+      ]
+     },
+     "attributes": {
+      "PointId": "PP_10",
+      "Zone": "FerrisWheel"
+     }
+    },
+    {
+     "Name": "PP_11",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       2,
+       0.4,
+       2
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         -45,
+         0.2,
+         -115
+        ],
+        "orientation": [
+         [
+          1,
+          0,
+          0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          0,
+          0,
+          1
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        200,
+        60,
+        255
+       ]
+      },
+      "Material": "Neon",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "CastShadow": true,
+      "Transparency": 0.4,
+      "Tags": [
+       "PatrolPoint"
+      ]
+     },
+     "attributes": {
+      "PointId": "PP_11",
+      "Zone": "FerrisWheel"
+     }
+    },
+    {
+     "Name": "PP_12",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       2,
+       0.4,
+       2
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         25,
+         0.2,
+         -95
+        ],
+        "orientation": [
+         [
+          1,
+          0,
+          0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          0,
+          0,
+          1
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        200,
+        60,
+        255
+       ]
+      },
+      "Material": "Neon",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "CastShadow": true,
+      "Transparency": 0.4,
+      "Tags": [
+       "PatrolPoint"
+      ]
+     },
+     "attributes": {
+      "PointId": "PP_12",
+      "Zone": "FerrisWheel"
+     }
+    },
+    {
+     "Name": "PP_13",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       2,
+       0.4,
+       2
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         86,
+         0.2,
+         -112
+        ],
+        "orientation": [
+         [
+          1,
+          0,
+          0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          0,
+          0,
+          1
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        200,
+        60,
+        255
+       ]
+      },
+      "Material": "Neon",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "CastShadow": true,
+      "Transparency": 0.4,
+      "Tags": [
+       "PatrolPoint"
+      ]
+     },
+     "attributes": {
+      "PointId": "PP_13",
+      "Zone": "Maintenance"
+     }
+    },
+    {
+     "Name": "PP_14",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       2,
+       0.4,
+       2
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         114,
+         0.2,
+         -118
+        ],
+        "orientation": [
+         [
+          1,
+          0,
+          0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          0,
+          0,
+          1
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        200,
+        60,
+        255
+       ]
+      },
+      "Material": "Neon",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "CastShadow": true,
+      "Transparency": 0.4,
+      "Tags": [
+       "PatrolPoint"
+      ]
+     },
+     "attributes": {
+      "PointId": "PP_14",
+      "Zone": "Maintenance"
+     }
+    },
+    {
+     "Name": "PP_15",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       2,
+       0.4,
+       2
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         100,
+         0.2,
+         30
+        ],
+        "orientation": [
+         [
+          1,
+          0,
+          0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          0,
+          0,
+          1
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        200,
+        60,
+        255
+       ]
+      },
+      "Material": "Neon",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "CastShadow": true,
+      "Transparency": 0.4,
+      "Tags": [
+       "PatrolPoint"
+      ]
+     },
+     "attributes": {
+      "PointId": "PP_15",
+      "Zone": "CartYard"
+     }
+    },
+    {
+     "Name": "PP_16",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       2,
+       0.4,
+       2
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         110,
+         0.2,
+         -45
+        ],
+        "orientation": [
+         [
+          1,
+          0,
+          0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          0,
+          0,
+          1
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        200,
+        60,
+        255
+       ]
+      },
+      "Material": "Neon",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "CastShadow": true,
+      "Transparency": 0.4,
+      "Tags": [
+       "PatrolPoint"
+      ]
+     },
+     "attributes": {
+      "PointId": "PP_16",
+      "Zone": "CartYard"
+     }
+    },
+    {
+     "Name": "PP_17",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       2,
+       0.4,
+       2
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         140,
+         0.2,
+         100
+        ],
+        "orientation": [
+         [
+          1,
+          0,
+          0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          0,
+          0,
+          1
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        200,
+        60,
+        255
+       ]
+      },
+      "Material": "Neon",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "CastShadow": true,
+      "Transparency": 0.4,
+      "Tags": [
+       "PatrolPoint"
+      ]
+     },
+     "attributes": {
+      "PointId": "PP_17",
+      "Zone": "CartYard"
+     }
+    },
+    {
+     "Name": "PP_18",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       2,
+       0.4,
+       2
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         70,
+         0.2,
+         -75
+        ],
+        "orientation": [
+         [
+          1,
+          0,
+          0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          0,
+          0,
+          1
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        200,
+        60,
+        255
+       ]
+      },
+      "Material": "Neon",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "CastShadow": true,
+      "Transparency": 0.4,
+      "Tags": [
+       "PatrolPoint"
+      ]
+     },
+     "attributes": {
+      "PointId": "PP_18",
+      "Zone": "CartYard"
+     }
+    }
+   ]
+  }
+ ]
+}
