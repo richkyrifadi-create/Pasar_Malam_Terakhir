@@ -24,3 +24,7 @@ globals:
   typeof: {any: true}
   tick: {any: true}
   time: {any: true}
+  Font: {any: true}
+  Vector2: {any: true}
+  # hanya untuk tests/*.spec.luau (disediakan runner)
+  load_module: {any: true}

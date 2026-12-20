@@ -267,6 +267,14 @@ def build_entrance():
     # Pagar antrean rendah
     for i in range(3):
         kids.append(box("QueueRail", [0.4, 3, 14], -8 - i * 4, 96, color=C["metal"], material="Metal"))
+    # Kantong pelarian di luar gerbang (Fase B): pagar 3 sisi supaya pemain
+    # yang sudah kabur tidak berkeliaran ke luar map.
+    pz0, pz1 = HALF_Z + 1, HALF_Z + 24
+    kids.append(box("EscapeWallWest", [WALL_T, WALL_H, pz1 - pz0], -17, (pz0 + pz1) / 2, color=C["fence"], material="Concrete"))
+    kids.append(box("EscapeWallEast", [WALL_T, WALL_H, pz1 - pz0], 17, (pz0 + pz1) / 2, color=C["fence"], material="Concrete"))
+    kids.append(box("EscapeWallSouth", [36, WALL_H, WALL_T], 0, pz1, color=C["fence"], material="Concrete"))
+    kids.append(box("EscapeRoad", [32, 0.1, pz1 - pz0], 0, (pz0 + pz1) / 2, color=C["asphalt"], material="Asphalt",
+                    collide=False, query=False, walk_block=False))
     return folder("Entrance", kids)
 
 
@@ -537,6 +545,7 @@ LAMPS = [
     (6, 112), (-6, 92), (-134, 70), (-134, 0), (-134, -45), (-104, 50), (-104, -20),
     (-75, 90), (-70, 20), (-70, -40), (4, 50), (-30, 60), (30, -30), (-20, -50),
     (20, -60), (-50, -90), (60, -90), (60, 20), (95, 15), (120, -30), (140, 60), (70, 95),
+    (13, 148),  # lampu di luar gerbang: "cahaya keselamatan" (Fase B)
 ]
 
 
@@ -673,6 +682,16 @@ def build_markers():
 SPAWN_POS = (0, 0.5, 116)
 
 
+ESCAPE_ZONE = {"center": (0, 4, 141), "size": (28, 8, 14)}
+
+
+def build_escape_zone():
+    """Escape trigger (Fase B). Server mengecek posisi pemain di dalam kotak ini."""
+    cx, cy, cz = ESCAPE_ZONE["center"]
+    return part("EscapeZone", list(ESCAPE_ZONE["size"]), [cx, cy, cz], (60, 255, 120), material="ForceField",
+                transparency=0.7, collide=False, query=False, walk_block=False, tags=["EscapeZone"])
+
+
 def build_spawn():
     return part("PlayerSpawn", [12, 1, 6], list(SPAWN_POS), C["spawn"], material="Concrete", walk_block=False)
 
@@ -705,7 +724,7 @@ def build_all():
     fuses, patrol = build_markers()
     spawn = spawn_location_json()
     write("Map", map_folder)
-    write("Objectives", folder("Objectives", [panel]))
+    write("Objectives", folder("Objectives", [panel, build_escape_zone()]))
     write("HidingSpots", hiding)
     write("FuseSpawns", fuses)
     write("Enemy", folder("Enemy", [patrol]))
@@ -767,10 +786,11 @@ def check_and_render(png_path):
 
     res = 1.0
     xs = np.arange(-HALF_X, HALF_X + 0.01, res)
-    zs = np.arange(-HALF_Z, HALF_Z + 12.01, res)  # sedikit lebih ke selatan (luar gerbang)
+    zs = np.arange(-HALF_Z, HALF_Z + 30.01, res)  # termasuk kantong pelarian di luar gerbang
     XX, ZZ = np.meshgrid(xs, zs)
     pts = np.column_stack([XX.ravel(), ZZ.ravel()])
     blocked = np.zeros(XX.shape, dtype=bool)
+    gate_cells = np.zeros(XX.shape, dtype=bool)  # sel yang ditutup MainGate
     polys = []
     for p in ALL_PARTS:
         cs = corners(p)
@@ -786,7 +806,8 @@ def check_and_render(png_path):
             idx = np.where(sel)[0]
             if len(idx):
                 inside = path.contains_points(pts[idx])
-                blocked.ravel()[idx[inside]] = True
+                target = gate_cells if p["name"] == "MainGate" else blocked
+                target.ravel()[idx[inside]] = True
 
     def dilate(b, r):
         out = b.copy()
@@ -799,8 +820,10 @@ def check_and_render(png_path):
         return out
 
     report = []
-    for label, radius in (("Pemain (radius 1.5)", 1.5), ("Pak Darto (radius 2.0)", 2.0)):
-        grid = dilate(blocked, radius)
+    runs = (("Pemain (radius 1.5)", 1.5, False), ("Pak Darto (radius 2.0)", 2.0, False),
+            ("Pemain, gerbang terbuka", 1.5, True), ("Pemain, gerbang tertutup", 1.5, None))
+    for label, radius, gate_open in runs:
+        grid = dilate(blocked if gate_open else (blocked | gate_cells), radius)
         # BFS dari spawn
         from collections import deque
         def cell(x, z):
@@ -828,6 +851,15 @@ def check_and_render(png_path):
                         return True
             return False
 
+        if gate_open is None:
+            # gerbang tertutup: escape zone TIDAK boleh tercapai
+            cx, _, cz = ESCAPE_ZONE["center"]
+            report.append("%s: EscapeZone %s" % (label, "TERCAPAI (BUG!)" if reachable(cx, cz) else "tidak tercapai (benar)"))
+            continue
+        if gate_open:
+            cx, _, cz = ESCAPE_ZONE["center"]
+            report.append("%s: EscapeZone %s dari spawn" % (label, "tercapai" if reachable(cx, cz) else "TIDAK tercapai (BUG!)"))
+            continue
         targets = []
         targets += [(f[0], f[2], f[4]) for f in FUSE_SPAWNS]
         targets += [(p_[0], p_[2], p_[3]) for p_ in PATROL_POINTS]
@@ -867,12 +899,12 @@ def check_and_render(png_path):
         ax.text(x, z, t, color="white", fontsize=10, ha="center", weight="bold", zorder=12,
                 bbox=dict(facecolor=(0, 0, 0, 0.5), edgecolor="none"))
     ax.set_xlim(-HALF_X - 5, HALF_X + 5)
-    ax.set_ylim(HALF_Z + 10, -HALF_Z - 5)  # utara di atas
+    ax.set_ylim(HALF_Z + 30, -HALF_Z - 5)  # utara di atas
     ax.set_aspect("equal")
-    ax.set_title("Pasar Malam Terakhir — Greybox Fase A (tampak atas, utara di atas)\n"
+    ax.set_title("Pasar Malam Terakhir — Greybox Fase B (tampak atas, utara di atas)\n"
                  "★ titik sekring   ● titik patroli   ■ tempat sembunyi (titik keluar)   ✚ spawn   ◆ panel listrik",
                  fontsize=10)
-    ax.text(-HALF_X, HALF_Z + 8, "\n".join(report), color="white", fontsize=8, va="bottom",
+    ax.text(-HALF_X, HALF_Z + 28, "\n".join(report), color="white", fontsize=8, va="bottom",
             bbox=dict(facecolor=(0, 0, 0, 0.6), edgecolor="none"))
     fig.tight_layout()
     fig.savefig(png_path)

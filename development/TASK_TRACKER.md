@@ -6,7 +6,8 @@ Status: [ ] Todo · [~] In progress · [x] Done
 - [x] Konsep high-level dan core loop didokumentasikan.
 - [x] Master prompt dan prompt fase awal disiapkan.
 - [ ] Tetapkan durasi target satu run.
-- [ ] Putuskan konsekuensi tertangkap.
+- [ ] Putuskan konsekuensi tertangkap (dibutuhkan sebelum Fase C selesai).
+- [ ] Konfirmasi: sekring sebagai stok tim (implementasi Fase B) atau dibawa per pemain.
 - [ ] Setujui layout greybox dan lokasi lima fuse.
 
 ## M1 — Greybox
@@ -16,10 +17,10 @@ Status: [ ] Todo · [~] In progress · [x] Done
 - [ ] Uji navigasi PC dan mobile (Richky, checklist di phase-reports/PHASE_A_REPORT.md).
 
 ## M2 — Objective loop
-- [~] (Claude) Implementasikan lima fuse server-side — branch `feat/phase-b-objectives`.
-- [~] (Claude) Implementasikan UI counter — branch `feat/phase-b-objectives`.
-- [~] (Claude) Implementasikan panel dan escape — branch `feat/phase-b-objectives`.
-- [ ] Uji exploit/duplikasi interaksi (cek otomatis oleh Claude; playtest Studio oleh Richky).
+- [~] (Claude) Implementasikan lima fuse server-side — dibuat di PR #2, menunggu playtest Studio.
+- [~] (Claude) Implementasikan UI counter — dibuat di PR #2, menunggu playtest Studio.
+- [~] (Claude) Implementasikan panel dan escape — dibuat di PR #2, menunggu playtest Studio.
+- [~] Uji exploit/duplikasi interaksi — unit test logika lulus (Claude); playtest Studio B5/B6 + tes exploit oleh Richky.
 
 ## M3 — Pak Darto
 - [ ] Setup NPC rig.

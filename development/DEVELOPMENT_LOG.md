@@ -1,5 +1,15 @@
 # Development Log
 
+## 2026-12-20 — Phase B (Objective Loop) — Claude
+- Branch `feat/phase-b-objectives` (PR #2). Build: `game/builds/PasarMalamTerakhir_FaseB.rbxlx`.
+- Baru: `FuseService`, `PowerPanelService`, `ObjectiveRules` + `FuseSelection` (logika murni), `FuseConfig`, `PowerPanelConfig`, `AudioConfig`, client `ClientMain` + `HUDController` + `FeedbackController`, remote `ObjectiveFeedback` (server→client saja).
+- `MatchService`: fase Exploring → PowerRestored → Completed, gerbang turun setelah panel menyala, escape trigger dicek server, menang hanya jika semua pemain keluar lewat gerbang (keputusan Richky 2026-12-20).
+- Map: kantong pelarian berpagar + `Objectives/EscapeZone` di luar gerbang.
+- Keputusan sementara (perlu konfirmasi): sekring = stok tim, bukan dibawa per pemain.
+- Cek otomatis: selene `src` 0 error/0 warning; rojo build OK; unit test 25/25 lulus; navigasi 2D 43/43 + EscapeZone hanya tercapai saat gerbang terbuka.
+- **Studio playtest: Not run** (Fase A juga masih Not run). Checklist B1–B17 di `development/phase-reports/PHASE_B_REPORT.md`.
+- Next: review GPT → keputusan Richky → Fase C (Pak Darto). Perlu keputusan: konsekuensi tertangkap.
+
 ## 2026-12-19 — Phase A (Foundation/Greybox) — Claude
 - Branch `feat/phase-a-greybox`. Source Rojo di `game/`; build place: `game/builds/PasarMalamTerakhir_FaseA.rbxlx`.
 - Greybox 300×260 stud, 510 part: gerbang+loket, Jalan Kuliner, area karnaval (komidi putar, Tong Setan, panggung), bianglala (Kabin 7), gedung teknisi + panel, gudang gerobak, 22 tiang lampu.

@@ -36,4 +36,5 @@ Bangun dan uji prototype inti terlebih dahulu. Jangan menambah dua hantu lain, p
 
 ## Status implementasi
 - **Phase A (greybox + fondasi script)** dibuat di [`game/`](game/README.md). Laporan: [PHASE_A_REPORT](development/phase-reports/PHASE_A_REPORT.md). **Playtest Studio: Not run.**
+- **Phase B (objective loop: sekring, panel, gerbang, escape, HUD)**: [PHASE_B_REPORT](development/phase-reports/PHASE_B_REPORT.md). **Playtest Studio: Not run.**
 - Cara kerja tim (Richky, Claude, GPT): [COLLABORATION.md](development/COLLABORATION.md).

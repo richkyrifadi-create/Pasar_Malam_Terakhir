@@ -16,7 +16,8 @@ Menguji navigasi, pacing, sightline, loop pencarian sekring, dan peluang menghin
 - Di greybox Phase A, **jalur keluar = gerbang masuk utama** (part `MainGate`, tag `MainGate`, atribut `Locked = true`) di sisi selatan. Tidak ada exit kedua.
 - Atribut `Locked` saat ini hanya penanda. Mekanisme unlock dibuat di Phase B/escape: ketika panel mendapat daya (`Powered = true`), server membuka gerbang.
 - Kondisi menang tetap mensyaratkan pemain **mencapai escape trigger di luar gerbang**. Menyalakan panel saja belum cukup.
-- Status: keputusan sementara, menunggu konfirmasi Richky. Kalau nanti ditambah exit terpisah, perbarui bagian ini dan `GameConfig.Tags`.
+- Status: **disetujui Richky (2026-12-20).** Menang terdiri dari dua tahap: nyalakan panel, lalu kabur lewat gerbang. Kalau nanti ditambah exit terpisah, perbarui bagian ini dan `GameConfig.Tags`.
+- Phase B menambahkan kantong pelarian berpagar di luar gerbang (`Map/Entrance/EscapeWall*`) dan `Objectives/EscapeZone` (tag `EscapeZone`) sebagai escape trigger.
 
 ## Penempatan sekring
 - Sebar lima sekring ke zona yang berbeda.

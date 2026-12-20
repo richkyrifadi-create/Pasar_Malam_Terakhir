@@ -446,6 +446,62 @@
      "ElectricalPanel"
     ]
    }
+  },
+  {
+   "Name": "EscapeZone",
+   "ClassName": "Part",
+   "Properties": {
+    "Anchored": true,
+    "Size": [
+     28,
+     8,
+     14
+    ],
+    "CFrame": {
+     "CFrame": {
+      "position": [
+       0,
+       4,
+       141
+      ],
+      "orientation": [
+       [
+        1,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        0
+       ],
+       [
+        0,
+        0,
+        1
+       ]
+      ]
+     }
+    },
+    "Color": {
+     "Color3uint8": [
+      60,
+      255,
+      120
+     ]
+    },
+    "Material": "ForceField",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CanCollide": false,
+    "CanQuery": false,
+    "CanTouch": false,
+    "CastShadow": true,
+    "Transparency": 0.7,
+    "Tags": [
+     "EscapeZone"
+    ]
+   }
   }
  ]
 }
