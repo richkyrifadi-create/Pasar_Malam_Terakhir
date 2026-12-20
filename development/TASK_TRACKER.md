@@ -16,10 +16,10 @@ Status: [ ] Todo · [~] In progress · [x] Done
 - [ ] Uji navigasi PC dan mobile (Richky, checklist di phase-reports/PHASE_A_REPORT.md).
 
 ## M2 — Objective loop
-- [ ] Implementasikan lima fuse server-side.
-- [ ] Implementasikan UI counter.
-- [ ] Implementasikan panel dan escape.
-- [ ] Uji exploit/duplikasi interaksi.
+- [~] (Claude) Implementasikan lima fuse server-side — branch `feat/phase-b-objectives`.
+- [~] (Claude) Implementasikan UI counter — branch `feat/phase-b-objectives`.
+- [~] (Claude) Implementasikan panel dan escape — branch `feat/phase-b-objectives`.
+- [ ] Uji exploit/duplikasi interaksi (cek otomatis oleh Claude; playtest Studio oleh Richky).
 
 ## M3 — Pak Darto
 - [ ] Setup NPC rig.
