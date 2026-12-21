@@ -1,5 +1,12 @@
 # Development Log
 
+## 2026-12-21 — Approved gameplay polish roadmap — GPT
+- Richky menyetujui urutan kerja: stabilisasi AI/capture Pak Darto, visual dan animasi Pak Darto, lighting gelap + senter, lalu Difficulty System.
+- Ditambahkan `docs/GAMEPLAY_POLISH_SPEC.md` sebagai spesifikasi desain. Difficulty v1: Easy (lambat/pendek/rendah), Normal (standar/default), Hard (cepat/jauh/tinggi); host memilih dan berlaku untuk ronde; semua kesulitan tetap 5 sekring dan capture 6 detik.
+- Lighting: lampu utama mati saat ronde dimulai; pemain menggunakan senter saat mencari sekring; pemasangan sekring mengaktifkan rangkaian/area terkait; panel utama menyalakan pencahayaan utama. Detail rangkaian dan baterai senter belum diputuskan.
+- Temuan Studio Richky: Pak Darto belum punya wajah, movement masih patah-patah, belum ada animasi capture, dan sempat melewati pemain sebelum respawn. Ini dicatat sebagai pekerjaan, bukan dianggap selesai.
+- **Status: spesifikasi disetujui; implementasi dan tes fitur baru belum dimulai.**
+
 ## 2026-12-21 — Phase C review fixes 1–5 — GPT
 - Dibuat branch terpisah `fix/phase-c-review-1-5` dari head PR #3; branch `feat/phase-c-pak-darto` dan komentar review Richky tidak diubah.
 - CHASE kini memanggil `advancePath()` agar NPC terus melewati waypoint di antara repath.
