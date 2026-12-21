@@ -1,6 +1,6 @@
 # Tes otomatis (logika murni)
 
-Tes ini menguji modul yang **tidak** memakai API Roblox: `ObjectiveRules` dan `FuseSelection`.
+Tes ini menguji modul yang **tidak** memakai API Roblox: `ObjectiveRules`, `FuseSelection`, `EnemyRules`, `QueueRules`, dan `LaunchFlow`. `LaunchFlow` diuji sebagai alur lengkap (integrasi) dengan dependensi palsu untuk reserve, MemoryStore, dan teleport.
 Isinya aturan validasi sekring dan panel, alur objektif, kondisi menang, anti-teleport, dan pemilihan titik sekring.
 Tes ini **bukan** pengganti playtest Roblox Studio.
 

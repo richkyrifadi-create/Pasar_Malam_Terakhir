@@ -23,6 +23,7 @@ local TeleportService = game:GetService("TeleportService")
 
 local LobbyConfig = require(ReplicatedStorage.Shared.Config.LobbyConfig)
 local QueueRules = require(ReplicatedStorage.Shared.Lobby.QueueRules)
+local LaunchFlow = require(ReplicatedStorage.Shared.Lobby.LaunchFlow)
 
 type ZoneEntry = {
 	part: BasePart,
@@ -128,110 +129,66 @@ local function returnToLobby(player: Player, entry: ZoneEntry?, message: string)
 	notify(player, message)
 end
 
-local ABORT_MESSAGES: { [string]: string } = {
-	[QueueRules.LaunchDecision.AbortNoServer] = "Gagal menyiapkan server. Coba masuk antrean lagi.",
-	[QueueRules.LaunchDecision.AbortConfigNotSaved] = "Gagal menyimpan level permainan. Coba masuk antrean lagi.",
-}
-
--- Isi proses berangkat. Boleh error/yield; pemanggil menjamin zona selalu dibuka lagi.
-local function runLaunch(entry: ZoneEntry, plan: QueueRules.Launch, group: { Player })
-	if RunService:IsStudio() or LobbyConfig.GamePlaceId == 0 then
-		print(("[QueueService] Teleport dilewati (Studio/GamePlaceId kosong): %s, %s, %d pemain")
-			:format(plan.difficulty, plan.mode, #group))
-		for _, player in ipairs(group) do
-			returnToLobby(player, entry, "Teleport hanya berjalan di game yang sudah dipublish. Hitung mundur berhasil.")
-		end
-		return
-	end
-
-	local accessCode: string? = nil
-	local privateServerId: string? = nil
-	local reserved = withRetries("ReserveServer", function()
-		accessCode, privateServerId = TeleportService:ReserveServer(LobbyConfig.GamePlaceId)
-		return true
-	end) and accessCode ~= nil and privateServerId ~= nil
-
-	-- Konfigurasi WAJIB tersimpan sebelum teleport; kalau gagal, batal (bukan berangkat dengan level salah).
-	local configSaved = false
-	if reserved then
-		configSaved = withRetries("MemoryStore SetAsync", function()
-			-- GetSortedMap juga di dalam pcall: kegagalannya ikut di-retry, bukan menghentikan proses.
-			local map = MemoryStoreService:GetSortedMap(LobbyConfig.MatchConfigMapName)
-			return map:SetAsync(privateServerId :: string, {
-				difficulty = plan.difficulty,
-				mode = plan.mode,
-				members = plan.members,
-			}, LobbyConfig.MatchConfigTtl)
-		end)
-	end
-
-	local present = playersFromIds(plan.members)
-	local decision = QueueRules.decideLaunch(#present, reserved, configSaved)
-	if decision ~= QueueRules.LaunchDecision.Teleport then
-		warn("[QueueService] Berangkat dibatalkan: " .. decision)
-		for _, player in ipairs(group) do
-			returnToLobby(player, entry, ABORT_MESSAGES[decision] or "Keberangkatan dibatalkan.")
-		end
-		return
-	end
-
-	local options = Instance.new("TeleportOptions")
-	options.ReservedServerAccessCode = accessCode :: string
-	-- Cadangan bila server Game gagal membaca MemoryStore (level tetap sama dengan zona).
-	options:SetTeleportData({ difficulty = plan.difficulty, mode = plan.mode })
-	local teleported = withRetries("TeleportAsync", function()
-		return TeleportService:TeleportAsync(LobbyConfig.GamePlaceId, playersFromIds(plan.members), options)
-	end)
-	if not teleported then
-		for _, player in ipairs(group) do
-			returnToLobby(player, entry, "Teleport gagal. Coba masuk antrean lagi.")
-		end
-		return
-	end
-	-- Mulai jam watchdog sekarang, hanya untuk pemain yang masih berstatus launching.
-	local started: { number } = {}
-	for _, userId in ipairs(plan.members) do
-		if QueueRules.isLaunching(launching, userId) then
-			table.insert(started, userId)
-		end
-	end
-	QueueRules.markLaunching(launching, started, os.clock())
-	-- Berhasil: pemain tetap ditandai launching sampai keluar server, TeleportInitFailed,
-	-- atau watchdog LaunchStuckTimeout mengembalikan mereka ke lobby.
+-- Implementasi Roblox asli untuk LaunchFlow (alurnya sendiri diuji di tests/LaunchFlow.spec.luau).
+-- entry = zona asal (pemain dikembalikan ke depan zona); nil = ke spawn lobby.
+local function makeDeps(entry: ZoneEntry?): LaunchFlow.Deps
+	return {
+		teleportEnabled = not RunService:IsStudio() and LobbyConfig.GamePlaceId ~= 0,
+		pipelineGrace = LobbyConfig.LaunchPipelineGrace,
+		now = os.clock,
+		isPresent = function(userId: number): boolean
+			return Players:GetPlayerByUserId(userId) ~= nil
+		end,
+		reserve = function(): (boolean, string?, string?)
+			local accessCode: string? = nil
+			local privateServerId: string? = nil
+			local ok = withRetries("ReserveServer", function()
+				accessCode, privateServerId = TeleportService:ReserveServer(LobbyConfig.GamePlaceId)
+				return true
+			end)
+			return ok, accessCode, privateServerId
+		end,
+		save = function(privateServerId: string, config: { [string]: any }): boolean
+			local ok = withRetries("MemoryStore SetAsync", function()
+				-- GetSortedMap juga di dalam pcall: kegagalannya ikut di-retry.
+				local map = MemoryStoreService:GetSortedMap(LobbyConfig.MatchConfigMapName)
+				return map:SetAsync(privateServerId, config, LobbyConfig.MatchConfigTtl)
+			end)
+			return ok
+		end,
+		teleport = function(accessCode: string, userIds: { number }, data: { [string]: any }): boolean
+			local options = Instance.new("TeleportOptions")
+			options.ReservedServerAccessCode = accessCode
+			-- Cadangan bila server Game gagal membaca MemoryStore (level sama dengan zona).
+			options:SetTeleportData(data)
+			local ok = withRetries("TeleportAsync", function()
+				return TeleportService:TeleportAsync(LobbyConfig.GamePlaceId, playersFromIds(userIds), options)
+			end)
+			return ok
+		end,
+		returnToLobby = function(userId: number, message: string)
+			local player = Players:GetPlayerByUserId(userId)
+			if player then
+				returnToLobby(player, entry, message)
+			end
+		end,
+	}
 end
 
 local function launch(entry: ZoneEntry, plan: QueueRules.Launch)
-	local group = playersFromIds(plan.members)
-	-- Selama proses reserve/simpan/teleport (bisa beberapa kali retry), watchdog belum boleh
-	-- menganggap macet: jam watchdog dimulai setelah TeleportAsync berhasil (lihat runLaunch).
-	QueueRules.markLaunching(launching, plan.members, os.clock() + LobbyConfig.LaunchPipelineGrace)
-	for _, player in ipairs(group) do
-		notify(player, ("Berangkat ke Pasar Malam (%s, %s)…"):format(plan.difficulty, plan.mode))
+	for _, player in ipairs(playersFromIds(plan.members)) do
+		notify(player, ("Berangkat ke Pasar Malam (%s)…"):format(plan.difficulty))
 	end
-	local ok, err = pcall(runLaunch, entry, plan, group)
-	if not ok then
-		warn("[QueueService] Error saat berangkat: " .. tostring(err))
-		for _, player in ipairs(group) do
-			returnToLobby(player, entry, "Terjadi masalah saat berangkat. Coba masuk antrean lagi.")
-		end
-	end
-	-- Apa pun hasilnya, zona selalu dibuka lagi supaya antrean tidak macet.
-	QueueRules.finishLaunch(entry.state)
+	local result = LaunchFlow.run(makeDeps(entry), entry.state, plan, launching)
+	print(("[QueueService] Berangkat %s: %s (%s, %d pemain)")
+		:format(plan.difficulty, result.outcome, tostring(result.mode), #result.members))
 	publish(entry)
 end
 
 local function poll()
 	local now = workspace:GetServerTimeNow()
 	-- Watchdog: pemain yang sudah lama "sedang teleport" tapi masih di server dikembalikan.
-	for _, userId in ipairs(QueueRules.staleLaunches(launching, os.clock(), LobbyConfig.LaunchStuckTimeout)) do
-		local stuck = Players:GetPlayerByUserId(userId)
-		if stuck then
-			warn(("[QueueService] %s tidak keluar setelah teleport; dikembalikan ke lobby"):format(stuck.Name))
-			returnToLobby(stuck, nil, "Teleport tidak selesai. Silakan masuk antrean lagi.")
-		else
-			QueueRules.clearLaunching(launching, userId)
-		end
-	end
+	LaunchFlow.sweepStuck(makeDeps(nil), launching, LobbyConfig.LaunchStuckTimeout)
 	for _, player in ipairs(Players:GetPlayers()) do
 		if not QueueRules.isLaunching(launching, player.UserId) then
 			local root = getRoot(player)
@@ -320,9 +277,9 @@ function QueueService:Start()
 	-- Teleport bisa gagal setelah TeleportAsync kembali (mis. server tujuan penuh/error).
 	TeleportService.TeleportInitFailed:Connect(function(player, result, message)
 		-- Hanya pemain yang gagal yang dipulihkan; anggota rombongan lain tetap berangkat.
-		if not QueueRules.isLaunching(launching, player.UserId) then return end
-		warn(("[QueueService] TeleportInitFailed %s: %s %s"):format(player.Name, tostring(result), tostring(message)))
-		returnToLobby(player, nil, "Teleport gagal. Coba masuk antrean lagi.")
+		if LaunchFlow.onTeleportFailed(makeDeps(nil), launching, player.UserId) then
+			warn(("[QueueService] TeleportInitFailed %s: %s %s"):format(player.Name, tostring(result), tostring(message)))
+		end
 	end)
 
 	-- Tombol "Keluar antrean" (penting untuk mobile): server memindahkan pemain ke luar zona.

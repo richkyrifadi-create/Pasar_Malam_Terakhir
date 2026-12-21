@@ -241,4 +241,37 @@ T.test("finishLaunch aman dipanggil berulang (zona tidak macet)", function()
 	T.eq(z.phase, P.Waiting); T.eq((Q.join(z, 1, 200, S)), true)
 end)
 
+-- Review ulang #3: fallback TeleportData tidak boleh dianggap konfigurasi Lobby
+T.test("join data valid dari place Lobby: TeleportData diambil", function()
+	local data = Q.extractTeleportData({ SourcePlaceId = 111, TeleportData = { difficulty = "Hard" } }, 111)
+	T.eq(data.difficulty, "Hard")
+	local c = Q.resolveMatchConfig(nil, data, "Normal")
+	T.eq(c.difficulty, "Hard"); T.eq(c.source, CS.TeleportData)
+end)
+T.test("join data dari place lain ditolak", function()
+	T.eq(Q.extractTeleportData({ SourcePlaceId = 999, TeleportData = { difficulty = "Hard" } }, 111), nil)
+end)
+T.test("join data kosong / tanpa TeleportData / bukan tabel = nil", function()
+	T.eq(Q.extractTeleportData(nil, 111), nil)
+	T.eq(Q.extractTeleportData({}, 0), nil)
+	T.eq(Q.extractTeleportData({ SourcePlaceId = 111 }, 111), nil)
+	T.eq(Q.extractTeleportData({ SourcePlaceId = 111, TeleportData = "Hard" }, 111), nil)
+end)
+T.test("MemoryStore gagal + pemain pertama tanpa data yang benar: Default, BUKAN Lobby", function()
+	local cases = {
+		{ SourcePlaceId = 111 },
+		{ SourcePlaceId = 111, TeleportData = {} },
+		{ SourcePlaceId = 111, TeleportData = { difficulty = "Insane", mode = "Coop" } },
+		{ SourcePlaceId = 999, TeleportData = { difficulty = "Hard" } },
+	}
+	for _, joinData in ipairs(cases) do
+		local c = Q.resolveMatchConfig(nil, Q.extractTeleportData(joinData, 111), "Normal")
+		T.eq(c.source, CS.Default); T.eq(c.difficulty, "Normal"); T.eq(c.mode, nil)
+	end
+end)
+T.test("TeleportData tidak pernah diberi label Lobby", function()
+	local c = Q.resolveMatchConfig(nil, { difficulty = "Easy", mode = "Solo" }, "Normal")
+	T.truthy(c.source ~= CS.Lobby, "source")
+end)
+
 T.finish("QueueRules")

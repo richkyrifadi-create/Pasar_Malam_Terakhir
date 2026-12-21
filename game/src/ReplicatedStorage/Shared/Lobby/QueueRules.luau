@@ -181,6 +181,17 @@ function QueueRules.resolveMatchConfig(storeValue: any, teleportData: any, defau
 	return { difficulty = default, mode = nil, source = QueueRules.ConfigSource.Default }
 end
 
+-- Ambil TeleportData dari join data pemain (place Game). Mengembalikan nil kalau
+-- join data tidak ada / bukan tabel / tidak berasal dari place Lobby (bila ID-nya diketahui).
+-- Hasilnya tetap divalidasi lagi oleh resolveMatchConfig.
+function QueueRules.extractTeleportData(joinData: any, lobbyPlaceId: number): any
+	if type(joinData) ~= "table" then return nil end
+	if lobbyPlaceId ~= 0 and joinData.SourcePlaceId ~= lobbyPlaceId then return nil end
+	local data = joinData.TeleportData
+	if type(data) ~= "table" then return nil end
+	return data
+end
+
 -- Kompatibilitas: hanya level dari satu sumber.
 function QueueRules.resolveDifficulty(storeValue: any, default: string): string
 	return QueueRules.resolveMatchConfig(storeValue, nil, default).difficulty

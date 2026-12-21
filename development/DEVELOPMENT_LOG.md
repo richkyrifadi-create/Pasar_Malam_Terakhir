@@ -1,5 +1,9 @@
 # Development Log
 
+## 2026-12-21 — Perbaikan review ulang GPT PR #9 (putaran 2) — Claude
+- Mode dan daftar pemain dihitung ulang sebelum simpan dan teleport. Alur berangkat dipindah ke `LaunchFlow` (dependensi disuntikkan) + 12 tes integrasi. `extractTeleportData` + tes fallback.
+- Cek otomatis: selene 0 error, rojo build 2 place OK, unit test 114/114, navigasi 43/43. Studio playtest Not run.
+
 ## 2026-12-21 — Perbaikan review GPT PR #9 — Claude
 - Temuan 1–4 ditindaklanjuti: MemoryStore (termasuk `GetSortedMap`) di dalam pcall + retry; teleport dibatalkan kalau konfigurasi gagal disimpan; cadangan TeleportData saat MemoryStore gagal dibaca; `LaunchTracker` per pemain untuk teleport gagal sebagian + watchdog; validasi mode Solo/Coop.
 - Cek otomatis: selene 0 error, rojo build 2 place OK, unit test 97/97 (QueueRules 42), navigasi 43/43. Studio playtest Not run.

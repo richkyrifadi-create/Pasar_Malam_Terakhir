@@ -26,10 +26,17 @@ Hitung mundur **dikonfirmasi Richky (2026-12-21)**: 1 pemain 30 dtk, 2 → 25, 3
 
 Tes baru di `QueueRules.spec.luau` mencakup: sumber konfigurasi (MemoryStore, TeleportData, Default, data rusak), keputusan batal/berangkat, teleport gagal sebagian, watchdog dan grace, pemain keluar saat teleport, validasi mode, dan `finishLaunch` berulang. Uji mutasi: kalau syarat `configSaved` dihapus, tes "konfigurasi gagal disimpan: teleport DIBATALKAN" gagal (runner keluar dengan kode 1).
 
+## Perbaikan review ulang GPT (putaran 2)
+1. **Mode dihitung ulang:** daftar pemain aktif dan mode dihitung ulang **setelah** reserve server dan **sebelum** konfigurasi disimpan. Daftar yang sama dipakai untuk teleport dan TeleportData. Contoh: 2 pemain, 1 disconnect → disimpan dan diteleport sebagai Solo. Kalau semua disconnect, batal.
+2. **Tes integrasi teleport gagal sebagian:** alur berangkat dipindah ke `Shared/Lobby/LaunchFlow.luau`, dengan efek samping Roblox disuntikkan lewat `deps`. `QueueService` memberi implementasi asli. `tests/LaunchFlow.spec.luau` (12 tes) menjalankan alur lengkap dengan reserve, MemoryStore, dan teleport palsu. Kasus yang diuji: gagal sebagian (TeleportInitFailed saat dan sesudah TeleportAsync), pemain gagal antre lagi, watchdog + grace, gagal total, konfigurasi tidak tersimpan, reserve gagal, error di tengah alur, dan mode Studio.
+3. **Fallback TeleportData:** `QueueRules.extractTeleportData` menolak join data kosong, tanpa TeleportData, bukan tabel, atau dari place lain. Tes memastikan kombinasi "MemoryStore gagal + data pemain pertama salah/tidak ada" menghasilkan sumber `Default`, dan TeleportData tidak pernah diberi label `Lobby`.
+
+Uji mutasi: kalau perhitungan ulang dihapus, 2 tes LaunchFlow gagal. Kalau guard `onTeleportFailed` dihapus, 2 tes gagal.
+
 ## Cek otomatis (bukan playtest)
 - selene `src` + `lobby`: 0 error.
 - rojo build kedua place: OK (`builds/PasarMalamTerakhir_Lobby.rbxlx`, `builds/PasarMalamTerakhir_FaseC.rbxlx`).
-- Unit test: QueueRules 42/42, EnemyRules 21/21, ObjectiveRules 29/29, FuseSelection 5/5.
+- Unit test: QueueRules 47/47, LaunchFlow 12/12 (integrasi), EnemyRules 21/21, ObjectiveRules 29/29, FuseSelection 5/5.
 - Navigasi map Game: 43/43 (tidak berubah).
 
 ## Checklist playtest Richky

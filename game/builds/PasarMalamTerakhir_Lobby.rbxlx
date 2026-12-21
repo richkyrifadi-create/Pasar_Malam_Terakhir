@@ -405,6 +405,180 @@ return EnemyRules
         </Properties>
         <Item class="ModuleScript" referent="16">
           <Properties>
+            <string name="Name">LaunchFlow</string>
+            <string name="Source"><![CDATA[--!strict
+--[[
+	LaunchFlow — alur berangkat rombongan dari place Lobby, TANPA API Roblox langsung.
+
+	Semua efek samping (reserve server, simpan MemoryStore, teleport, kembalikan pemain)
+	disuntikkan lewat `deps`. QueueService memberi implementasi Roblox asli; tes memberi
+	implementasi palsu. Dengan begitu alur lengkapnya (termasuk teleport gagal sebagian dan
+	error di tengah jalan) bisa diuji otomatis tanpa Studio.
+
+	Jaminan:
+	  - Zona SELALU dibuka lagi (finishLaunch), apa pun yang terjadi.
+	  - Daftar pemain aktif dan mode DIHITUNG ULANG tepat sebelum konfigurasi disimpan,
+	    jadi pemain yang disconnect selama hitungan/retry tidak membuat mode salah.
+	  - Konfigurasi wajib tersimpan sebelum teleport; kalau tidak, batal.
+	  - Pemain yang gagal (semua atau sebagian) dihapus dari status launching dan
+	    dikembalikan ke lobby, sehingga bisa antre lagi.
+]]
+
+local QueueRules = require(script.Parent.QueueRules)
+
+local LaunchFlow = {}
+
+LaunchFlow.Outcome = table.freeze({
+	Teleported = "Teleported",
+	SkippedStudio = "SkippedStudio",
+	AbortNoPlayers = QueueRules.LaunchDecision.AbortNoPlayers,
+	AbortNoServer = QueueRules.LaunchDecision.AbortNoServer,
+	AbortConfigNotSaved = QueueRules.LaunchDecision.AbortConfigNotSaved,
+	TeleportFailed = "TeleportFailed",
+	Error = "Error",
+})
+
+LaunchFlow.Message = table.freeze({
+	SkippedStudio = "Teleport hanya berjalan di game yang sudah dipublish. Hitung mundur berhasil.",
+	AbortNoServer = "Gagal menyiapkan server. Coba masuk antrean lagi.",
+	AbortConfigNotSaved = "Gagal menyimpan level permainan. Coba masuk antrean lagi.",
+	TeleportFailed = "Teleport gagal. Coba masuk antrean lagi.",
+	Error = "Terjadi masalah saat berangkat. Coba masuk antrean lagi.",
+	InitFailed = "Teleport gagal. Coba masuk antrean lagi.",
+	Stuck = "Teleport tidak selesai. Silakan masuk antrean lagi.",
+})
+
+export type Deps = {
+	teleportEnabled: boolean, -- false di Studio / GamePlaceId belum diisi
+	isPresent: (userId: number) -> boolean, -- pemain masih di server Lobby?
+	reserve: () -> (boolean, string?, string?), -- ok, accessCode, privateServerId
+	save: (privateServerId: string, config: { [string]: any }) -> boolean,
+	teleport: (accessCode: string, userIds: { number }, data: { [string]: any }) -> boolean,
+	returnToLobby: (userId: number, message: string) -> (),
+	now: () -> number,
+	pipelineGrace: number,
+}
+
+export type Result = {
+	outcome: string,
+	mode: string?,
+	members: { number }, -- pemain yang benar-benar diproses pada langkah terakhir
+}
+
+-- Pemain aktif + mode terbaru dari rencana awal.
+function LaunchFlow.refresh(plan: QueueRules.Launch, isPresent: (number) -> boolean): QueueRules.Launch
+	local active = {}
+	for _, userId in ipairs(plan.members) do
+		if isPresent(userId) then
+			table.insert(active, userId)
+		end
+	end
+	return { difficulty = plan.difficulty, mode = QueueRules.modeFor(#active), members = active }
+end
+
+local function returnAll(deps: Deps, tracker: QueueRules.LaunchTracker, userIds: { number }, message: string)
+	for _, userId in ipairs(userIds) do
+		QueueRules.clearLaunching(tracker, userId)
+		if deps.isPresent(userId) then
+			deps.returnToLobby(userId, message)
+		end
+	end
+end
+
+local function runSteps(deps: Deps, plan: QueueRules.Launch, tracker: QueueRules.LaunchTracker): Result
+	if not deps.teleportEnabled then
+		returnAll(deps, tracker, plan.members, LaunchFlow.Message.SkippedStudio)
+		return { outcome = LaunchFlow.Outcome.SkippedStudio, mode = plan.mode, members = plan.members }
+	end
+
+	local reserved, accessCode, privateServerId = deps.reserve()
+	reserved = reserved and accessCode ~= nil and privateServerId ~= nil
+
+	-- Hitung ulang SETELAH reserve (yang bisa lama karena retry) dan SEBELUM menyimpan.
+	local current = LaunchFlow.refresh(plan, deps.isPresent)
+	local saved = false
+	if reserved and #current.members > 0 then
+		saved = deps.save(privateServerId :: string, {
+			difficulty = current.difficulty,
+			mode = current.mode,
+			members = current.members,
+		})
+	end
+
+	local decision = QueueRules.decideLaunch(#current.members, reserved, saved)
+	if decision ~= QueueRules.LaunchDecision.Teleport then
+		local message = if decision == QueueRules.LaunchDecision.AbortNoServer
+			then LaunchFlow.Message.AbortNoServer
+			else LaunchFlow.Message.AbortConfigNotSaved
+		returnAll(deps, tracker, plan.members, message)
+		return { outcome = decision, mode = current.mode, members = current.members }
+	end
+
+	-- Teleport tepat daftar yang tersimpan (data cadangan memakai mode yang sama).
+	local ok = deps.teleport(accessCode :: string, current.members, { difficulty = current.difficulty, mode = current.mode })
+	if not ok then
+		returnAll(deps, tracker, plan.members, LaunchFlow.Message.TeleportFailed)
+		return { outcome = LaunchFlow.Outcome.TeleportFailed, mode = current.mode, members = current.members }
+	end
+
+	-- Pemain dari rencana awal yang sudah tidak ada: bersihkan status.
+	for _, userId in ipairs(plan.members) do
+		if not table.find(current.members, userId) then
+			QueueRules.clearLaunching(tracker, userId)
+		end
+	end
+	-- Mulai jam watchdog hanya untuk yang masih berstatus launching
+	-- (yang sudah kena TeleportInitFailed selama TeleportAsync tidak ditandai lagi).
+	local started = {}
+	for _, userId in ipairs(current.members) do
+		if QueueRules.isLaunching(tracker, userId) then
+			table.insert(started, userId)
+		end
+	end
+	QueueRules.markLaunching(tracker, started, deps.now())
+	return { outcome = LaunchFlow.Outcome.Teleported, mode = current.mode, members = current.members }
+end
+
+-- Jalankan alur lengkap untuk satu zona. Tidak pernah melempar error.
+function LaunchFlow.run(deps: Deps, zone: QueueRules.Zone, plan: QueueRules.Launch, tracker: QueueRules.LaunchTracker): Result
+	-- Grace: watchdog belum boleh bekerja selama reserve/simpan/teleport (termasuk retry).
+	QueueRules.markLaunching(tracker, plan.members, deps.now() + deps.pipelineGrace)
+	local ok, result = pcall(runSteps, deps, plan, tracker)
+	if not ok then
+		returnAll(deps, tracker, plan.members, LaunchFlow.Message.Error)
+		result = { outcome = LaunchFlow.Outcome.Error, mode = nil, members = {} }
+	end
+	QueueRules.finishLaunch(zone)
+	return result :: Result
+end
+
+-- TeleportInitFailed: pulihkan HANYA pemain itu. Mengembalikan true kalau dia dipulihkan.
+function LaunchFlow.onTeleportFailed(deps: Deps, tracker: QueueRules.LaunchTracker, userId: number): boolean
+	if not QueueRules.clearLaunching(tracker, userId) then return false end
+	if deps.isPresent(userId) then
+		deps.returnToLobby(userId, LaunchFlow.Message.InitFailed)
+	end
+	return true
+end
+
+-- Watchdog: kembalikan pemain yang tidak pernah keluar server setelah teleport.
+function LaunchFlow.sweepStuck(deps: Deps, tracker: QueueRules.LaunchTracker, timeout: number): { number }
+	local stuck = QueueRules.staleLaunches(tracker, deps.now(), timeout)
+	for _, userId in ipairs(stuck) do
+		QueueRules.clearLaunching(tracker, userId)
+		if deps.isPresent(userId) then
+			deps.returnToLobby(userId, LaunchFlow.Message.Stuck)
+		end
+	end
+	return stuck
+end
+
+return LaunchFlow
+]]></string>
+          </Properties>
+        </Item>
+        <Item class="ModuleScript" referent="17">
+          <Properties>
             <string name="Name">QueueRules</string>
             <string name="Source"><![CDATA[--!strict
 --[[
@@ -589,6 +763,17 @@ function QueueRules.resolveMatchConfig(storeValue: any, teleportData: any, defau
 	return { difficulty = default, mode = nil, source = QueueRules.ConfigSource.Default }
 end
 
+-- Ambil TeleportData dari join data pemain (place Game). Mengembalikan nil kalau
+-- join data tidak ada / bukan tabel / tidak berasal dari place Lobby (bila ID-nya diketahui).
+-- Hasilnya tetap divalidasi lagi oleh resolveMatchConfig.
+function QueueRules.extractTeleportData(joinData: any, lobbyPlaceId: number): any
+	if type(joinData) ~= "table" then return nil end
+	if lobbyPlaceId ~= 0 and joinData.SourcePlaceId ~= lobbyPlaceId then return nil end
+	local data = joinData.TeleportData
+	if type(data) ~= "table" then return nil end
+	return data
+end
+
 -- Kompatibilitas: hanya level dari satu sumber.
 function QueueRules.resolveDifficulty(storeValue: any, default: string): string
 	return QueueRules.resolveMatchConfig(storeValue, nil, default).difficulty
@@ -652,11 +837,11 @@ return QueueRules
           </Properties>
         </Item>
       </Item>
-      <Item class="Folder" referent="17">
+      <Item class="Folder" referent="18">
         <Properties>
           <string name="Name">Objective</string>
         </Properties>
-        <Item class="ModuleScript" referent="18">
+        <Item class="ModuleScript" referent="19">
           <Properties>
             <string name="Name">FuseSelection</string>
             <string name="Source"><![CDATA[--!strict
@@ -733,7 +918,7 @@ return FuseSelection
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="19">
+        <Item class="ModuleScript" referent="20">
           <Properties>
             <string name="Name">ObjectiveRules</string>
             <string name="Source"><![CDATA[--!strict
@@ -1069,11 +1254,11 @@ return ObjectiveRules
           </Properties>
         </Item>
       </Item>
-      <Item class="Folder" referent="20">
+      <Item class="Folder" referent="21">
         <Properties>
           <string name="Name">Util</string>
         </Properties>
-        <Item class="ModuleScript" referent="21">
+        <Item class="ModuleScript" referent="22">
           <Properties>
             <string name="Name">DeepFreeze</string>
             <string name="Source"><![CDATA[--!strict
@@ -1098,11 +1283,11 @@ return deepFreeze
       </Item>
     </Item>
   </Item>
-  <Item class="ServerScriptService" referent="22">
+  <Item class="ServerScriptService" referent="23">
     <Properties>
       <string name="Name">ServerScriptService</string>
     </Properties>
-    <Item class="Script" referent="23">
+    <Item class="Script" referent="24">
       <Properties>
         <string name="Name">LobbyMain</string>
         <token name="RunContext">0</token>
@@ -1165,11 +1350,11 @@ end
 ]]></string>
       </Properties>
     </Item>
-    <Item class="Folder" referent="24">
+    <Item class="Folder" referent="25">
       <Properties>
         <string name="Name">Services</string>
       </Properties>
-      <Item class="ModuleScript" referent="25">
+      <Item class="ModuleScript" referent="26">
         <Properties>
           <string name="Name">QueueService</string>
           <string name="Source"><![CDATA[--!strict
@@ -1197,6 +1382,7 @@ local TeleportService = game:GetService("TeleportService")
 
 local LobbyConfig = require(ReplicatedStorage.Shared.Config.LobbyConfig)
 local QueueRules = require(ReplicatedStorage.Shared.Lobby.QueueRules)
+local LaunchFlow = require(ReplicatedStorage.Shared.Lobby.LaunchFlow)
 
 type ZoneEntry = {
 	part: BasePart,
@@ -1302,110 +1488,66 @@ local function returnToLobby(player: Player, entry: ZoneEntry?, message: string)
 	notify(player, message)
 end
 
-local ABORT_MESSAGES: { [string]: string } = {
-	[QueueRules.LaunchDecision.AbortNoServer] = "Gagal menyiapkan server. Coba masuk antrean lagi.",
-	[QueueRules.LaunchDecision.AbortConfigNotSaved] = "Gagal menyimpan level permainan. Coba masuk antrean lagi.",
-}
-
--- Isi proses berangkat. Boleh error/yield; pemanggil menjamin zona selalu dibuka lagi.
-local function runLaunch(entry: ZoneEntry, plan: QueueRules.Launch, group: { Player })
-	if RunService:IsStudio() or LobbyConfig.GamePlaceId == 0 then
-		print(("[QueueService] Teleport dilewati (Studio/GamePlaceId kosong): %s, %s, %d pemain")
-			:format(plan.difficulty, plan.mode, #group))
-		for _, player in ipairs(group) do
-			returnToLobby(player, entry, "Teleport hanya berjalan di game yang sudah dipublish. Hitung mundur berhasil.")
-		end
-		return
-	end
-
-	local accessCode: string? = nil
-	local privateServerId: string? = nil
-	local reserved = withRetries("ReserveServer", function()
-		accessCode, privateServerId = TeleportService:ReserveServer(LobbyConfig.GamePlaceId)
-		return true
-	end) and accessCode ~= nil and privateServerId ~= nil
-
-	-- Konfigurasi WAJIB tersimpan sebelum teleport; kalau gagal, batal (bukan berangkat dengan level salah).
-	local configSaved = false
-	if reserved then
-		configSaved = withRetries("MemoryStore SetAsync", function()
-			-- GetSortedMap juga di dalam pcall: kegagalannya ikut di-retry, bukan menghentikan proses.
-			local map = MemoryStoreService:GetSortedMap(LobbyConfig.MatchConfigMapName)
-			return map:SetAsync(privateServerId :: string, {
-				difficulty = plan.difficulty,
-				mode = plan.mode,
-				members = plan.members,
-			}, LobbyConfig.MatchConfigTtl)
-		end)
-	end
-
-	local present = playersFromIds(plan.members)
-	local decision = QueueRules.decideLaunch(#present, reserved, configSaved)
-	if decision ~= QueueRules.LaunchDecision.Teleport then
-		warn("[QueueService] Berangkat dibatalkan: " .. decision)
-		for _, player in ipairs(group) do
-			returnToLobby(player, entry, ABORT_MESSAGES[decision] or "Keberangkatan dibatalkan.")
-		end
-		return
-	end
-
-	local options = Instance.new("TeleportOptions")
-	options.ReservedServerAccessCode = accessCode :: string
-	-- Cadangan bila server Game gagal membaca MemoryStore (level tetap sama dengan zona).
-	options:SetTeleportData({ difficulty = plan.difficulty, mode = plan.mode })
-	local teleported = withRetries("TeleportAsync", function()
-		return TeleportService:TeleportAsync(LobbyConfig.GamePlaceId, playersFromIds(plan.members), options)
-	end)
-	if not teleported then
-		for _, player in ipairs(group) do
-			returnToLobby(player, entry, "Teleport gagal. Coba masuk antrean lagi.")
-		end
-		return
-	end
-	-- Mulai jam watchdog sekarang, hanya untuk pemain yang masih berstatus launching.
-	local started: { number } = {}
-	for _, userId in ipairs(plan.members) do
-		if QueueRules.isLaunching(launching, userId) then
-			table.insert(started, userId)
-		end
-	end
-	QueueRules.markLaunching(launching, started, os.clock())
-	-- Berhasil: pemain tetap ditandai launching sampai keluar server, TeleportInitFailed,
-	-- atau watchdog LaunchStuckTimeout mengembalikan mereka ke lobby.
+-- Implementasi Roblox asli untuk LaunchFlow (alurnya sendiri diuji di tests/LaunchFlow.spec.luau).
+-- entry = zona asal (pemain dikembalikan ke depan zona); nil = ke spawn lobby.
+local function makeDeps(entry: ZoneEntry?): LaunchFlow.Deps
+	return {
+		teleportEnabled = not RunService:IsStudio() and LobbyConfig.GamePlaceId ~= 0,
+		pipelineGrace = LobbyConfig.LaunchPipelineGrace,
+		now = os.clock,
+		isPresent = function(userId: number): boolean
+			return Players:GetPlayerByUserId(userId) ~= nil
+		end,
+		reserve = function(): (boolean, string?, string?)
+			local accessCode: string? = nil
+			local privateServerId: string? = nil
+			local ok = withRetries("ReserveServer", function()
+				accessCode, privateServerId = TeleportService:ReserveServer(LobbyConfig.GamePlaceId)
+				return true
+			end)
+			return ok, accessCode, privateServerId
+		end,
+		save = function(privateServerId: string, config: { [string]: any }): boolean
+			local ok = withRetries("MemoryStore SetAsync", function()
+				-- GetSortedMap juga di dalam pcall: kegagalannya ikut di-retry.
+				local map = MemoryStoreService:GetSortedMap(LobbyConfig.MatchConfigMapName)
+				return map:SetAsync(privateServerId, config, LobbyConfig.MatchConfigTtl)
+			end)
+			return ok
+		end,
+		teleport = function(accessCode: string, userIds: { number }, data: { [string]: any }): boolean
+			local options = Instance.new("TeleportOptions")
+			options.ReservedServerAccessCode = accessCode
+			-- Cadangan bila server Game gagal membaca MemoryStore (level sama dengan zona).
+			options:SetTeleportData(data)
+			local ok = withRetries("TeleportAsync", function()
+				return TeleportService:TeleportAsync(LobbyConfig.GamePlaceId, playersFromIds(userIds), options)
+			end)
+			return ok
+		end,
+		returnToLobby = function(userId: number, message: string)
+			local player = Players:GetPlayerByUserId(userId)
+			if player then
+				returnToLobby(player, entry, message)
+			end
+		end,
+	}
 end
 
 local function launch(entry: ZoneEntry, plan: QueueRules.Launch)
-	local group = playersFromIds(plan.members)
-	-- Selama proses reserve/simpan/teleport (bisa beberapa kali retry), watchdog belum boleh
-	-- menganggap macet: jam watchdog dimulai setelah TeleportAsync berhasil (lihat runLaunch).
-	QueueRules.markLaunching(launching, plan.members, os.clock() + LobbyConfig.LaunchPipelineGrace)
-	for _, player in ipairs(group) do
-		notify(player, ("Berangkat ke Pasar Malam (%s, %s)…"):format(plan.difficulty, plan.mode))
+	for _, player in ipairs(playersFromIds(plan.members)) do
+		notify(player, ("Berangkat ke Pasar Malam (%s)…"):format(plan.difficulty))
 	end
-	local ok, err = pcall(runLaunch, entry, plan, group)
-	if not ok then
-		warn("[QueueService] Error saat berangkat: " .. tostring(err))
-		for _, player in ipairs(group) do
-			returnToLobby(player, entry, "Terjadi masalah saat berangkat. Coba masuk antrean lagi.")
-		end
-	end
-	-- Apa pun hasilnya, zona selalu dibuka lagi supaya antrean tidak macet.
-	QueueRules.finishLaunch(entry.state)
+	local result = LaunchFlow.run(makeDeps(entry), entry.state, plan, launching)
+	print(("[QueueService] Berangkat %s: %s (%s, %d pemain)")
+		:format(plan.difficulty, result.outcome, tostring(result.mode), #result.members))
 	publish(entry)
 end
 
 local function poll()
 	local now = workspace:GetServerTimeNow()
 	-- Watchdog: pemain yang sudah lama "sedang teleport" tapi masih di server dikembalikan.
-	for _, userId in ipairs(QueueRules.staleLaunches(launching, os.clock(), LobbyConfig.LaunchStuckTimeout)) do
-		local stuck = Players:GetPlayerByUserId(userId)
-		if stuck then
-			warn(("[QueueService] %s tidak keluar setelah teleport; dikembalikan ke lobby"):format(stuck.Name))
-			returnToLobby(stuck, nil, "Teleport tidak selesai. Silakan masuk antrean lagi.")
-		else
-			QueueRules.clearLaunching(launching, userId)
-		end
-	end
+	LaunchFlow.sweepStuck(makeDeps(nil), launching, LobbyConfig.LaunchStuckTimeout)
 	for _, player in ipairs(Players:GetPlayers()) do
 		if not QueueRules.isLaunching(launching, player.UserId) then
 			local root = getRoot(player)
@@ -1494,9 +1636,9 @@ function QueueService:Start()
 	-- Teleport bisa gagal setelah TeleportAsync kembali (mis. server tujuan penuh/error).
 	TeleportService.TeleportInitFailed:Connect(function(player, result, message)
 		-- Hanya pemain yang gagal yang dipulihkan; anggota rombongan lain tetap berangkat.
-		if not QueueRules.isLaunching(launching, player.UserId) then return end
-		warn(("[QueueService] TeleportInitFailed %s: %s %s"):format(player.Name, tostring(result), tostring(message)))
-		returnToLobby(player, nil, "Teleport gagal. Coba masuk antrean lagi.")
+		if LaunchFlow.onTeleportFailed(makeDeps(nil), launching, player.UserId) then
+			warn(("[QueueService] TeleportInitFailed %s: %s %s"):format(player.Name, tostring(result), tostring(message)))
+		end
 	end)
 
 	-- Tombol "Keluar antrean" (penting untuk mobile): server memindahkan pemain ke luar zona.
@@ -1528,15 +1670,15 @@ return QueueService
       </Item>
     </Item>
   </Item>
-  <Item class="StarterPlayer" referent="26">
+  <Item class="StarterPlayer" referent="27">
     <Properties>
       <string name="Name">StarterPlayer</string>
     </Properties>
-    <Item class="StarterPlayerScripts" referent="27">
+    <Item class="StarterPlayerScripts" referent="28">
       <Properties>
         <string name="Name">StarterPlayerScripts</string>
       </Properties>
-      <Item class="LocalScript" referent="28">
+      <Item class="LocalScript" referent="29">
         <Properties>
           <string name="Name">LobbyClient</string>
           <string name="Source"><![CDATA[--!strict
@@ -1775,16 +1917,16 @@ render()
       </Item>
     </Item>
   </Item>
-  <Item class="Workspace" referent="29">
+  <Item class="Workspace" referent="30">
     <Properties>
       <string name="Name">Workspace</string>
       <bool name="NeedsPivotMigration">false</bool>
     </Properties>
-    <Item class="Folder" referent="30">
+    <Item class="Folder" referent="31">
       <Properties>
         <string name="Name">Lobby</string>
       </Properties>
-      <Item class="Part" referent="31">
+      <Item class="Part" referent="32">
         <Properties>
           <string name="Name">Floor</string>
           <bool name="Anchored">true</bool>
@@ -1816,7 +1958,7 @@ render()
           <token name="TopSurface">0</token>
         </Properties>
       </Item>
-      <Item class="Part" referent="32">
+      <Item class="Part" referent="33">
         <Properties>
           <string name="Name">WallN</string>
           <bool name="Anchored">true</bool>
@@ -1848,7 +1990,7 @@ render()
           <token name="TopSurface">0</token>
         </Properties>
       </Item>
-      <Item class="Part" referent="33">
+      <Item class="Part" referent="34">
         <Properties>
           <string name="Name">WallS</string>
           <bool name="Anchored">true</bool>
@@ -1880,7 +2022,7 @@ render()
           <token name="TopSurface">0</token>
         </Properties>
       </Item>
-      <Item class="Part" referent="34">
+      <Item class="Part" referent="35">
         <Properties>
           <string name="Name">WallW</string>
           <bool name="Anchored">true</bool>
@@ -1912,7 +2054,7 @@ render()
           <token name="TopSurface">0</token>
         </Properties>
       </Item>
-      <Item class="Part" referent="35">
+      <Item class="Part" referent="36">
         <Properties>
           <string name="Name">WallE</string>
           <bool name="Anchored">true</bool>
@@ -1944,7 +2086,7 @@ render()
           <token name="TopSurface">0</token>
         </Properties>
       </Item>
-      <Item class="SpawnLocation" referent="36">
+      <Item class="SpawnLocation" referent="37">
         <Properties>
           <string name="Name">LobbySpawn</string>
           <bool name="Anchored">true</bool>
@@ -1979,12 +2121,12 @@ render()
           <token name="TopSurface">0</token>
         </Properties>
       </Item>
-      <Item class="Model" referent="37">
+      <Item class="Model" referent="38">
         <Properties>
           <string name="Name">Queue_Easy</string>
           <bool name="NeedsPivotMigration">false</bool>
         </Properties>
-        <Item class="Part" referent="38">
+        <Item class="Part" referent="39">
           <Properties>
             <string name="Name">Pad</string>
             <bool name="Anchored">true</bool>
@@ -2017,7 +2159,7 @@ render()
             <float name="Transparency">0.35</float>
           </Properties>
         </Item>
-        <Item class="Part" referent="39">
+        <Item class="Part" referent="40">
           <Properties>
             <string name="Name">Zone</string>
             <bool name="Anchored">true</bool>
@@ -2052,7 +2194,7 @@ render()
             <float name="Transparency">1</float>
           </Properties>
         </Item>
-        <Item class="Part" referent="40">
+        <Item class="Part" referent="41">
           <Properties>
             <string name="Name">ExitPoint</string>
             <bool name="Anchored">true</bool>
@@ -2085,7 +2227,7 @@ render()
             <float name="Transparency">1</float>
           </Properties>
         </Item>
-        <Item class="Part" referent="41">
+        <Item class="Part" referent="42">
           <Properties>
             <string name="Name">Sign</string>
             <bool name="Anchored">true</bool>
@@ -2116,7 +2258,7 @@ render()
             </Vector3>
             <token name="TopSurface">0</token>
           </Properties>
-          <Item class="SurfaceGui" referent="42">
+          <Item class="SurfaceGui" referent="43">
             <Properties>
               <string name="Name">SignGui</string>
               <bool name="AlwaysOnTop">false</bool>
@@ -2125,7 +2267,7 @@ render()
               <float name="PixelsPerStud">40</float>
               <token name="SizingMode">1</token>
             </Properties>
-            <Item class="TextLabel" referent="43">
+            <Item class="TextLabel" referent="44">
               <Properties>
                 <string name="Name">Title</string>
                 <float name="BackgroundTransparency">1</float>
@@ -2147,7 +2289,7 @@ render()
                 <bool name="TextScaled">true</bool>
               </Properties>
             </Item>
-            <Item class="TextLabel" referent="44">
+            <Item class="TextLabel" referent="45">
               <Properties>
                 <string name="Name">Subtitle</string>
                 <float name="BackgroundTransparency">1</float>
@@ -2177,7 +2319,7 @@ render()
             </Item>
           </Item>
         </Item>
-        <Item class="Part" referent="45">
+        <Item class="Part" referent="46">
           <Properties>
             <string name="Name">PostL</string>
             <bool name="Anchored">true</bool>
@@ -2209,7 +2351,7 @@ render()
             <token name="TopSurface">0</token>
           </Properties>
         </Item>
-        <Item class="Part" referent="46">
+        <Item class="Part" referent="47">
           <Properties>
             <string name="Name">PostR</string>
             <bool name="Anchored">true</bool>
@@ -2242,12 +2384,12 @@ render()
           </Properties>
         </Item>
       </Item>
-      <Item class="Model" referent="47">
+      <Item class="Model" referent="48">
         <Properties>
           <string name="Name">Queue_Normal</string>
           <bool name="NeedsPivotMigration">false</bool>
         </Properties>
-        <Item class="Part" referent="48">
+        <Item class="Part" referent="49">
           <Properties>
             <string name="Name">Pad</string>
             <bool name="Anchored">true</bool>
@@ -2280,7 +2422,7 @@ render()
             <float name="Transparency">0.35</float>
           </Properties>
         </Item>
-        <Item class="Part" referent="49">
+        <Item class="Part" referent="50">
           <Properties>
             <string name="Name">Zone</string>
             <bool name="Anchored">true</bool>
@@ -2315,7 +2457,7 @@ render()
             <float name="Transparency">1</float>
           </Properties>
         </Item>
-        <Item class="Part" referent="50">
+        <Item class="Part" referent="51">
           <Properties>
             <string name="Name">ExitPoint</string>
             <bool name="Anchored">true</bool>
@@ -2348,7 +2490,7 @@ render()
             <float name="Transparency">1</float>
           </Properties>
         </Item>
-        <Item class="Part" referent="51">
+        <Item class="Part" referent="52">
           <Properties>
             <string name="Name">Sign</string>
             <bool name="Anchored">true</bool>
@@ -2379,7 +2521,7 @@ render()
             </Vector3>
             <token name="TopSurface">0</token>
           </Properties>
-          <Item class="SurfaceGui" referent="52">
+          <Item class="SurfaceGui" referent="53">
             <Properties>
               <string name="Name">SignGui</string>
               <bool name="AlwaysOnTop">false</bool>
@@ -2388,7 +2530,7 @@ render()
               <float name="PixelsPerStud">40</float>
               <token name="SizingMode">1</token>
             </Properties>
-            <Item class="TextLabel" referent="53">
+            <Item class="TextLabel" referent="54">
               <Properties>
                 <string name="Name">Title</string>
                 <float name="BackgroundTransparency">1</float>
@@ -2410,7 +2552,7 @@ render()
                 <bool name="TextScaled">true</bool>
               </Properties>
             </Item>
-            <Item class="TextLabel" referent="54">
+            <Item class="TextLabel" referent="55">
               <Properties>
                 <string name="Name">Subtitle</string>
                 <float name="BackgroundTransparency">1</float>
@@ -2440,7 +2582,7 @@ render()
             </Item>
           </Item>
         </Item>
-        <Item class="Part" referent="55">
+        <Item class="Part" referent="56">
           <Properties>
             <string name="Name">PostL</string>
             <bool name="Anchored">true</bool>
@@ -2472,7 +2614,7 @@ render()
             <token name="TopSurface">0</token>
           </Properties>
         </Item>
-        <Item class="Part" referent="56">
+        <Item class="Part" referent="57">
           <Properties>
             <string name="Name">PostR</string>
             <bool name="Anchored">true</bool>
@@ -2505,12 +2647,12 @@ render()
           </Properties>
         </Item>
       </Item>
-      <Item class="Model" referent="57">
+      <Item class="Model" referent="58">
         <Properties>
           <string name="Name">Queue_Hard</string>
           <bool name="NeedsPivotMigration">false</bool>
         </Properties>
-        <Item class="Part" referent="58">
+        <Item class="Part" referent="59">
           <Properties>
             <string name="Name">Pad</string>
             <bool name="Anchored">true</bool>
@@ -2543,7 +2685,7 @@ render()
             <float name="Transparency">0.35</float>
           </Properties>
         </Item>
-        <Item class="Part" referent="59">
+        <Item class="Part" referent="60">
           <Properties>
             <string name="Name">Zone</string>
             <bool name="Anchored">true</bool>
@@ -2578,7 +2720,7 @@ render()
             <float name="Transparency">1</float>
           </Properties>
         </Item>
-        <Item class="Part" referent="60">
+        <Item class="Part" referent="61">
           <Properties>
             <string name="Name">ExitPoint</string>
             <bool name="Anchored">true</bool>
@@ -2611,7 +2753,7 @@ render()
             <float name="Transparency">1</float>
           </Properties>
         </Item>
-        <Item class="Part" referent="61">
+        <Item class="Part" referent="62">
           <Properties>
             <string name="Name">Sign</string>
             <bool name="Anchored">true</bool>
@@ -2642,7 +2784,7 @@ render()
             </Vector3>
             <token name="TopSurface">0</token>
           </Properties>
-          <Item class="SurfaceGui" referent="62">
+          <Item class="SurfaceGui" referent="63">
             <Properties>
               <string name="Name">SignGui</string>
               <bool name="AlwaysOnTop">false</bool>
@@ -2651,7 +2793,7 @@ render()
               <float name="PixelsPerStud">40</float>
               <token name="SizingMode">1</token>
             </Properties>
-            <Item class="TextLabel" referent="63">
+            <Item class="TextLabel" referent="64">
               <Properties>
                 <string name="Name">Title</string>
                 <float name="BackgroundTransparency">1</float>
@@ -2673,7 +2815,7 @@ render()
                 <bool name="TextScaled">true</bool>
               </Properties>
             </Item>
-            <Item class="TextLabel" referent="64">
+            <Item class="TextLabel" referent="65">
               <Properties>
                 <string name="Name">Subtitle</string>
                 <float name="BackgroundTransparency">1</float>
@@ -2703,7 +2845,7 @@ render()
             </Item>
           </Item>
         </Item>
-        <Item class="Part" referent="65">
+        <Item class="Part" referent="66">
           <Properties>
             <string name="Name">PostL</string>
             <bool name="Anchored">true</bool>
@@ -2735,7 +2877,7 @@ render()
             <token name="TopSurface">0</token>
           </Properties>
         </Item>
-        <Item class="Part" referent="66">
+        <Item class="Part" referent="67">
           <Properties>
             <string name="Name">PostR</string>
             <bool name="Anchored">true</bool>

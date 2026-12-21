@@ -52,11 +52,8 @@ local function readTeleportData(): any
 	local ok, joinData = pcall(function()
 		return first:GetJoinData()
 	end)
-	if not ok or type(joinData) ~= "table" then return nil end
-	if LobbyConfig.LobbyPlaceId ~= 0 and joinData.SourcePlaceId ~= LobbyConfig.LobbyPlaceId then
-		return nil
-	end
-	return joinData.TeleportData
+	if not ok then return nil end
+	return QueueRules.extractTeleportData(joinData, LobbyConfig.LobbyPlaceId)
 end
 
 -- Memblokir (yield) sampai konfigurasi terbaca atau percobaan habis. Panggil dari task.spawn.
