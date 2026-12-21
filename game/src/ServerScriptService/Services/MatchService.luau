@@ -100,6 +100,11 @@ function MatchService:GetMapReport(): MapValidator.Report?
 	return mapReport
 end
 
+-- Reset baseline escape setelah teleport server yang sah (mis. konsekuensi capture).
+function MatchService:ResetEscapeTracker(player: Player)
+	trackers[player] = nil
+end
+
 -- ---------------------------------------------------------------------------
 -- Gerbang
 -- ---------------------------------------------------------------------------
