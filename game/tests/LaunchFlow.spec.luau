@@ -193,4 +193,28 @@ T.test("Studio / Place ID kosong: dilewati, semua dikembalikan", function()
 	T.eq(Q.isLaunching(tr, 1), false); T.eq(zone.phase, Q.ZonePhase.Waiting)
 end)
 
+-- Review final #2: setiap keputusan punya pesan yang tepat
+T.test("pesan per keputusan batal", function()
+	local LD = Q.LaunchDecision
+	T.eq(F.messageFor(LD.AbortNoPlayers), F.Message.AbortNoPlayers)
+	T.eq(F.messageFor(LD.AbortNoServer), F.Message.AbortNoServer)
+	T.eq(F.messageFor(LD.AbortConfigNotSaved), F.Message.AbortConfigNotSaved)
+	T.eq(F.messageFor("Unknown"), F.Message.Error)
+	T.truthy(F.Message.AbortNoPlayers ~= F.Message.AbortConfigNotSaved, "pesan berbeda")
+end)
+T.test("AbortNoPlayers tidak memakai pesan gagal simpan", function()
+	-- Pemain 2 masih di server tapi sudah tidak terdaftar aktif (isPresent palsu false saat refresh,
+	-- true saat pengembalian) untuk memastikan pesan yang dipakai adalah AbortNoPlayers.
+	local calls = 0
+	local w = world({ present = { 1 } })
+	w.deps.isPresent = function(id)
+		calls += 1
+		return calls > 1 -- false saat refresh, true saat dikembalikan
+	end
+	local zone, plan = queued({ 1 })
+	local r = F.run(w.deps, zone, plan, Q.newLaunchTracker())
+	T.eq(r.outcome, O.AbortNoPlayers)
+	T.eq(w.returned[1], F.Message.AbortNoPlayers)
+end)
+
 T.finish("LaunchFlow")

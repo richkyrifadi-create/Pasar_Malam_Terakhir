@@ -33,10 +33,14 @@ Tes baru di `QueueRules.spec.luau` mencakup: sumber konfigurasi (MemoryStore, Te
 
 Uji mutasi: kalau perhitungan ulang dihapus, 2 tes LaunchFlow gagal. Kalau guard `onTeleportFailed` dihapus, 2 tes gagal.
 
+## Perbaikan audit GPT (putaran 3)
+1. **Fallback saat MemoryStore berisi data tidak valid:** `QueueRules.selectMatchConfig` (dipanggil langsung oleh `MatchConfigLoader.load`) membaca TeleportData bila nilai MemoryStore **nil atau tidak valid** (tanpa difficulty / difficulty tidak dikenal). MemoryStore yang valid tetap prioritas, dan TeleportData tidak dibaca sama sekali. Tes: nil + TD valid, tabel tanpa difficulty + TD valid, difficulty tidak valid + TD valid, MemoryStore valid prioritas, keduanya tidak valid → Default. Uji mutasi: kalau syarat dikembalikan ke `storeValue ~= nil`, 2 tes gagal.
+2. **Pesan AbortNoPlayers:** pesan sendiri ("Rombongan kosong; keberangkatan dibatalkan…"). `LaunchFlow.messageFor(decision)` memetakan setiap keputusan ke pesannya, dengan tes per keputusan + tes alur AbortNoPlayers.
+
 ## Cek otomatis (bukan playtest)
 - selene `src` + `lobby`: 0 error.
 - rojo build kedua place: OK (`builds/PasarMalamTerakhir_Lobby.rbxlx`, `builds/PasarMalamTerakhir_FaseC.rbxlx`).
-- Unit test: QueueRules 47/47, LaunchFlow 12/12 (integrasi), EnemyRules 21/21, ObjectiveRules 29/29, FuseSelection 5/5.
+- Unit test: QueueRules 53/53, LaunchFlow 14/14 (integrasi), EnemyRules 21/21, ObjectiveRules 29/29, FuseSelection 5/5 (122/122).
 - Navigasi map Game: 43/43 (tidak berubah).
 
 ## Checklist playtest Richky

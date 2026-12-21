@@ -164,6 +164,12 @@ local function readConfig(value: any): (string?, string?)
 	return value.difficulty, mode
 end
 
+-- Konfigurasi dari MemoryStore/TeleportData dianggap valid hanya bila difficulty-nya valid.
+function QueueRules.isValidMatchConfig(value: any): boolean
+	local difficulty = readConfig(value)
+	return difficulty ~= nil
+end
+
 -- Place Game: tentukan konfigurasi match.
 --   1. storeValue: MemoryStore (ditulis server Lobby; sumber utama).
 --   2. teleportData: data teleport rombongan (cadangan; level yang sama dengan zona antrean).
@@ -179,6 +185,15 @@ function QueueRules.resolveMatchConfig(storeValue: any, teleportData: any, defau
 		return { difficulty = difficulty, mode = mode, source = QueueRules.ConfigSource.TeleportData }
 	end
 	return { difficulty = default, mode = nil, source = QueueRules.ConfigSource.Default }
+end
+
+-- Dipakai MatchConfigLoader: TeleportData hanya dibaca (readTeleportData bisa yield)
+-- bila nilai MemoryStore tidak ada ATAU tidak valid. MemoryStore valid selalu prioritas.
+function QueueRules.selectMatchConfig(storeValue: any, readTeleportData: () -> any, default: string): MatchConfig
+	if QueueRules.isValidMatchConfig(storeValue) then
+		return QueueRules.resolveMatchConfig(storeValue, nil, default)
+	end
+	return QueueRules.resolveMatchConfig(nil, readTeleportData(), default)
 end
 
 -- Ambil TeleportData dari join data pemain (place Game). Mengembalikan nil kalau

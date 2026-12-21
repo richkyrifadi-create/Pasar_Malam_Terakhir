@@ -32,6 +32,7 @@ LaunchFlow.Outcome = table.freeze({
 
 LaunchFlow.Message = table.freeze({
 	SkippedStudio = "Teleport hanya berjalan di game yang sudah dipublish. Hitung mundur berhasil.",
+	AbortNoPlayers = "Rombongan kosong; keberangkatan dibatalkan. Silakan masuk antrean lagi.",
 	AbortNoServer = "Gagal menyiapkan server. Coba masuk antrean lagi.",
 	AbortConfigNotSaved = "Gagal menyimpan level permainan. Coba masuk antrean lagi.",
 	TeleportFailed = "Teleport gagal. Coba masuk antrean lagi.",
@@ -68,6 +69,14 @@ function LaunchFlow.refresh(plan: QueueRules.Launch, isPresent: (number) -> bool
 	return { difficulty = plan.difficulty, mode = QueueRules.modeFor(#active), members = active }
 end
 
+-- Pesan untuk pemain per keputusan batal (setiap keputusan punya pesannya sendiri).
+function LaunchFlow.messageFor(decision: string): string
+	if decision == QueueRules.LaunchDecision.AbortNoPlayers then return LaunchFlow.Message.AbortNoPlayers end
+	if decision == QueueRules.LaunchDecision.AbortNoServer then return LaunchFlow.Message.AbortNoServer end
+	if decision == QueueRules.LaunchDecision.AbortConfigNotSaved then return LaunchFlow.Message.AbortConfigNotSaved end
+	return LaunchFlow.Message.Error
+end
+
 local function returnAll(deps: Deps, tracker: QueueRules.LaunchTracker, userIds: { number }, message: string)
 	for _, userId in ipairs(userIds) do
 		QueueRules.clearLaunching(tracker, userId)
@@ -99,10 +108,7 @@ local function runSteps(deps: Deps, plan: QueueRules.Launch, tracker: QueueRules
 
 	local decision = QueueRules.decideLaunch(#current.members, reserved, saved)
 	if decision ~= QueueRules.LaunchDecision.Teleport then
-		local message = if decision == QueueRules.LaunchDecision.AbortNoServer
-			then LaunchFlow.Message.AbortNoServer
-			else LaunchFlow.Message.AbortConfigNotSaved
-		returnAll(deps, tracker, plan.members, message)
+		returnAll(deps, tracker, plan.members, LaunchFlow.messageFor(decision))
 		return { outcome = decision, mode = current.mode, members = current.members }
 	end
 

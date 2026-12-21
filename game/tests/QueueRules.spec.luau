@@ -274,4 +274,44 @@ T.test("TeleportData tidak pernah diberi label Lobby", function()
 	T.truthy(c.source ~= CS.Lobby, "source")
 end)
 
+-- Review final #1: fallback juga saat MemoryStore berisi data tidak valid
+-- selectMatchConfig adalah fungsi yang sama yang dipanggil MatchConfigLoader.load.
+local reads = 0
+local function loaderPick(storeValue, teleportData)
+	return Q.selectMatchConfig(storeValue, function()
+		reads += 1
+		return teleportData
+	end, "Normal")
+end
+T.test("loader: MemoryStore nil + TeleportData valid", function()
+	local c = loaderPick(nil, { difficulty = "Hard", mode = "Coop" })
+	T.eq(c.difficulty, "Hard"); T.eq(c.source, CS.TeleportData)
+end)
+T.test("loader: MemoryStore tabel tanpa difficulty + TeleportData valid", function()
+	local c = loaderPick({ mode = "Coop" }, { difficulty = "Easy" })
+	T.eq(c.difficulty, "Easy"); T.eq(c.source, CS.TeleportData)
+end)
+T.test("loader: MemoryStore difficulty tidak valid + TeleportData valid", function()
+	reads = 0
+	local c = loaderPick({ difficulty = "Insane" }, { difficulty = "Hard" })
+	T.eq(c.difficulty, "Hard"); T.eq(c.source, CS.TeleportData)
+	T.eq(reads, 1)
+end)
+T.test("loader: MemoryStore valid tetap prioritas", function()
+	reads = 0
+	local c = loaderPick({ difficulty = "Easy", mode = "Solo" }, { difficulty = "Hard" })
+	T.eq(c.difficulty, "Easy"); T.eq(c.source, CS.Lobby)
+	T.eq(reads, 0) -- TeleportData tidak dibaca sama sekali
+end)
+T.test("loader: MemoryStore tidak valid + TeleportData juga tidak valid = Default", function()
+	local c = loaderPick({ difficulty = "Insane" }, { difficulty = "Nope" })
+	T.eq(c.difficulty, "Normal"); T.eq(c.source, CS.Default)
+end)
+T.test("isValidMatchConfig hanya true untuk difficulty valid", function()
+	T.eq(Q.isValidMatchConfig({ difficulty = "Normal" }), true)
+	for _, bad in ipairs({ nil, {}, "Hard", { difficulty = "hard" }, { difficulty = 3 } }) do
+		T.eq(Q.isValidMatchConfig(bad), false)
+	end
+end)
+
 T.finish("QueueRules")

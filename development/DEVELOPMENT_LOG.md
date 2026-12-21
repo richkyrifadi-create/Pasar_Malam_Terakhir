@@ -1,5 +1,9 @@
 # Development Log
 
+## 2026-12-21 — Perbaikan audit GPT PR #9 (putaran 3) — Claude
+- Fallback TeleportData juga dipakai saat MemoryStore berisi data tidak valid (`selectMatchConfig`). Pesan khusus `AbortNoPlayers` (`messageFor`).
+- Cek otomatis: selene 0 error, rojo build Game + Lobby OK, unit test 122/122, navigasi 43/43. Studio playtest L1–L13: Not run (menunggu Richky).
+
 ## 2026-12-21 — Perbaikan review ulang GPT PR #9 (putaran 2) — Claude
 - Mode dan daftar pemain dihitung ulang sebelum simpan dan teleport. Alur berangkat dipindah ke `LaunchFlow` (dependensi disuntikkan) + 12 tes integrasi. `extractTeleportData` + tes fallback.
 - Cek otomatis: selene 0 error, rojo build 2 place OK, unit test 114/114, navigasi 43/43. Studio playtest Not run.

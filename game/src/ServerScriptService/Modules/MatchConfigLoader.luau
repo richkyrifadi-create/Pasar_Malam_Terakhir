@@ -63,8 +63,8 @@ function MatchConfigLoader.load(): QueueRules.MatchConfig
 		return QueueRules.resolveMatchConfig(nil, nil, default)
 	end
 	local storeValue = readStore()
-	local teleportData = if storeValue == nil then readTeleportData() else nil
-	local config = QueueRules.resolveMatchConfig(storeValue, teleportData, default)
+	-- Fallback TeleportData juga dipakai bila MemoryStore berisi data TIDAK VALID (bukan hanya nil).
+	local config = QueueRules.selectMatchConfig(storeValue, readTeleportData, default)
 	if config.source ~= QueueRules.ConfigSource.Lobby then
 		warn(("[MatchConfigLoader] MemoryStore tidak terbaca; memakai %s (%s)"):format(config.difficulty, config.source))
 	end
