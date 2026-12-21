@@ -23,6 +23,7 @@ Status: [ ] Todo · [~] In progress · [x] Done
 - [~] Uji exploit/duplikasi interaksi — unit test logika lulus (Claude); playtest Studio B5/B6 + tes exploit oleh Richky.
 
 ## M3 — Pak Darto
+- [~] (GPT) Tindak lanjut playtest Richky: haluskan movement/chase, benahi capture agar tidak melewati pemain, dan siapkan visual wajah + animasi capture. Kriteria ada di `docs/GAMEPLAY_POLISH_SPEC.md`.
 - [~] (GPT) Implementasi prototipe NPC Pak Darto, state machine, sensing LOS, pathfinding/repath fallback, dan konsekuensi tertangkap server-side; perbaikan review 1–5 ada di branch terpisah `fix/phase-c-review-1-5`, menunggu cek dan review.
 - [ ] (Richky) Playtest Studio: rig, patrol, deteksi, chase, pathfinding, capture, respawn, dan immunity.
 - [ ] Tuning angka AI berdasarkan hasil playtest.
@@ -34,6 +35,8 @@ Status: [ ] Todo · [~] In progress · [x] Done
 - [ ] Uji edge cases.
 
 ## M5/M6 — Polish & QA
+- [~] (GPT) Rancang lighting gelap: lampu utama mati saat ronde mulai, pemain memakai senter, rangkaian lampu menyala seiring sekring dipasang, dan pencahayaan utama aktif setelah panel menyala. Implementasi belum dimulai.
+- [~] (GPT) Rancang Difficulty System v1: Easy / Normal / Hard, Normal default, host memilih, lima sekring dan durasi capture enam detik tetap sama. Implementasi belum dimulai.
 - [ ] Audio dan ambience.
 - [ ] Lighting dan UI.
 - [ ] Device/performance pass.
