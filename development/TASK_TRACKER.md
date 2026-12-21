@@ -6,7 +6,7 @@ Status: [ ] Todo · [~] In progress · [x] Done
 - [x] Konsep high-level dan core loop didokumentasikan.
 - [x] Master prompt dan prompt fase awal disiapkan.
 - [ ] Tetapkan durasi target satu run.
-- [ ] Putuskan konsekuensi tertangkap (dibutuhkan sebelum Fase C selesai). Usulan GPT: knockout 6 detik → kembali ke area awal → perlindungan 3 detik; stok sekring tim tetap aman.
+- [x] Konsekuensi tertangkap — disetujui Richky (2026-12-21): knockout 6 detik → kembali ke area awal → perlindungan 3 detik; stok sekring tim tetap aman. Angka bisa dituning setelah playtest.
 - [x] Sekring sebagai stok tim — disetujui Richky (2026-12-21).
 - [ ] Setujui layout greybox dan lokasi lima fuse.
 
