@@ -396,7 +396,7 @@ return EnemyRules
 	  - Durasi 15–30 detik, tergantung jumlah pemain di zona (makin banyak makin cepat).
 	  - Solo / co-op otomatis dari jumlah pemain saat berangkat.
 
-	Aturan tambahan (tafsiran Claude, dicatat di issue #6):
+	Aturan tambahan (dikonfirmasi Richky 2026-12-21: 1=30, 2=25, 3=20, 4=15 dtk):
 	  - Sisa waktu hanya bisa berkurang; pemain keluar tidak menambah waktu.
 	  - Zona kosong = hitung mundur batal.
 	  - Zona penuh menolak pemain baru; satu zona hanya berangkat sekali per rombongan.

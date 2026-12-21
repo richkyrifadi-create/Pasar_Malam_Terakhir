@@ -7,7 +7,7 @@ Dikerjakan: Claude · Branch: `feat/lobby-pre-round` · Status Studio playtest: 
 - Hitung mundur mulai saat pemain pertama masuk zona, 15–30 detik tergantung jumlah pemain.
 - Solo / co-op otomatis dari jumlah pemain saat berangkat.
 
-Tafsiran Claude (mohon dikoreksi kalau tidak sesuai): 1 pemain 30 dtk, 2 → 25, 3 → 20, 4 (penuh) → 15. Sisa waktu hanya bisa berkurang, zona kosong = batal, zona penuh menolak pemain baru.
+Hitung mundur **dikonfirmasi Richky (2026-12-21)**: 1 pemain 30 dtk, 2 → 25, 3 → 20, 4 (penuh) → 15. Sisa waktu hanya bisa berkurang, zona kosong = batal, zona penuh menolak pemain baru.
 
 ## Arsitektur
 - **Dua place dalam satu experience:** place **Lobby** (`game/lobby.project.json`) dan place **Game** (`game/default.project.json`).
