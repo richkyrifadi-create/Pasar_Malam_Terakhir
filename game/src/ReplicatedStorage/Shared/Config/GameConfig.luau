@@ -8,7 +8,7 @@ local ObjectiveRules = require(script.Parent.Parent.Objective.ObjectiveRules)
 
 local GameConfig = {
 	GameTitle = "Pasar Malam Terakhir",
-	Version = "0.3.0-faseC",
+	Version = "0.3.1-faseC",
 	MaxPlayers = 4,
 
 	Player = {

@@ -2,9 +2,18 @@
 --[[
 	EnemyService — AI server-authoritative Pak Darto (prototipe Fase C).
 	Rig blocky dibuat saat runtime jika model PakDarto belum ditempatkan di Workspace.Enemy.
-	State: IDLE, PATROL, INVESTIGATE, CHASE, SEARCH, RETURN.
+	State: IDLE, PATROL, INVESTIGATE, CHASE, SEARCH, RETURN, CAPTURE.
 	Target hanya dipilih jika hidup, belum kabur/tertangkap/dilindungi, dalam FOV,
 	jarak deteksi, dan lolos raycast line-of-sight.
+
+	Stabilisasi (Claude, setelah playtest Richky 2026-12-21):
+	  - Gerakan: waypoint berikutnya dipanggil langsung lewat MoveToFinished, kejar
+	    lurus (tanpa pathfinding) saat target dekat & terlihat, repath chase lebih cepat,
+	    dan state Humanoid yang tidak dipakai dimatikan.
+	  - Capture: syarat tangkap memakai jarak + LOS (tanpa FOV), lalu Pak Darto
+	    MENAHAN posisi di depan pemain (state CAPTURE) sampai pemain dipindah ke spawn.
+	  - Zona aman spawn hanya sementara (atribut pemain SpawnSafeUntil).
+	Aturan murni ada di Shared/Enemy/EnemyRules (diuji di game/tests).
 ]]
 
 local CollectionService = game:GetService("CollectionService")
@@ -14,8 +23,9 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
 local EnemyConfig = require(ReplicatedStorage.Shared.Config.EnemyConfig)
+local EnemyRules = require(ReplicatedStorage.Shared.Enemy.EnemyRules)
 
-type AIState = "IDLE" | "PATROL" | "INVESTIGATE" | "CHASE" | "SEARCH" | "RETURN"
+type AIState = "IDLE" | "PATROL" | "INVESTIGATE" | "CHASE" | "SEARCH" | "RETURN" | "CAPTURE"
 
 local EnemyService = {}
 local enemyModel: Model?
@@ -36,6 +46,7 @@ local detectionEnabledAt = 0
 local patrolTargetIndex = 0
 local patrolLastProgressAt = 0
 local patrolBestDistance = math.huge
+local captureTarget: Player? = nil
 
 local function setState(nextState: AIState)
 	if state == nextState then return end
@@ -144,6 +155,21 @@ local function isProtected(player: Player): boolean
 		or player:GetAttribute("Escaped") == true
 end
 
+local function isSpawnSafe(player: Player, targetRoot: BasePart): boolean
+	local safeUntil = player:GetAttribute("SpawnSafeUntil")
+	local distanceToSpawn = (targetRoot.Position - getSpawnCFrame().Position).Magnitude
+	return EnemyRules.isSpawnSafe(
+		distanceToSpawn,
+		workspace:GetServerTimeNow(),
+		if typeof(safeUntil) == "number" then safeUntil else nil,
+		EnemyConfig.SpawnSafeRadius
+	)
+end
+
+local function grantSpawnSafety(player: Player)
+	player:SetAttribute("SpawnSafeUntil", workspace:GetServerTimeNow() + EnemyConfig.SpawnSafeDuration)
+end
+
 local function hasLineOfSight(character: Model, fromPosition: Vector3, targetPosition: Vector3): boolean
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
@@ -162,8 +188,8 @@ local function canSee(player: Player): (boolean, BasePart?)
 	local offset = targetRoot.Position - enemyRoot.Position
 	local distance = offset.Magnitude
 	if distance > EnemyConfig.DetectionRange or distance < 0.01 then return false, nil end
-	-- Area respawn tetap aman walau protection timer sudah selesai; pemain harus keluar dari radius ini.
-	if (targetRoot.Position - getSpawnCFrame().Position).Magnitude <= EnemyConfig.SpawnSafeRadius then
+	-- Zona aman spawn hanya berlaku sebentar setelah respawn/capture (keputusan Richky).
+	if isSpawnSafe(player, targetRoot) then
 		return false, nil
 	end
 	local forward = enemyRoot.CFrame.LookVector
@@ -173,6 +199,25 @@ local function canSee(player: Player): (boolean, BasePart?)
 	local eye = enemyRoot.Position + Vector3.new(0, 2.2, 0)
 	local visible = hasLineOfSight(character, eye, targetRoot.Position + Vector3.new(0, 1, 0))
 	return visible, targetRoot
+end
+
+-- LOS dari mata belum menjamin jalur fisik bebas (pagar rendah, gerobak). Spherecast
+-- setinggi lutut-dada selebar badan Pak Darto ke arah target; kalau menabrak sesuatu
+-- selain karakter target, kejar lewat pathfinding saja.
+-- Invariant map: prop yang CanCollide=true harus CanQuery=true (default) supaya terdeteksi di sini.
+local function hasClearDirectPath(character: Model, targetPosition: Vector3): boolean
+	local npcRoot = root
+	if not npcRoot then return false end
+	local origin = npcRoot.Position + Vector3.new(0, EnemyConfig.DirectChaseProbeHeightOffset, 0)
+	local goal = Vector3.new(targetPosition.X, origin.Y, targetPosition.Z)
+	local direction = goal - origin
+	if direction.Magnitude < 0.05 then return true end
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = { enemyModel :: Model, character }
+	params.IgnoreWater = true
+	local hit = workspace:Spherecast(origin, EnemyConfig.DirectChaseProbeRadius, direction, params)
+	return hit == nil
 end
 
 local function chooseVisibleTarget(): (Player?, Vector3?)
@@ -196,13 +241,13 @@ local function chooseVisibleTarget(): (Player?, Vector3?)
 	return bestPlayer, bestPosition
 end
 
-local function setDestination(destination: Vector3)
+local function setDestination(destination: Vector3, repathInterval: number?)
 	local hum = humanoid
 	local npcRoot = root
 	if not hum or not npcRoot then return end
 	local now = os.clock()
 	if now < nextRepathAt then return end
-	nextRepathAt = now + EnemyConfig.RepathInterval
+	nextRepathAt = now + (repathInterval or EnemyConfig.RepathInterval)
 	local path = PathfindingService:CreatePath({
 		AgentRadius = EnemyConfig.AgentRadius,
 		AgentHeight = EnemyConfig.AgentHeight,
@@ -226,12 +271,20 @@ local function setDestination(destination: Vector3)
 	end
 end
 
-local function advancePath()
+local function advancePath(reached: boolean?)
 	local hum = humanoid
 	local npcRoot = root
 	if not hum or not npcRoot or #pathWaypoints == 0 then return end
 	local waypoint = pathWaypoints[pathIndex]
-	if waypoint and (npcRoot.Position - waypoint.Position).Magnitude <= EnemyConfig.WaypointReachDistance then
+	-- reached = true dari MoveToFinished: lanjut tanpa menunggu tick AI berikutnya
+	-- (sebelumnya NPC bisa berhenti sesaat di tiap waypoint = gerakan patah-patah).
+	if not waypoint then return end
+	local distance = (npcRoot.Position - waypoint.Position).Magnitude
+	-- Guard: sinyal MoveToFinished bisa berasal dari MoveTo lama (sebelum repath / ganti state).
+	-- Hanya dipercaya kalau NPC memang dekat dengan waypoint yang sedang dituju.
+	local closeEnough = distance <= EnemyConfig.WaypointReachDistance
+		or (reached == true and distance <= EnemyConfig.WaypointReachDistance * 2)
+	if closeEnough then
 		pathIndex += 1
 		local nextWaypoint = pathWaypoints[pathIndex]
 		if nextWaypoint then
@@ -294,6 +347,7 @@ local function capturePlayer(player: Player)
 			if registry.MatchService then
 				registry.MatchService:ResetEscapeTracker(player)
 			end
+			grantSpawnSafety(player)
 			currentHumanoid.PlatformStand = false
 			currentHumanoid.WalkSpeed = oldWalkSpeed
 			currentHumanoid.JumpHeight = oldJumpHeight
@@ -315,18 +369,85 @@ local function capturePlayer(player: Player)
 	print(("[EnemyService] %s tertangkap; knockout %ds, sekring tim tetap aman"):format(player.Name, EnemyConfig.CaptureDuration))
 end
 
-local function tryCapture()
-	local currentTarget = target
-	if not currentTarget then return end
-	local _, _, targetRoot = aliveCharacter(currentTarget)
+local function stopMoving()
+	local hum = humanoid
 	local npcRoot = root
-	if targetRoot and npcRoot and not isProtected(currentTarget) then
-		if (targetRoot.Position - npcRoot.Position).Magnitude <= EnemyConfig.CaptureRange then
-			capturePlayer(currentTarget)
-			target = nil
-			lastKnownPosition = nil
-			setState("RETURN")
+	pathWaypoints = {}
+	pathIndex = 1
+	if hum and npcRoot then
+		hum:MoveTo(npcRoot.Position)
+	end
+end
+
+local function beginCaptureHold(player: Player)
+	local npcRoot = root
+	captureTarget = player
+	target = nil
+	lastKnownPosition = nil
+	setState("CAPTURE")
+	stopMoving()
+	local _, _, playerRoot = aliveCharacter(player)
+	if npcRoot and playerRoot then
+		-- Hadapkan Pak Darto ke pemain yang ditangkap (hanya rotasi horizontal).
+		local lookTarget = Vector3.new(playerRoot.Position.X, npcRoot.Position.Y, playerRoot.Position.Z)
+		if (lookTarget - npcRoot.Position).Magnitude > 0.05 then
+			npcRoot.CFrame = CFrame.lookAt(npcRoot.Position, lookTarget)
 		end
+	end
+	if enemyModel then
+		enemyModel:SetAttribute("CaptureTargetUserId", player.UserId)
+	end
+end
+
+-- Cek tangkap untuk SEMUA pemain di dekat Pak Darto, lepas dari FOV.
+-- Sebelumnya tangkap hanya dicek di CHASE lewat canSee (FOV 110°), jadi kalau
+-- NPC sedikit kelewatan, pemain di belakangnya tidak pernah tertangkap.
+local function tryCaptureNearby(): boolean
+	local npcRoot = root
+	if not npcRoot then return false end
+	for _, player in ipairs(Players:GetPlayers()) do
+		local character, _, playerRoot = aliveCharacter(player)
+		if character and playerRoot then
+			local distance = (playerRoot.Position - npcRoot.Position).Magnitude
+			if distance <= EnemyConfig.CaptureRange then
+				local ok = EnemyRules.canCapture({
+					distance = distance,
+					captureRange = EnemyConfig.CaptureRange,
+					protected = isProtected(player),
+					spawnSafe = isSpawnSafe(player, playerRoot),
+					hasLineOfSight = hasLineOfSight(character, npcRoot.Position, playerRoot.Position),
+				})
+				if ok then
+					capturePlayer(player)
+					if player:GetAttribute("Captured") == true then
+						beginCaptureHold(player)
+						return true
+					end
+				end
+			end
+		end
+	end
+	return false
+end
+
+local function clearCaptureHold()
+	captureTarget = nil
+	if enemyModel then
+		enemyModel:SetAttribute("CaptureTargetUserId", nil)
+	end
+end
+
+local function updateCaptureHold()
+	local player = captureTarget
+	local done = EnemyRules.isCaptureHoldDone({
+		elapsed = os.clock() - stateStartedAt,
+		holdDuration = EnemyConfig.CaptureHoldMaxDuration,
+		targetPresent = player ~= nil and player.Parent == Players,
+		targetStillCaptured = player ~= nil and player:GetAttribute("Captured") == true,
+	})
+	if done then
+		clearCaptureHold()
+		setState("RETURN")
 	end
 end
 
@@ -334,6 +455,13 @@ local function updateAI()
 	local hum = humanoid
 	local npcRoot = root
 	if not hum or hum.Health <= 0 or not npcRoot then return end
+
+	-- Selama menahan tangkapan, Pak Darto diam di tempat dan tidak mencari target baru.
+	if state == "CAPTURE" then
+		updateCaptureHold()
+		return
+	end
+	if tryCaptureNearby() then return end
 
 	local visiblePlayer, visiblePosition = chooseVisibleTarget()
 	if visiblePlayer and visiblePosition then
@@ -375,9 +503,20 @@ local function updateAI()
 		hum.WalkSpeed = EnemyConfig.ChaseSpeed
 		if visiblePlayer and visiblePosition then
 			lastKnownPosition = visiblePosition
-			setDestination(visiblePosition)
-			advancePath()
-			tryCapture()
+			local distance = (visiblePosition - npcRoot.Position).Magnitude
+			local targetCharacter = visiblePlayer.Character
+			local pathClear = distance <= EnemyConfig.DirectChaseRange
+				and targetCharacter ~= nil
+				and hasClearDirectPath(targetCharacter, visiblePosition)
+			if EnemyRules.shouldDirectChase(distance, EnemyConfig.DirectChaseRange, pathClear) then
+				pathWaypoints = {}
+				pathIndex = 1
+				nextRepathAt = 0
+				hum:MoveTo(visiblePosition)
+			else
+				setDestination(visiblePosition, EnemyConfig.ChaseRepathInterval)
+				advancePath()
+			end
 		elseif lastKnownPosition then
 			setState("INVESTIGATE")
 		end
@@ -458,6 +597,24 @@ function EnemyService:Init(reg: { [string]: any })
 	enemyModel.PrimaryPart = root
 	enemyModel:SetAttribute("AIState", "IDLE")
 	root:SetNetworkOwner(nil)
+	-- State yang tidak dipakai NPC bisa membuat rig tersandung/jatuh lalu bangun lagi
+	-- (terlihat tersendat). Dimatikan agar Humanoid tetap di Running/Walking.
+	local hum = humanoid :: Humanoid
+	for _, stateType in ipairs({
+		Enum.HumanoidStateType.FallingDown,
+		Enum.HumanoidStateType.Ragdoll,
+		Enum.HumanoidStateType.Climbing,
+		Enum.HumanoidStateType.Swimming,
+		Enum.HumanoidStateType.Seated,
+	}) do
+		hum:SetStateEnabled(stateType, false)
+	end
+	hum.BreakJointsOnDeath = false
+	hum.MoveToFinished:Connect(function(reached: boolean)
+		if reached and state ~= "CAPTURE" then
+			advancePath(true)
+		end
+	end)
 end
 
 function EnemyService:Start()
@@ -467,9 +624,25 @@ function EnemyService:Start()
 	end
 	setState("IDLE")
 	detectionEnabledAt = os.clock() + EnemyConfig.InitialDetectionDelay
+	local function watchPlayer(player: Player)
+		player.CharacterAdded:Connect(function()
+			grantSpawnSafety(player)
+		end)
+		if player.Character then
+			grantSpawnSafety(player)
+		end
+	end
+	Players.PlayerAdded:Connect(watchPlayer)
+	for _, player in ipairs(Players:GetPlayers()) do
+		watchPlayer(player)
+	end
 	Players.PlayerRemoving:Connect(function(player)
 		captured[player] = nil
 		if target == player then target = nil; setState("RETURN") end
+		if captureTarget == player then
+			clearCaptureHold()
+			setState("RETURN")
+		end
 	end)
 	task.spawn(function()
 		while enemyModel and enemyModel.Parent and humanoid and humanoid.Health > 0 do
@@ -479,6 +652,8 @@ function EnemyService:Start()
 			if not ok then warn("[EnemyService] updateAI error: " .. tostring(err)) end
 			task.wait(EnemyConfig.ThinkInterval)
 		end
+		-- Loop berhenti (match selesai / rig mati): jangan tinggalkan atribut tangkapan menggantung.
+		clearCaptureHold()
 	end)
 end
 

@@ -48,6 +48,40 @@ Semua status awal **Not run**:
 - Patrol point yang tidak makin dekat ke tujuan selama 6 detik dilewati.
 - Build `.rbxlx` belum dibuat ulang dari source terbaru. Jangan playtest file build lama; jalankan Rojo build terlebih dahulu.
 
+## Stabilisasi AI & capture (Claude, branch `feat/phase-c-capture-stability`)
+Menindaklanjuti playtest Studio Richky (2026-12-21): gerakan patah-patah, dan Pak Darto
+langsung berjalan pergi sebelum pemain yang tertangkap dipindah ke spawn.
+
+Perubahan:
+- **Gerakan:** waypoint berikutnya dipanggil langsung dari `MoveToFinished` (tidak menunggu tick AI);
+  `ThinkInterval` 0,2 → 0,1 dtk; saat target terlihat dalam 24 stud, Pak Darto mengejar lurus dengan
+  `MoveTo` tiap tick; target jauh/terhalang memakai repath 0,5 dtk; state Humanoid FallingDown/Ragdoll/
+  Climbing/Swimming/Seated dimatikan. `SetNetworkOwner(nil)` sudah ada sejak PR #3, jadi network ownership
+  bukan satu-satunya penyebab; bila masih tersendat, kandidat berikutnya adalah rig placeholder tanpa animasi.
+- **Capture:** semua pemain dalam `CaptureRange` (4,5 stud) + LOS tertangkap di state apa pun, tanpa syarat FOV.
+- **Menahan tangkapan:** state baru `CAPTURE`: Pak Darto berhenti, menghadap pemain, dan diam sampai
+  pemain dipindah ke spawn (maks. 6,5 dtk sebagai pengaman), lalu `RETURN`. Model diberi atribut
+  `CaptureTargetUserId` untuk animasi tangkap nanti. Selama menahan, Pak Darto tidak mengejar pemain lain
+  (di co-op ini jadi celah bagi teman satu tim).
+- **Zona aman spawn sementara:** pemain mendapat `SpawnSafeUntil` = waktu server + 8 dtk saat spawn dan setelah
+  teleport capture. Pemain hanya aman jika masih dalam jendela itu **dan** dalam radius 28 stud. Setelah itu,
+  area spawn, gerbang, EscapeZone, dan FS_ENT_1 normal kembali.
+- Aturan murni dipindah ke `Shared/Enemy/EnemyRules.luau` + 21 unit test (`tests/EnemyRules.spec.luau`).
+- Build baru: `game/builds/PasarMalamTerakhir_FaseC.rbxlx` (dibuat dari source branch ini).
+
+Cek otomatis (bukan playtest): selene 0 error; rojo build OK; unit test EnemyRules 21/21, ObjectiveRules 29/29,
+FuseSelection 5/5; navigasi `build_map.py --check` 43/43 (map tidak diubah).
+
+Checklist playtest tambahan (semua **Not run**):
+- [ ] C16 — Pak Darto bergerak mulus saat patroli dan mengejar (tidak berhenti-jalan di tiap waypoint).
+- [ ] C17 — Pemain yang sedikit dilewati / berada di samping Pak Darto dalam ±4,5 stud tetap tertangkap.
+- [ ] C18 — Setelah menangkap, Pak Darto diam menghadap pemain sampai pemain dipindah ke spawn, baru pergi.
+- [ ] C19 — Tidak bisa menangkap menembus dinding (LOS).
+- [ ] C20 — 8 detik pertama setelah spawn/capture, pemain di area spawn tidak dideteksi; setelah itu dideteksi
+  dan dikejar normal, termasuk di area gerbang.
+- [ ] C21 — Setelah teleport capture, lari langsung keluar radius spawn: tetap kebal selama 3 detik pertama, lalu bisa dideteksi.
+- [ ] C22 — Kejar dekat dengan pagar rendah/gerobak di antara pemain dan Pak Darto: Pak Darto memutar lewat pathfinding, tidak menabrak dan macet di pagar.
+
 ## Batasan / risiko yang perlu diperhatikan
 - Rig runtime adalah placeholder blocky, belum rig animasi R6/R15 final.
 - Fallback MoveTo adalah fallback sederhana; pathfinding dan geometri map perlu diuji langsung.

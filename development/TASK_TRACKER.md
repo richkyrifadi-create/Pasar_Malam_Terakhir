@@ -23,6 +23,7 @@ Status: [ ] Todo · [~] In progress · [x] Done
 - [~] Uji exploit/duplikasi interaksi — unit test logika lulus (Claude); playtest Studio B5/B6 + tes exploit oleh Richky.
 
 ## M3 — Pak Darto
+- [~] (Claude) Stabilisasi AI/capture setelah playtest Richky: gerakan lebih mulus (waypoint lewat MoveToFinished, kejar lurus saat dekat, repath chase 0,5 dtk), tangkap lepas dari FOV, Pak Darto menahan posisi selama capture, zona aman spawn sementara. Branch `feat/phase-c-capture-stability`, menunggu review GPT + playtest Studio.
 - [~] (GPT) Implementasi prototipe NPC Pak Darto, state machine, sensing LOS, pathfinding/repath fallback, dan konsekuensi tertangkap server-side; perbaikan review 1–5 ada di branch terpisah `fix/phase-c-review-1-5`, menunggu cek dan review.
 - [ ] (Richky) Playtest Studio: rig, patrol, deteksi, chase, pathfinding, capture, respawn, dan immunity.
 - [ ] Tuning angka AI berdasarkan hasil playtest.
