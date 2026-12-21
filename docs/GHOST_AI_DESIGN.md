@@ -26,6 +26,13 @@
 - Server memilih target terdekat yang terlihat.
 - Deteksi memakai jarak, FOV, dan raycast; dinding yang terdeteksi raycast menghalangi deteksi.
 - Pemain mati, sudah kabur, sedang knockout, atau masih mendapat perlindungan respawn tidak dipilih.
+- Urutan perlindungan setelah tertangkap (t = saat teleport ke spawn):
+  - t ≤ 0: `Captured = true` (knockout 6 dtk). Tidak bisa dideteksi/ditangkap.
+  - 0–3 dtk: `CaptureProtected = true`. Kebal **di mana pun**, termasuk kalau langsung lari keluar radius spawn.
+  - 0–8 dtk: `SpawnSafeUntil`. Kebal hanya **selama masih di dalam radius 28 stud**.
+  - \> 8 dtk: normal, bisa dideteksi dan ditangkap di mana pun, termasuk area spawn dan gerbang.
+  Dua timer ini tidak redundan: yang 3 dtk menutup celah pemain yang cepat keluar radius (lari 16 stud/dtk keluar radius < 2 dtk), sedangkan yang 8 dtk mencegah Pak Darto menunggu tepat di luar titik respawn.
+- Kejar lurus (`DirectChaseRange`) hanya dipakai kalau spherecast setinggi lutut-dada selebar badan tidak menabrak apa pun. Kalau menabrak, Pak Darto memakai pathfinding. Invariant map: prop `CanCollide = true` harus `CanQuery = true`.
 - Zona aman spawn bersifat **sementara**: pemain hanya aman selama `SpawnSafeDuration` (8 dtk) setelah spawn/capture dan selama masih dalam `SpawnSafeRadius` (28 stud). Keputusan Richky 2026-12-21.
 - **Stimulus suara belum diimplementasikan.** INVESTIGATE pada prototipe ini dipicu oleh hilangnya line-of-sight, bukan sistem hearing/noise.
 - Belum ada animasi, telegraph visual/audio, atau sistem hiding; integrasi hiding masuk Fase D.

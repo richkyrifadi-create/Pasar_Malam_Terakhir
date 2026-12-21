@@ -79,6 +79,8 @@ Checklist playtest tambahan (semua **Not run**):
 - [ ] C19 — Tidak bisa menangkap menembus dinding (LOS).
 - [ ] C20 — 8 detik pertama setelah spawn/capture, pemain di area spawn tidak dideteksi; setelah itu dideteksi
   dan dikejar normal, termasuk di area gerbang.
+- [ ] C21 — Setelah teleport capture, lari langsung keluar radius spawn: tetap kebal selama 3 detik pertama, lalu bisa dideteksi.
+- [ ] C22 — Kejar dekat dengan pagar rendah/gerobak di antara pemain dan Pak Darto: Pak Darto memutar lewat pathfinding, tidak menabrak dan macet di pagar.
 
 ## Batasan / risiko yang perlu diperhatikan
 - Rig runtime adalah placeholder blocky, belum rig animasi R6/R15 final.

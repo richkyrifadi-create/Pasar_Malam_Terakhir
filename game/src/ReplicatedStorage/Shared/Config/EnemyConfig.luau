@@ -16,6 +16,9 @@ return deepFreeze({
 	RepathInterval = 1.25, -- repath saat patroli/investigasi
 	ChaseRepathInterval = 0.5, -- repath saat mengejar target yang jauh/terhalang
 	DirectChaseRange = 24, -- target terlihat dalam jarak ini dikejar lurus tanpa pathfinding
+	-- Probe jalur kejar lurus: spherecast di bawah pusat root (setinggi lutut-dada).
+	DirectChaseProbeHeightOffset = -1.4,
+	DirectChaseProbeRadius = 1.2,
 	WaypointReachDistance = 3.5,
 	InitialDetectionDelay = 8,
 	SpawnSafeRadius = 28, -- juga dipakai untuk membuang patrol point dekat spawn

@@ -201,6 +201,25 @@ local function canSee(player: Player): (boolean, BasePart?)
 	return visible, targetRoot
 end
 
+-- LOS dari mata belum menjamin jalur fisik bebas (pagar rendah, gerobak). Spherecast
+-- setinggi lutut-dada selebar badan Pak Darto ke arah target; kalau menabrak sesuatu
+-- selain karakter target, kejar lewat pathfinding saja.
+-- Invariant map: prop yang CanCollide=true harus CanQuery=true (default) supaya terdeteksi di sini.
+local function hasClearDirectPath(character: Model, targetPosition: Vector3): boolean
+	local npcRoot = root
+	if not npcRoot then return false end
+	local origin = npcRoot.Position + Vector3.new(0, EnemyConfig.DirectChaseProbeHeightOffset, 0)
+	local goal = Vector3.new(targetPosition.X, origin.Y, targetPosition.Z)
+	local direction = goal - origin
+	if direction.Magnitude < 0.05 then return true end
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = { enemyModel :: Model, character }
+	params.IgnoreWater = true
+	local hit = workspace:Spherecast(origin, EnemyConfig.DirectChaseProbeRadius, direction, params)
+	return hit == nil
+end
+
 local function chooseVisibleTarget(): (Player?, Vector3?)
 	if os.clock() < detectionEnabledAt then
 		return nil, nil
@@ -259,7 +278,13 @@ local function advancePath(reached: boolean?)
 	local waypoint = pathWaypoints[pathIndex]
 	-- reached = true dari MoveToFinished: lanjut tanpa menunggu tick AI berikutnya
 	-- (sebelumnya NPC bisa berhenti sesaat di tiap waypoint = gerakan patah-patah).
-	if waypoint and (reached or (npcRoot.Position - waypoint.Position).Magnitude <= EnemyConfig.WaypointReachDistance) then
+	if not waypoint then return end
+	local distance = (npcRoot.Position - waypoint.Position).Magnitude
+	-- Guard: sinyal MoveToFinished bisa berasal dari MoveTo lama (sebelum repath / ganti state).
+	-- Hanya dipercaya kalau NPC memang dekat dengan waypoint yang sedang dituju.
+	local closeEnough = distance <= EnemyConfig.WaypointReachDistance
+		or (reached == true and distance <= EnemyConfig.WaypointReachDistance * 2)
+	if closeEnough then
 		pathIndex += 1
 		local nextWaypoint = pathWaypoints[pathIndex]
 		if nextWaypoint then
@@ -405,6 +430,13 @@ local function tryCaptureNearby(): boolean
 	return false
 end
 
+local function clearCaptureHold()
+	captureTarget = nil
+	if enemyModel then
+		enemyModel:SetAttribute("CaptureTargetUserId", nil)
+	end
+end
+
 local function updateCaptureHold()
 	local player = captureTarget
 	local done = EnemyRules.isCaptureHoldDone({
@@ -414,10 +446,7 @@ local function updateCaptureHold()
 		targetStillCaptured = player ~= nil and player:GetAttribute("Captured") == true,
 	})
 	if done then
-		captureTarget = nil
-		if enemyModel then
-			enemyModel:SetAttribute("CaptureTargetUserId", nil)
-		end
+		clearCaptureHold()
 		setState("RETURN")
 	end
 end
@@ -475,8 +504,11 @@ local function updateAI()
 		if visiblePlayer and visiblePosition then
 			lastKnownPosition = visiblePosition
 			local distance = (visiblePosition - npcRoot.Position).Magnitude
-			-- canSee sudah lolos LOS, jadi cukup cek jarak untuk kejar langsung.
-			if EnemyRules.shouldDirectChase(distance, EnemyConfig.DirectChaseRange, true) then
+			local targetCharacter = visiblePlayer.Character
+			local pathClear = distance <= EnemyConfig.DirectChaseRange
+				and targetCharacter ~= nil
+				and hasClearDirectPath(targetCharacter, visiblePosition)
+			if EnemyRules.shouldDirectChase(distance, EnemyConfig.DirectChaseRange, pathClear) then
 				pathWaypoints = {}
 				pathIndex = 1
 				nextRepathAt = 0
@@ -607,6 +639,10 @@ function EnemyService:Start()
 	Players.PlayerRemoving:Connect(function(player)
 		captured[player] = nil
 		if target == player then target = nil; setState("RETURN") end
+		if captureTarget == player then
+			clearCaptureHold()
+			setState("RETURN")
+		end
 	end)
 	task.spawn(function()
 		while enemyModel and enemyModel.Parent and humanoid and humanoid.Health > 0 do
@@ -616,6 +652,8 @@ function EnemyService:Start()
 			if not ok then warn("[EnemyService] updateAI error: " .. tostring(err)) end
 			task.wait(EnemyConfig.ThinkInterval)
 		end
+		-- Loop berhenti (match selesai / rig mati): jangan tinggalkan atribut tangkapan menggantung.
+		clearCaptureHold()
 	end)
 end
 
