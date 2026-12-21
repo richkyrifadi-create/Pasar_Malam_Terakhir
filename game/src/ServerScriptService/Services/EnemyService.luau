@@ -87,7 +87,6 @@ local function createPlaceholderRig(parent: Instance, spawnCFrame: CFrame): Mode
 	hum.Name = "Humanoid"
 	hum.WalkSpeed = EnemyConfig.PatrolSpeed
 	hum.HipHeight = 0
-	hum.DisplayName = EnemyConfig.Name
 	hum.Parent = model
 	model.PrimaryPart = rootPart
 	model:PivotTo(spawnCFrame)
