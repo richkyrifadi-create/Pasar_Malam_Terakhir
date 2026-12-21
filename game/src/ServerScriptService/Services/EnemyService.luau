@@ -352,7 +352,7 @@ local function updateAI()
 			if (npcRoot.Position - point.Position).Magnitude <= EnemyConfig.WaypointReachDistance then
 				patrolIndex = patrolIndex % #patrolPoints + 1
 				patrolTargetIndex = 0
-				patrolLastProgressPosition = nil
+				patrolBestDistance = math.huge
 				nextRepathAt = 0
 			else
 				if trackPatrolProgress(npcRoot) then
@@ -397,7 +397,7 @@ local function updateAI()
 		if point then
 			if (npcRoot.Position - point.Position).Magnitude <= EnemyConfig.WaypointReachDistance then
 				patrolTargetIndex = 0
-				patrolLastProgressPosition = nil
+				patrolBestDistance = math.huge
 				setState("PATROL")
 			elseif trackPatrolProgress(npcRoot) then
 				setDestination(point.Position)
