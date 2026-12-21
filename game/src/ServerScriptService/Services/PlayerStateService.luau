@@ -32,6 +32,8 @@ local function configurePlayer(player: Player)
 	player.CameraMaxZoomDistance = cfg.CameraMaxZoomDistance
 	player.DevEnableMouseLock = cfg.AllowShiftLock
 	player:SetAttribute("Escaped", false)
+	player:SetAttribute("Captured", false)
+	player:SetAttribute("CaptureProtected", false)
 
 	player.CharacterAdded:Connect(configureCharacter)
 	if player.Character then
