@@ -42,3 +42,4 @@ Pisahkan status **Not run**, **Pass**, **Fail**, dan **Blocked**. Jangan tandai 
 | Build | Test | Status | Catatan |
 |---|---|---|---|
 | Phase A (`feat/phase-a-greybox`) | Checklist 1–11 di `phase-reports/PHASE_A_REPORT.md` | Not run | Cek otomatis lolos: parse Luau, build Rojo, simulasi navigasi 2D 43/43. |
+| Phase B (`feat/phase-b-objectives`) | Checklist B1–B18 + tes exploit di `phase-reports/PHASE_B_REPORT.md` | Not run | Cek otomatis lolos: selene 0/0, build Rojo, unit test 34/34 (`game/tests`), navigasi 2D + EscapeZone hanya tercapai saat gerbang terbuka. |

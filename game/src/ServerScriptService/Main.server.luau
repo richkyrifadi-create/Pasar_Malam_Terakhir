@@ -17,10 +17,13 @@ local ServerScriptService = game:GetService("ServerScriptService")
 local ServicesFolder = ServerScriptService:WaitForChild("Services")
 
 -- Urutan muat (nama mengikuti docs/TECHNICAL_ARCHITECTURE.md).
--- Fase berikutnya menambahkan: FuseService, PowerPanelService, EnemyService, HidingService.
+-- Fase berikutnya menambahkan: EnemyService, HidingService.
+-- MatchService harus pertama: service lain memakai GameState-nya di Init.
 local LOAD_ORDER = {
 	"MatchService",
 	"PlayerStateService",
+	"FuseService",
+	"PowerPanelService",
 }
 
 type Service = {

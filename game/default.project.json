@@ -4,8 +4,15 @@
     "$className": "DataModel",
     "ReplicatedStorage": {
       "$className": "ReplicatedStorage",
-      "Shared": { "$path": "src/ReplicatedStorage/Shared" },
-      "Remotes": { "$className": "Folder" }
+      "Shared": {
+        "$path": "src/ReplicatedStorage/Shared"
+      },
+      "Remotes": {
+        "$className": "Folder",
+        "ObjectiveFeedback": {
+          "$className": "RemoteEvent"
+        }
+      }
     },
     "ServerScriptService": {
       "$className": "ServerScriptService",
@@ -15,23 +22,38 @@
       "$className": "StarterPlayer",
       "StarterPlayerScripts": {
         "$className": "StarterPlayerScripts",
-        "Controllers": { "$className": "Folder" }
+        "$path": "src/StarterPlayer/StarterPlayerScripts"
       }
     },
     "StarterGui": {
-      "$className": "StarterGui",
-      "HUD": { "$className": "Folder" }
+      "$className": "StarterGui"
     },
-    "Lighting": { "$className": "Lighting" },
+    "Lighting": {
+      "$className": "Lighting"
+    },
     "Workspace": {
       "$className": "Workspace",
-      "$properties": { "StreamingEnabled": false },
-      "Map": { "$path": "src/Workspace/Map.model.json" },
-      "FuseSpawns": { "$path": "src/Workspace/FuseSpawns.model.json" },
-      "Enemy": { "$path": "src/Workspace/Enemy.model.json" },
-      "HidingSpots": { "$path": "src/Workspace/HidingSpots.model.json" },
-      "Objectives": { "$path": "src/Workspace/Objectives.model.json" },
-      "PlayerSpawn": { "$path": "src/Workspace/PlayerSpawn.model.json" }
+      "$properties": {
+        "StreamingEnabled": false
+      },
+      "Map": {
+        "$path": "src/Workspace/Map.model.json"
+      },
+      "FuseSpawns": {
+        "$path": "src/Workspace/FuseSpawns.model.json"
+      },
+      "Enemy": {
+        "$path": "src/Workspace/Enemy.model.json"
+      },
+      "HidingSpots": {
+        "$path": "src/Workspace/HidingSpots.model.json"
+      },
+      "Objectives": {
+        "$path": "src/Workspace/Objectives.model.json"
+      },
+      "PlayerSpawn": {
+        "$path": "src/Workspace/PlayerSpawn.model.json"
+      }
     }
   }
 }

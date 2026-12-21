@@ -3,17 +3,18 @@
 	GameConfig — pengaturan umum game (dibaca server DAN client).
 
 	Semua angka yang bisa di-tuning ada di sini, bukan di dalam logika.
-	Config lain per sistem akan menyusul di fase berikutnya:
-	  - FuseConfig    (Fase B)
+	Config per sistem:
+	  - FuseConfig, PowerPanelConfig, AudioConfig (Fase B)
 	  - EnemyConfig   (Fase C, Pak Darto)
 	  - HidingConfig  (Fase D)
 ]]
 
 local deepFreeze = require(script.Parent.Parent.Util.DeepFreeze)
+local ObjectiveRules = require(script.Parent.Parent.Objective.ObjectiveRules)
 
 local GameConfig = {
 	GameTitle = "Pasar Malam Terakhir",
-	Version = "0.1.0-faseA",
+	Version = "0.2.0-faseB",
 
 	-- Jumlah pemain dirancang 1-4. Batas sebenarnya diatur di
 	-- Game Settings > Places > Max Players (tidak bisa diatur lewat script).
@@ -85,18 +86,35 @@ local GameConfig = {
 		HidingSpot = "HidingSpot",
 		ElectricalPanel = "ElectricalPanel",
 		MainGate = "MainGate",
+		EscapeZone = "EscapeZone",
+		EscapeGatePassage = "EscapeGatePassage", -- jalur gerbang yang wajib dilewati
+		MarketBounds = "MarketBounds", -- area dalam pagar pasar
+		Fuse = "Fuse", -- sekring yang di-spawn saat runtime
 		FlickerLight = "FlickerLight",
 	},
 
-	-- Fase permainan yang disimpan di ReplicatedStorage.GameState (atribut "Phase")
-	Phases = {
-		Loading = "Loading",
-		Exploring = "Exploring",
+	-- Fase permainan di ReplicatedStorage.GameState (atribut "Phase").
+	-- Sumbernya ObjectiveRules.Phase supaya server, client, dan tes memakai nama yang sama.
+	-- Loading -> Exploring -> PowerRestored -> Completed
+	Phases = ObjectiveRules.Phase,
+
+	-- Gerbang & pelarian (keputusan Richky 2026-12-20: menang = keluar lewat gerbang)
+	Escape = {
+		GateOpenDuration = 3, -- detik animasi gerbang turun ke tanah
+		GateSinkDepth = 11.5, -- seberapa dalam gerbang turun
+		CheckInterval = 0.2, -- detik antar pengecekan posisi pemain di escape trigger
+		-- Anti-teleport (lihat ObjectiveRules.stepEscapeTracker):
+		MaxPlausibleSpeed = 40, -- stud/detik; jauh di atas kecepatan lari normal
+		PlausibilityMargin = 8, -- toleransi stud per sampel
+		MaxSampleElapsed = 1, -- detik; selang lebih lama tidak menambah jarak yang diizinkan
+		MaxRejectStreak = 10, -- sampel ditolak berturut-turut sebelum baseline diatur ulang (progres direset)
 	},
 
 	Debug = {
 		-- Cetak laporan validasi map ke Output saat server mulai
 		PrintMapReport = true,
+		-- Tulis alasan interaksi yang ditolak server (jarak, cooldown, dll) ke Output
+		LogRejectedInteractions = true,
 	},
 }
 

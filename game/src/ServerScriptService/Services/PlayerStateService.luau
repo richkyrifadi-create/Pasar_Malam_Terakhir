@@ -3,7 +3,8 @@
 	PlayerStateService — pengaturan & status pemain.
 	Fase A: menerapkan GameConfig.Player ke setiap pemain dan karakter
 	(kecepatan jalan, tinggi lompat, batas zoom kamera, shift-lock).
-	Fase berikutnya: status hiding/tertangkap/kabur disimpan di sini.
+	Fase B: atribut pemain `Escaped` (false saat masuk; hanya MatchService yang
+	mengubahnya menjadi true). Fase berikutnya: status hiding/tertangkap.
 ]]
 
 local Players = game:GetService("Players")
@@ -30,6 +31,7 @@ local function configurePlayer(player: Player)
 	player.CameraMinZoomDistance = cfg.CameraMinZoomDistance
 	player.CameraMaxZoomDistance = cfg.CameraMaxZoomDistance
 	player.DevEnableMouseLock = cfg.AllowShiftLock
+	player:SetAttribute("Escaped", false)
 
 	player.CharacterAdded:Connect(configureCharacter)
 	if player.Character then
