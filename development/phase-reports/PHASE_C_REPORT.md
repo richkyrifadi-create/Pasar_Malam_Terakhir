@@ -43,9 +43,9 @@ Semua status awal **Not run**:
 ## Perbaikan review 1–5 pada branch terpisah
 - CHASE melanjutkan waypoint setiap tick, tidak hanya ketika repath.
 - Placeholder memakai `HipHeight = 1.9`; konfigurasi rig masih harus dibuktikan di Studio (C1/C2).
-- Patrol point di radius 28 stud dari spawn dikeluarkan bila tersedia titik lain; placeholder mulai dari patrol point terjauh; deteksi ditunda 8 detik setelah AI mulai.
+- Patrol point di radius 28 stud dari spawn dikeluarkan bila tersedia titik lain; pemain dalam radius spawn tidak dideteksi; placeholder mulai dari patrol point terjauh; deteksi ditunda 8 detik setelah AI mulai.
 - Capture teleport mereset baseline escape tracker melalui MatchService.
-- Patrol point yang tidak menunjukkan progres selama 6 detik dilewati.
+- Patrol point yang tidak makin dekat ke tujuan selama 6 detik dilewati.
 - Build `.rbxlx` belum dibuat ulang dari source terbaru. Jangan playtest file build lama; jalankan Rojo build terlebih dahulu.
 
 ## Batasan / risiko yang perlu diperhatikan
