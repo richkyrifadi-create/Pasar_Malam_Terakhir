@@ -1,0 +1,1534 @@
+{
+ "ClassName": "Folder",
+ "Children": [
+  {
+   "Name": "Floor",
+   "ClassName": "Part",
+   "Properties": {
+    "Anchored": true,
+    "Size": [
+     140,
+     1,
+     100
+    ],
+    "CFrame": {
+     "CFrame": {
+      "position": [
+       0,
+       -0.5,
+       0
+      ],
+      "orientation": [
+       [
+        1,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        0
+       ],
+       [
+        0,
+        0,
+        1
+       ]
+      ]
+     }
+    },
+    "Color": {
+     "Color3uint8": [
+      38,
+      34,
+      40
+     ]
+    },
+    "Material": "Concrete",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CanCollide": true,
+    "CanQuery": true,
+    "CanTouch": false
+   }
+  },
+  {
+   "Name": "WallN",
+   "ClassName": "Part",
+   "Properties": {
+    "Anchored": true,
+    "Size": [
+     140,
+     8,
+     1
+    ],
+    "CFrame": {
+     "CFrame": {
+      "position": [
+       0,
+       4,
+       -50
+      ],
+      "orientation": [
+       [
+        1,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        0
+       ],
+       [
+        0,
+        0,
+        1
+       ]
+      ]
+     }
+    },
+    "Color": {
+     "Color3uint8": [
+      52,
+      46,
+      50
+     ]
+    },
+    "Material": "WoodPlanks",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CanCollide": true,
+    "CanQuery": true,
+    "CanTouch": false
+   }
+  },
+  {
+   "Name": "WallS",
+   "ClassName": "Part",
+   "Properties": {
+    "Anchored": true,
+    "Size": [
+     140,
+     8,
+     1
+    ],
+    "CFrame": {
+     "CFrame": {
+      "position": [
+       0,
+       4,
+       50
+      ],
+      "orientation": [
+       [
+        1,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        0
+       ],
+       [
+        0,
+        0,
+        1
+       ]
+      ]
+     }
+    },
+    "Color": {
+     "Color3uint8": [
+      52,
+      46,
+      50
+     ]
+    },
+    "Material": "WoodPlanks",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CanCollide": true,
+    "CanQuery": true,
+    "CanTouch": false
+   }
+  },
+  {
+   "Name": "WallW",
+   "ClassName": "Part",
+   "Properties": {
+    "Anchored": true,
+    "Size": [
+     1,
+     8,
+     100
+    ],
+    "CFrame": {
+     "CFrame": {
+      "position": [
+       -70,
+       4,
+       0
+      ],
+      "orientation": [
+       [
+        1,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        0
+       ],
+       [
+        0,
+        0,
+        1
+       ]
+      ]
+     }
+    },
+    "Color": {
+     "Color3uint8": [
+      52,
+      46,
+      50
+     ]
+    },
+    "Material": "WoodPlanks",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CanCollide": true,
+    "CanQuery": true,
+    "CanTouch": false
+   }
+  },
+  {
+   "Name": "WallE",
+   "ClassName": "Part",
+   "Properties": {
+    "Anchored": true,
+    "Size": [
+     1,
+     8,
+     100
+    ],
+    "CFrame": {
+     "CFrame": {
+      "position": [
+       70,
+       4,
+       0
+      ],
+      "orientation": [
+       [
+        1,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        0
+       ],
+       [
+        0,
+        0,
+        1
+       ]
+      ]
+     }
+    },
+    "Color": {
+     "Color3uint8": [
+      52,
+      46,
+      50
+     ]
+    },
+    "Material": "WoodPlanks",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CanCollide": true,
+    "CanQuery": true,
+    "CanTouch": false
+   }
+  },
+  {
+   "Name": "LobbySpawn",
+   "ClassName": "SpawnLocation",
+   "Properties": {
+    "Anchored": true,
+    "Size": [
+     10,
+     1,
+     10
+    ],
+    "CFrame": {
+     "CFrame": {
+      "position": [
+       0,
+       0.5,
+       30
+      ],
+      "orientation": [
+       [
+        1,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        0
+       ],
+       [
+        0,
+        0,
+        1
+       ]
+      ]
+     }
+    },
+    "Color": {
+     "Color3uint8": [
+      70,
+      60,
+      70
+     ]
+    },
+    "Material": "SmoothPlastic",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CanCollide": true,
+    "CanQuery": true,
+    "CanTouch": false,
+    "Tags": [
+     "LobbySpawn"
+    ],
+    "Neutral": true,
+    "Duration": 0
+   }
+  },
+  {
+   "Name": "Queue_Easy",
+   "ClassName": "Model",
+   "Children": [
+    {
+     "Name": "Pad",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       18,
+       0.4,
+       18
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         -40,
+         0.2,
+         -20
+        ],
+        "orientation": [
+         [
+          1,
+          0,
+          0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          0,
+          0,
+          1
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        30,
+        66,
+        40
+       ]
+      },
+      "Material": "Neon",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "Transparency": 0.35
+     }
+    },
+    {
+     "Name": "Zone",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       18,
+       10,
+       18
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         -40,
+         5,
+         -20
+        ],
+        "orientation": [
+         [
+          1,
+          0,
+          0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          0,
+          0,
+          1
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        90,
+        200,
+        120
+       ]
+      },
+      "Material": "SmoothPlastic",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "Transparency": 1,
+      "Tags": [
+       "QueueZone"
+      ]
+     },
+     "attributes": {
+      "Difficulty": "Easy"
+     }
+    },
+    {
+     "Name": "ExitPoint",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       2,
+       1,
+       2
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         -40,
+         0.5,
+         -5.0
+        ],
+        "orientation": [
+         [
+          1,
+          0,
+          0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          0,
+          0,
+          1
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        90,
+        200,
+        120
+       ]
+      },
+      "Material": "SmoothPlastic",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "Transparency": 1
+     }
+    },
+    {
+     "Name": "Sign",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       18,
+       6,
+       0.6
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         -40,
+         9,
+         -30.0
+        ],
+        "orientation": [
+         [
+          1,
+          0,
+          0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          0,
+          0,
+          1
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        24,
+        22,
+        26
+       ]
+      },
+      "Material": "SmoothPlastic",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": true,
+      "CanQuery": true,
+      "CanTouch": false
+     },
+     "Children": [
+      {
+       "Name": "SignGui",
+       "ClassName": "SurfaceGui",
+       "Properties": {
+        "Face": "Back",
+        "SizingMode": "PixelsPerStud",
+        "PixelsPerStud": 40,
+        "LightInfluence": 0,
+        "AlwaysOnTop": false
+       },
+       "Children": [
+        {
+         "Name": "Title",
+         "ClassName": "TextLabel",
+         "Properties": {
+          "Size": {
+           "UDim2": [
+            [
+             1,
+             0
+            ],
+            [
+             0.6,
+             0
+            ]
+           ]
+          },
+          "BackgroundTransparency": 1,
+          "Text": "EASY",
+          "TextScaled": true,
+          "Font": "GothamBlack",
+          "TextColor3": {
+           "Color3uint8": [
+            90,
+            200,
+            120
+           ]
+          }
+         }
+        },
+        {
+         "Name": "Subtitle",
+         "ClassName": "TextLabel",
+         "Properties": {
+          "Position": {
+           "UDim2": [
+            [
+             0,
+             0
+            ],
+            [
+             0.6,
+             0
+            ]
+           ]
+          },
+          "Size": {
+           "UDim2": [
+            [
+             1,
+             0
+            ],
+            [
+             0.4,
+             0
+            ]
+           ]
+          },
+          "BackgroundTransparency": 1,
+          "Text": "Penjelajah",
+          "TextScaled": true,
+          "Font": "GothamMedium",
+          "TextColor3": {
+           "Color3uint8": [
+            230,
+            225,
+            215
+           ]
+          }
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "Name": "PostL",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       1,
+       6,
+       1
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         -49.0,
+         3,
+         -11.0
+        ],
+        "orientation": [
+         [
+          1,
+          0,
+          0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          0,
+          0,
+          1
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        90,
+        200,
+        120
+       ]
+      },
+      "Material": "Neon",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": true,
+      "CanQuery": true,
+      "CanTouch": false
+     }
+    },
+    {
+     "Name": "PostR",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       1,
+       6,
+       1
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         -31.0,
+         3,
+         -11.0
+        ],
+        "orientation": [
+         [
+          1,
+          0,
+          0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          0,
+          0,
+          1
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        90,
+        200,
+        120
+       ]
+      },
+      "Material": "Neon",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": true,
+      "CanQuery": true,
+      "CanTouch": false
+     }
+    }
+   ]
+  },
+  {
+   "Name": "Queue_Normal",
+   "ClassName": "Model",
+   "Children": [
+    {
+     "Name": "Pad",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       18,
+       0.4,
+       18
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         0,
+         0.2,
+         -20
+        ],
+        "orientation": [
+         [
+          1,
+          0,
+          0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          0,
+          0,
+          1
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        80,
+        63,
+        20
+       ]
+      },
+      "Material": "Neon",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "Transparency": 0.35
+     }
+    },
+    {
+     "Name": "Zone",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       18,
+       10,
+       18
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         0,
+         5,
+         -20
+        ],
+        "orientation": [
+         [
+          1,
+          0,
+          0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          0,
+          0,
+          1
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        240,
+        190,
+        60
+       ]
+      },
+      "Material": "SmoothPlastic",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "Transparency": 1,
+      "Tags": [
+       "QueueZone"
+      ]
+     },
+     "attributes": {
+      "Difficulty": "Normal"
+     }
+    },
+    {
+     "Name": "ExitPoint",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       2,
+       1,
+       2
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         0,
+         0.5,
+         -5.0
+        ],
+        "orientation": [
+         [
+          1,
+          0,
+          0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          0,
+          0,
+          1
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        240,
+        190,
+        60
+       ]
+      },
+      "Material": "SmoothPlastic",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "Transparency": 1
+     }
+    },
+    {
+     "Name": "Sign",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       18,
+       6,
+       0.6
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         0,
+         9,
+         -30.0
+        ],
+        "orientation": [
+         [
+          1,
+          0,
+          0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          0,
+          0,
+          1
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        24,
+        22,
+        26
+       ]
+      },
+      "Material": "SmoothPlastic",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": true,
+      "CanQuery": true,
+      "CanTouch": false
+     },
+     "Children": [
+      {
+       "Name": "SignGui",
+       "ClassName": "SurfaceGui",
+       "Properties": {
+        "Face": "Back",
+        "SizingMode": "PixelsPerStud",
+        "PixelsPerStud": 40,
+        "LightInfluence": 0,
+        "AlwaysOnTop": false
+       },
+       "Children": [
+        {
+         "Name": "Title",
+         "ClassName": "TextLabel",
+         "Properties": {
+          "Size": {
+           "UDim2": [
+            [
+             1,
+             0
+            ],
+            [
+             0.6,
+             0
+            ]
+           ]
+          },
+          "BackgroundTransparency": 1,
+          "Text": "NORMAL",
+          "TextScaled": true,
+          "Font": "GothamBlack",
+          "TextColor3": {
+           "Color3uint8": [
+            240,
+            190,
+            60
+           ]
+          }
+         }
+        },
+        {
+         "Name": "Subtitle",
+         "ClassName": "TextLabel",
+         "Properties": {
+          "Position": {
+           "UDim2": [
+            [
+             0,
+             0
+            ],
+            [
+             0.6,
+             0
+            ]
+           ]
+          },
+          "Size": {
+           "UDim2": [
+            [
+             1,
+             0
+            ],
+            [
+             0.4,
+             0
+            ]
+           ]
+          },
+          "BackgroundTransparency": 1,
+          "Text": "Penyintas",
+          "TextScaled": true,
+          "Font": "GothamMedium",
+          "TextColor3": {
+           "Color3uint8": [
+            230,
+            225,
+            215
+           ]
+          }
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "Name": "PostL",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       1,
+       6,
+       1
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         -9.0,
+         3,
+         -11.0
+        ],
+        "orientation": [
+         [
+          1,
+          0,
+          0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          0,
+          0,
+          1
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        240,
+        190,
+        60
+       ]
+      },
+      "Material": "Neon",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": true,
+      "CanQuery": true,
+      "CanTouch": false
+     }
+    },
+    {
+     "Name": "PostR",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       1,
+       6,
+       1
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         9.0,
+         3,
+         -11.0
+        ],
+        "orientation": [
+         [
+          1,
+          0,
+          0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          0,
+          0,
+          1
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        240,
+        190,
+        60
+       ]
+      },
+      "Material": "Neon",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": true,
+      "CanQuery": true,
+      "CanTouch": false
+     }
+    }
+   ]
+  },
+  {
+   "Name": "Queue_Hard",
+   "ClassName": "Model",
+   "Children": [
+    {
+     "Name": "Pad",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       18,
+       0.4,
+       18
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         40,
+         0.2,
+         -20
+        ],
+        "orientation": [
+         [
+          1,
+          0,
+          0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          0,
+          0,
+          1
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        73,
+        23,
+        20
+       ]
+      },
+      "Material": "Neon",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "Transparency": 0.35
+     }
+    },
+    {
+     "Name": "Zone",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       18,
+       10,
+       18
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         40,
+         5,
+         -20
+        ],
+        "orientation": [
+         [
+          1,
+          0,
+          0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          0,
+          0,
+          1
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        220,
+        70,
+        60
+       ]
+      },
+      "Material": "SmoothPlastic",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "Transparency": 1,
+      "Tags": [
+       "QueueZone"
+      ]
+     },
+     "attributes": {
+      "Difficulty": "Hard"
+     }
+    },
+    {
+     "Name": "ExitPoint",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       2,
+       1,
+       2
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         40,
+         0.5,
+         -5.0
+        ],
+        "orientation": [
+         [
+          1,
+          0,
+          0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          0,
+          0,
+          1
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        220,
+        70,
+        60
+       ]
+      },
+      "Material": "SmoothPlastic",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "Transparency": 1
+     }
+    },
+    {
+     "Name": "Sign",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       18,
+       6,
+       0.6
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         40,
+         9,
+         -30.0
+        ],
+        "orientation": [
+         [
+          1,
+          0,
+          0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          0,
+          0,
+          1
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        24,
+        22,
+        26
+       ]
+      },
+      "Material": "SmoothPlastic",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": true,
+      "CanQuery": true,
+      "CanTouch": false
+     },
+     "Children": [
+      {
+       "Name": "SignGui",
+       "ClassName": "SurfaceGui",
+       "Properties": {
+        "Face": "Back",
+        "SizingMode": "PixelsPerStud",
+        "PixelsPerStud": 40,
+        "LightInfluence": 0,
+        "AlwaysOnTop": false
+       },
+       "Children": [
+        {
+         "Name": "Title",
+         "ClassName": "TextLabel",
+         "Properties": {
+          "Size": {
+           "UDim2": [
+            [
+             1,
+             0
+            ],
+            [
+             0.6,
+             0
+            ]
+           ]
+          },
+          "BackgroundTransparency": 1,
+          "Text": "HARD",
+          "TextScaled": true,
+          "Font": "GothamBlack",
+          "TextColor3": {
+           "Color3uint8": [
+            220,
+            70,
+            60
+           ]
+          }
+         }
+        },
+        {
+         "Name": "Subtitle",
+         "ClassName": "TextLabel",
+         "Properties": {
+          "Position": {
+           "UDim2": [
+            [
+             0,
+             0
+            ],
+            [
+             0.6,
+             0
+            ]
+           ]
+          },
+          "Size": {
+           "UDim2": [
+            [
+             1,
+             0
+            ],
+            [
+             0.4,
+             0
+            ]
+           ]
+          },
+          "BackgroundTransparency": 1,
+          "Text": "Malam Terakhir",
+          "TextScaled": true,
+          "Font": "GothamMedium",
+          "TextColor3": {
+           "Color3uint8": [
+            230,
+            225,
+            215
+           ]
+          }
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "Name": "PostL",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       1,
+       6,
+       1
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         31.0,
+         3,
+         -11.0
+        ],
+        "orientation": [
+         [
+          1,
+          0,
+          0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          0,
+          0,
+          1
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        220,
+        70,
+        60
+       ]
+      },
+      "Material": "Neon",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": true,
+      "CanQuery": true,
+      "CanTouch": false
+     }
+    },
+    {
+     "Name": "PostR",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       1,
+       6,
+       1
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         49.0,
+         3,
+         -11.0
+        ],
+        "orientation": [
+         [
+          1,
+          0,
+          0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          0,
+          0,
+          1
+         ]
+        ]
+       }
+      },
+      "Color": {
+       "Color3uint8": [
+        220,
+        70,
+        60
+       ]
+      },
+      "Material": "Neon",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "CanCollide": true,
+      "CanQuery": true,
+      "CanTouch": false
+     }
+    }
+   ]
+  }
+ ]
+}

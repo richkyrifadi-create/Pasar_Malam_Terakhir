@@ -28,6 +28,8 @@ local LightingSetup = require(ServerScriptService.Modules.LightingSetup)
 local MapValidator = require(ServerScriptService.Modules.MapValidator)
 local CharacterUtil = require(ServerScriptService.Modules.CharacterUtil)
 local RemoteRegistry = require(ServerScriptService.Modules.RemoteRegistry)
+local MatchConfigLoader = require(ServerScriptService.Modules.MatchConfigLoader)
+local LobbyConfig = require(ReplicatedStorage.Shared.Config.LobbyConfig)
 
 local Phases = GameConfig.Phases
 local EscapeCfg = GameConfig.Escape
@@ -68,6 +70,10 @@ local function createGameState(): Folder
 	folder:SetAttribute("EscapedCount", 0)
 	folder:SetAttribute("PlayerCount", 0)
 	folder:SetAttribute("MatchResult", "")
+	-- Level kesulitan dari antrean Lobby (default Normal sampai konfigurasi terbaca).
+	folder:SetAttribute("Difficulty", LobbyConfig.DefaultDifficulty)
+	folder:SetAttribute("DifficultySource", "Pending")
+	folder:SetAttribute("Mode", "")
 	folder.Parent = ReplicatedStorage
 	return folder
 end
@@ -285,6 +291,20 @@ function MatchService:Init(_registry: { [string]: any })
 end
 
 function MatchService:Start()
+	task.spawn(function()
+		-- Error tak terduga tidak boleh meninggalkan DifficultySource = "Pending".
+		local ok, loaded = pcall(MatchConfigLoader.load)
+		local config = if ok then loaded else { difficulty = LobbyConfig.DefaultDifficulty, mode = nil, source = "Default" }
+		if not ok then
+			warn("[MatchService] Gagal memuat konfigurasi match: " .. tostring(loaded))
+		end
+		gameState:SetAttribute("Difficulty", config.difficulty)
+		gameState:SetAttribute("DifficultySource", config.source)
+		gameState:SetAttribute("Mode", config.mode or "")
+		-- Sistem lain (Difficulty System) harus menunggu DifficultySource ~= "Pending".
+		print(("[MatchService] Difficulty: %s (%s)"):format(config.difficulty, config.source))
+	end)
+
 	-- Respawn memindahkan karakter jauh: buang sampel lama supaya tidak dianggap teleport
 	local function watchPlayer(player: Player)
 		player.CharacterAdded:Connect(function()

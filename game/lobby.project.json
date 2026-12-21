@@ -1,0 +1,55 @@
+{
+  "name": "PasarMalamTerakhir_Lobby",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "$className": "ReplicatedStorage",
+      "Shared": {
+        "$path": "src/ReplicatedStorage/Shared"
+      },
+      "Remotes": {
+        "$className": "Folder",
+        "LobbyNotice": {
+          "$className": "RemoteEvent"
+        },
+        "LeaveQueue": {
+          "$className": "RemoteEvent"
+        }
+      }
+    },
+    "ServerScriptService": {
+      "$className": "ServerScriptService",
+      "$path": "lobby/ServerScriptService"
+    },
+    "StarterPlayer": {
+      "$className": "StarterPlayer",
+      "StarterPlayerScripts": {
+        "$className": "StarterPlayerScripts",
+        "$path": "lobby/StarterPlayerScripts"
+      }
+    },
+    "Lighting": {
+      "$className": "Lighting",
+      "$properties": {
+        "ClockTime": 0.5,
+        "Brightness": 1.5,
+        "Ambient": [
+          0.3,
+          0.28,
+          0.34
+        ],
+        "OutdoorAmbient": [
+          0.4,
+          0.38,
+          0.46
+        ]
+      }
+    },
+    "Workspace": {
+      "$className": "Workspace",
+      "Lobby": {
+        "$path": "lobby/Workspace/Lobby.model.json"
+      }
+    }
+  }
+}

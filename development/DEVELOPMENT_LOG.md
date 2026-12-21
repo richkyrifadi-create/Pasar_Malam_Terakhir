@@ -1,5 +1,37 @@
 # Development Log
 
+## 2026-12-21 — Perbaikan 3 temuan kapasitas antrean (PR #9) — Claude
+- Disetujui Richky: pesan penuh dari `MaxPlayersPerZone`; titik keluar cadangan + pembatas pesan (3 dtk) kalau ExitPoint hilang; pindah ke zona penuh tidak melepas slot zona lama (`canJoin`/`planMove`). Urutan masuk bersamaan didokumentasikan sebagai perilaku yang diketahui.
+- Tes: harness `LobbyHarness`, QueueServiceCapacity 13, QueueRules +7. Uji mutasi menangkap keempat jenis regresi.
+- Cek otomatis: selene 0 error, rojo build Game + Lobby OK, unit test 148/148. Studio: L1–L3 PASS (sebelum perubahan ini, perlu dicek ulang singkat), L4–L8 Not run.
+
+## 2026-12-21 — Playtest L1–L3 + audit kapasitas antrean (L4) — Claude
+- Richky: L1, L2, L3 PASS di Studio. L4 belum dites manual (laptop freeze dengan 5 pemain).
+- Audit kapasitas tanpa mengubah implementasi: tes simulasi `QueueServiceCapacity` (5) memuat QueueService asli; tes QueueRules zona penuh diperkuat (deadline/fase tetap). Uji mutasi menangkap 4 jenis bug.
+- Cek otomatis: selene 0 error, rojo build Game + Lobby OK, unit test 133/133. L4 Studio: Not run.
+
+## 2026-12-21 — Perbaikan audit GPT PR #9 (putaran 4) — Claude
+- Race disconnect selama MemoryStore save: daftar dicek ulang setelah save, simpan ulang bila berubah (maks. 3), batal kalau gagal. 6 tes integrasi baru.
+- Cek otomatis: selene 0 error, rojo build Game + Lobby OK, unit test 128/128, navigasi 43/43. Studio/published playtest L1–L13: Not run.
+
+## 2026-12-21 — Perbaikan audit GPT PR #9 (putaran 3) — Claude
+- Fallback TeleportData juga dipakai saat MemoryStore berisi data tidak valid (`selectMatchConfig`). Pesan khusus `AbortNoPlayers` (`messageFor`).
+- Cek otomatis: selene 0 error, rojo build Game + Lobby OK, unit test 122/122, navigasi 43/43. Studio playtest L1–L13: Not run (menunggu Richky).
+
+## 2026-12-21 — Perbaikan review ulang GPT PR #9 (putaran 2) — Claude
+- Mode dan daftar pemain dihitung ulang sebelum simpan dan teleport. Alur berangkat dipindah ke `LaunchFlow` (dependensi disuntikkan) + 12 tes integrasi. `extractTeleportData` + tes fallback.
+- Cek otomatis: selene 0 error, rojo build 2 place OK, unit test 114/114, navigasi 43/43. Studio playtest Not run.
+
+## 2026-12-21 — Perbaikan review GPT PR #9 — Claude
+- Temuan 1–4 ditindaklanjuti: MemoryStore (termasuk `GetSortedMap`) di dalam pcall + retry; teleport dibatalkan kalau konfigurasi gagal disimpan; cadangan TeleportData saat MemoryStore gagal dibaca; `LaunchTracker` per pemain untuk teleport gagal sebagian + watchdog; validasi mode Solo/Coop.
+- Cek otomatis: selene 0 error, rojo build 2 place OK, unit test 97/97 (QueueRules 42), navigasi 43/43. Studio playtest Not run.
+
+## 2026-12-21 — Lobby antrean per level kesulitan — Claude
+- Keputusan Richky: lobby per level kesulitan (zona Easy/Normal/Hard), tanpa leader, hitung mundur 15–30 dtk sesuai jumlah pemain.
+- Place Lobby baru (`game/lobby.project.json`, `tools/build_lobby.py`, QueueService, LobbyClient) + `QueueRules` murni (23 unit test). Place Game membaca difficulty dari MemoryStore (`MatchConfigLoader`) ke `GameState.Difficulty`.
+- Cek otomatis: selene 0 error, rojo build kedua place OK, unit test 78/78, navigasi 43/43.
+- **Status: Studio playtest Not run (L1–L8); teleport L9–L11 butuh game dipublish.** Laporan: `phase-reports/LOBBY_REPORT.md`.
+
 ## 2026-12-21 — Stabilisasi AI & capture Pak Darto — Claude
 - Mengikuti pembagian peran baru dari Richky (Claude = coding/desain/isi game). Aturan resmi ada di `COLLABORATION.md` lewat PR #7.
 - Branch `feat/phase-c-capture-stability` (dari `fix/phase-c-review-1-5`): gerakan lebih mulus, tangkap lepas dari FOV, state `CAPTURE` (Pak Darto menahan posisi sampai pemain dipindah), zona aman spawn sementara 8 detik, modul murni `EnemyRules` + 21 unit test, build `PasarMalamTerakhir_FaseC.rbxlx`.
