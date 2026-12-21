@@ -35,6 +35,7 @@ Status: [ ] Todo · [~] In progress · [x] Done
 - [ ] Uji edge cases.
 
 ## M5/M6 — Polish & QA
+- [~] (GPT) Map Polish arah Abandoned: tambah detail dan kepadatan terarah tanpa mengubah layout/objective/marker penting; jaga navigasi dan performa mobile. Spesifikasi di `docs/GAMEPLAY_POLISH_SPEC.md`.
 - [~] (GPT) Rancang lighting gelap: lampu utama mati saat ronde mulai, pemain memakai senter, rangkaian lampu menyala seiring sekring dipasang, dan pencahayaan utama aktif setelah panel menyala. Implementasi belum dimulai.
 - [~] (GPT) Rancang Difficulty System v1: Easy / Normal / Hard, Normal default, host memilih, lima sekring dan durasi capture enam detik tetap sama. Implementasi belum dimulai.
 - [ ] Audio dan ambience.
