@@ -18,10 +18,18 @@ Hitung mundur **dikonfirmasi Richky (2026-12-21)**: 1 pemain 30 dtk, 2 → 25, 3
 - Map lobby dibuat oleh `game/tools/build_lobby.py` (jangan edit JSON manual).
 - **Di luar scope:** angka balancing per difficulty (Difficulty System), hiding, perubahan objective.
 
+## Perbaikan setelah review GPT (temuan 1–4)
+1. **Kegagalan MemoryStore:** `GetSortedMap()` sekarang dipanggil di dalam `pcall` + retry, baik di `QueueService` maupun `MatchConfigLoader`. Seluruh proses berangkat dibungkus `pcall`. Apa pun hasilnya, zona selalu kembali ke `Waiting`, dan pemain yang gagal dikembalikan (status launching dan `QueuedDifficulty` dibersihkan). `MatchService` memakai `pcall` saat memuat konfigurasi, jadi `DifficultySource` tidak tertinggal `Pending`.
+2. **Level salah saat penyimpanan gagal:** teleport **dibatalkan** kalau konfigurasi gagal disimpan (`QueueRules.decideLaunch` → `AbortConfigNotSaved`). Pemain kembali ke depan zona dengan pesan. Sebagai cadangan, kalau MemoryStore gagal **dibaca** di server Game, level diambil dari TeleportData rombongan (sumber `TeleportData`), bukan diam-diam jadi Normal. Normal hanya dipakai di luar reserved server.
+3. **Teleport gagal sebagian:** status "sedang teleport" disimpan per pemain (`LaunchTracker`). `TeleportInitFailed` hanya memulihkan pemain yang gagal, sedangkan anggota lain tetap berangkat. Watchdog `LaunchStuckTimeout` (30 dtk setelah TeleportAsync berhasil; ada grace 60 dtk selama proses retry) mengembalikan pemain yang tidak pernah keluar server.
+4. **Validasi mode:** hanya `Solo` / `Coop` yang diterima. Nilai lain menjadi `nil`, dan level tetap dipakai.
+
+Tes baru di `QueueRules.spec.luau` mencakup: sumber konfigurasi (MemoryStore, TeleportData, Default, data rusak), keputusan batal/berangkat, teleport gagal sebagian, watchdog dan grace, pemain keluar saat teleport, validasi mode, dan `finishLaunch` berulang. Uji mutasi: kalau syarat `configSaved` dihapus, tes "konfigurasi gagal disimpan: teleport DIBATALKAN" gagal (runner keluar dengan kode 1).
+
 ## Cek otomatis (bukan playtest)
 - selene `src` + `lobby`: 0 error.
 - rojo build kedua place: OK (`builds/PasarMalamTerakhir_Lobby.rbxlx`, `builds/PasarMalamTerakhir_FaseC.rbxlx`).
-- Unit test: QueueRules 23/23, EnemyRules 21/21, ObjectiveRules 29/29, FuseSelection 5/5.
+- Unit test: QueueRules 42/42, EnemyRules 21/21, ObjectiveRules 29/29, FuseSelection 5/5.
 - Navigasi map Game: 43/43 (tidak berubah).
 
 ## Checklist playtest Richky
@@ -41,6 +49,8 @@ Semua status awal **Not run**.
 - [ ] L9 — Solo: 1 pemain di zona Easy → teleport ke server Game baru, dan Output server Game menulis `Difficulty: Easy (Lobby)`.
 - [ ] L10 — Co-op: 2–4 pemain di zona yang sama → semua masuk server Game yang **sama**.
 - [ ] L11 — Dua rombongan berbeda tidak masuk server yang sama.
+- [ ] L12 — Salah satu anggota rombongan gagal teleport (mis. keluar saat hitung mundur habis): anggota lain tetap berangkat, dan pemain yang gagal bisa antre lagi.
+- [ ] L13 — Output server Game menulis sumber `Lobby` (bukan `TeleportData`/`Default`) untuk match dari lobby.
 
 ## Langkah publish (dilakukan Richky)
 1. Publish `PasarMalamTerakhir_Lobby.rbxlx` sebagai **start place** experience.
@@ -51,6 +61,6 @@ Semua status awal **Not run**.
 
 ## Batasan / risiko
 - Teleport dan MemoryStore hanya bisa diverifikasi di game yang sudah dipublish (L9–L11).
-- Kalau MemoryStore gagal ditulis atau dibaca, match tetap jalan dengan **Normal** dan mencatat peringatan.
+- Kalau MemoryStore gagal **ditulis**, keberangkatan dibatalkan (pemain diminta antre lagi). Kalau gagal **dibaca**, server Game memakai TeleportData, yang lewat client sehingga secara teori bisa diubah exploiter. Dampaknya hanya ke rombongan itu sendiri.
 - Belum ada lobby di dalam place Game. Pemain yang masuk server Game langsung (tanpa lobby) bermain dengan Normal.
 - Difficulty belum mengubah perilaku Pak Darto. Itu tugas Difficulty System berikutnya, yang membaca atribut `GameState.Difficulty`.

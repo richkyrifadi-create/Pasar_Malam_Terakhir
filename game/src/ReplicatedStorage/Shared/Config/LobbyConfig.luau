@@ -21,6 +21,11 @@ return deepFreeze({
 	GamePlaceId = 0,
 	TeleportRetries = 3,
 	TeleportRetryDelay = 2,
+	-- Pemain yang sudah diteleport tapi masih di server setelah ini dianggap macet dan dikembalikan.
+	LaunchStuckTimeout = 30,
+	-- Batas waktu proses reserve + simpan + teleport (termasuk retry) sebelum watchdog boleh bekerja.
+	LaunchPipelineGrace = 60,
+	FirstPlayerWait = 30, -- place Game: tunggu pemain pertama untuk membaca TeleportData cadangan
 
 	-- Konfigurasi match dikirim lewat MemoryStore (aman dari client) dengan key PrivateServerId.
 	MatchConfigMapName = "MatchConfig",

@@ -139,14 +139,104 @@ function QueueRules.finishLaunch(zone: Zone)
 	zone.deadline = nil
 end
 
--- Place Game: tentukan difficulty match dari konfigurasi yang dibaca server.
--- storeValue berasal dari MemoryStore (ditulis server Lobby, aman dari client).
--- Bila tidak ada / tidak valid, pakai default (mis. saat dites langsung di Studio).
-function QueueRules.resolveDifficulty(storeValue: any, default: string): string
-	if type(storeValue) == "table" and QueueRules.isValidDifficulty(storeValue.difficulty) then
-		return storeValue.difficulty
+QueueRules.ConfigSource = table.freeze({
+	Lobby = "Lobby", -- MemoryStore yang ditulis server Lobby (utama, aman dari client)
+	TeleportData = "TeleportData", -- cadangan bila MemoryStore tidak terbaca
+	Default = "Default", -- di luar reserved server (mis. tes Studio)
+})
+
+QueueRules.LaunchDecision = table.freeze({
+	Teleport = "Teleport",
+	AbortNoPlayers = "AbortNoPlayers",
+	AbortNoServer = "AbortNoServer",
+	AbortConfigNotSaved = "AbortConfigNotSaved",
+})
+
+export type MatchConfig = {
+	difficulty: string,
+	mode: string?,
+	source: string,
+}
+
+local function readConfig(value: any): (string?, string?)
+	if type(value) ~= "table" or not QueueRules.isValidDifficulty(value.difficulty) then return nil, nil end
+	local mode = if value.mode == QueueRules.Mode.Solo or value.mode == QueueRules.Mode.Coop then value.mode else nil
+	return value.difficulty, mode
+end
+
+-- Place Game: tentukan konfigurasi match.
+--   1. storeValue: MemoryStore (ditulis server Lobby; sumber utama).
+--   2. teleportData: data teleport rombongan (cadangan; level yang sama dengan zona antrean).
+--   3. default: hanya bila keduanya tidak ada (server bukan dari lobby, mis. Studio).
+-- Jadi kegagalan baca MemoryStore tidak lagi diam-diam mengubah level ke Normal.
+function QueueRules.resolveMatchConfig(storeValue: any, teleportData: any, default: string): MatchConfig
+	local difficulty, mode = readConfig(storeValue)
+	if difficulty then
+		return { difficulty = difficulty, mode = mode, source = QueueRules.ConfigSource.Lobby }
 	end
-	return default
+	difficulty, mode = readConfig(teleportData)
+	if difficulty then
+		return { difficulty = difficulty, mode = mode, source = QueueRules.ConfigSource.TeleportData }
+	end
+	return { difficulty = default, mode = nil, source = QueueRules.ConfigSource.Default }
+end
+
+-- Kompatibilitas: hanya level dari satu sumber.
+function QueueRules.resolveDifficulty(storeValue: any, default: string): string
+	return QueueRules.resolveMatchConfig(storeValue, nil, default).difficulty
+end
+
+-- Server Lobby: boleh teleport atau harus batal? Teleport TANPA konfigurasi tersimpan
+-- dilarang, karena server Game bisa memakai level yang salah.
+function QueueRules.decideLaunch(groupSize: number, serverReserved: boolean, configSaved: boolean): string
+	if groupSize <= 0 then return QueueRules.LaunchDecision.AbortNoPlayers end
+	if not serverReserved then return QueueRules.LaunchDecision.AbortNoServer end
+	if not configSaved then return QueueRules.LaunchDecision.AbortConfigNotSaved end
+	return QueueRules.LaunchDecision.Teleport
+end
+
+-- Pelacak pemain yang sedang diteleport (key = userId, value = waktu mulai).
+-- Dipakai server Lobby supaya pemain yang gagal teleport (sebagian atau semua rombongan)
+-- selalu dipulihkan: status launching dihapus dan bisa antre lagi.
+export type LaunchTracker = { [number]: number }
+
+function QueueRules.newLaunchTracker(): LaunchTracker
+	return {}
+end
+
+function QueueRules.markLaunching(tracker: LaunchTracker, userIds: { number }, now: number)
+	for _, userId in ipairs(userIds) do
+		tracker[userId] = now
+	end
+end
+
+function QueueRules.isLaunching(tracker: LaunchTracker, userId: number): boolean
+	return tracker[userId] ~= nil
+end
+
+-- Hapus status launching. Mengembalikan true kalau pemain memang sedang launching
+-- (dipakai untuk TeleportInitFailed: hanya pemain yang gagal yang dipulihkan).
+function QueueRules.clearLaunching(tracker: LaunchTracker, userId: number): boolean
+	local was = tracker[userId] ~= nil
+	tracker[userId] = nil
+	return was
+end
+
+function QueueRules.isLaunchStale(startedAt: number?, now: number, timeout: number): boolean
+	if startedAt == nil then return false end
+	return now - startedAt >= timeout
+end
+
+-- Pemain yang sudah ditandai launching tapi tidak pernah keluar server sampai timeout.
+function QueueRules.staleLaunches(tracker: LaunchTracker, now: number, timeout: number): { number }
+	local stale = {}
+	for userId, startedAt in pairs(tracker) do
+		if QueueRules.isLaunchStale(startedAt, now, timeout) then
+			table.insert(stale, userId)
+		end
+	end
+	table.sort(stale)
+	return stale
 end
 
 return QueueRules

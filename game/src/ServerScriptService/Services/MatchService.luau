@@ -292,10 +292,16 @@ end
 
 function MatchService:Start()
 	task.spawn(function()
-		local config = MatchConfigLoader.load()
+		-- Error tak terduga tidak boleh meninggalkan DifficultySource = "Pending".
+		local ok, loaded = pcall(MatchConfigLoader.load)
+		local config = if ok then loaded else { difficulty = LobbyConfig.DefaultDifficulty, mode = nil, source = "Default" }
+		if not ok then
+			warn("[MatchService] Gagal memuat konfigurasi match: " .. tostring(loaded))
+		end
 		gameState:SetAttribute("Difficulty", config.difficulty)
 		gameState:SetAttribute("DifficultySource", config.source)
 		gameState:SetAttribute("Mode", config.mode or "")
+		-- Sistem lain (Difficulty System) harus menunggu DifficultySource ~= "Pending".
 		print(("[MatchService] Difficulty: %s (%s)"):format(config.difficulty, config.source))
 	end)
 

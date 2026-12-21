@@ -1,5 +1,9 @@
 # Development Log
 
+## 2026-12-21 — Perbaikan review GPT PR #9 — Claude
+- Temuan 1–4 ditindaklanjuti: MemoryStore (termasuk `GetSortedMap`) di dalam pcall + retry; teleport dibatalkan kalau konfigurasi gagal disimpan; cadangan TeleportData saat MemoryStore gagal dibaca; `LaunchTracker` per pemain untuk teleport gagal sebagian + watchdog; validasi mode Solo/Coop.
+- Cek otomatis: selene 0 error, rojo build 2 place OK, unit test 97/97 (QueueRules 42), navigasi 43/43. Studio playtest Not run.
+
 ## 2026-12-21 — Lobby antrean per level kesulitan — Claude
 - Keputusan Richky: lobby per level kesulitan (zona Easy/Normal/Hard), tanpa leader, hitung mundur 15–30 dtk sesuai jumlah pemain.
 - Place Lobby baru (`game/lobby.project.json`, `tools/build_lobby.py`, QueueService, LobbyClient) + `QueueRules` murni (23 unit test). Place Game membaca difficulty dari MemoryStore (`MatchConfigLoader`) ke `GameState.Difficulty`.
