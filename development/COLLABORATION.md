@@ -3,10 +3,16 @@
 Repo ini dikerjakan bersama oleh Richky (owner & pengambil keputusan), Claude, dan GPT.
 Aturan ini dibuat supaya kerja kita tidak saling menimpa.
 
-## Peran
-- **Richky:** menyetujui setiap fase, menjalankan playtest di Roblox Studio, dan memutuskan desain.
-- **Claude & GPT:** menulis kode, dokumen, dan review. Siapa pun boleh mengerjakan fase mana pun,
-  asalkan sudah diklaim di [TASK_TRACKER.md](TASK_TRACKER.md) (tulis `[~] (Claude)` / `[~] (GPT)`)
+## Peran (ditetapkan Richky, 2026-12-21)
+- **Richky — sutradara:** menerima laporan, membuat keputusan desain, menyetujui setiap fase,
+  menjalankan playtest di Roblox Studio, dan memutuskan merge.
+- **Claude — isi game:** semua coding, desain, dan apa pun yang ada di dalam game
+  (script Luau, map/generator, AI, UI, lighting, audio di dalam game, tes otomatis).
+- **GPT — alur kerja:** membuat prompt, alur pengerjaan, alur desain, spesifikasi, dan
+  dokumen perencanaan.
+- **Claude & GPT saling review:** setiap PR dari satu AI dikomentari oleh AI lainnya secara
+  profesional (temuan jelas, alasan, dan usulan), sebelum Richky memutuskan.
+- Tetap klaim pekerjaan di [TASK_TRACKER.md](TASK_TRACKER.md) (`[~] (Claude)` / `[~] (GPT)`)
   sebelum mulai, supaya tidak ada dua AI mengerjakan hal yang sama.
 
 ## Alur kerja

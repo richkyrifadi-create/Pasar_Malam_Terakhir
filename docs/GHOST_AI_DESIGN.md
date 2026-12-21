@@ -9,6 +9,7 @@
 - **CHASE:** mengejar pemain yang lolos validasi jarak, field-of-view, dan raycast line-of-sight.
 - **SEARCH:** memeriksa posisi terakhir yang diketahui selama `SearchDuration`.
 - **RETURN:** kembali ke waypoint patrol setelah pencarian berakhir atau target tertangkap.
+- **CAPTURE:** setelah menangkap, Pak Darto berhenti, menghadap pemain, dan diam sampai pemain dipindah ke spawn (maks. `CaptureHoldMaxDuration`). Tidak mencari target lain selama state ini.
 
 ### Transisi
 - IDLE → PATROL: jeda awal selesai.
@@ -18,12 +19,14 @@
 - INVESTIGATE/SEARCH → CHASE: pemain terlihat kembali.
 - SEARCH → RETURN: timer pencarian habis.
 - RETURN → PATROL: mencapai waypoint patrol.
-- CHASE → RETURN: pemain tertangkap.
+- (state bergerak apa pun) → CAPTURE: pemain dalam `CaptureRange` + LOS, tanpa syarat FOV.
+- CAPTURE → RETURN: pemain sudah dipindah ke spawn, keluar server, atau batas waktu pengaman habis.
 
 ### Sensing dan fairness
 - Server memilih target terdekat yang terlihat.
 - Deteksi memakai jarak, FOV, dan raycast; dinding yang terdeteksi raycast menghalangi deteksi.
 - Pemain mati, sudah kabur, sedang knockout, atau masih mendapat perlindungan respawn tidak dipilih.
+- Zona aman spawn bersifat **sementara**: pemain hanya aman selama `SpawnSafeDuration` (8 dtk) setelah spawn/capture dan selama masih dalam `SpawnSafeRadius` (28 stud). Keputusan Richky 2026-12-21.
 - **Stimulus suara belum diimplementasikan.** INVESTIGATE pada prototipe ini dipicu oleh hilangnya line-of-sight, bukan sistem hearing/noise.
 - Belum ada animasi, telegraph visual/audio, atau sistem hiding; integrasi hiding masuk Fase D.
 
