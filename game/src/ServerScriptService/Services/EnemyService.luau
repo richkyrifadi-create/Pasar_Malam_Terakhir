@@ -32,6 +32,10 @@ local pathWaypoints: { PathWaypoint } = {}
 local pathIndex = 1
 local captured: { [Player]: number } = {}
 local registry: { [string]: any } = {}
+local detectionEnabledAt = 0
+local patrolTargetIndex = 0
+local patrolLastProgressAt = 0
+local patrolLastProgressPosition: Vector3? = nil
 
 local function setState(nextState: AIState)
 	if state == nextState then return end
@@ -86,7 +90,9 @@ local function createPlaceholderRig(parent: Instance, spawnCFrame: CFrame): Mode
 	local hum = Instance.new("Humanoid")
 	hum.Name = "Humanoid"
 	hum.WalkSpeed = EnemyConfig.PatrolSpeed
-	hum.HipHeight = 0
+	-- Tinggi root ke lantai disetel sesuai geometri kaki placeholder (±2,9 stud).
+	-- C1 tetap wajib diverifikasi di Roblox Studio; rig ini belum memakai animasi.
+	hum.HipHeight = 1.9
 	hum.Parent = model
 	model.PrimaryPart = rootPart
 	model:PivotTo(spawnCFrame)
@@ -103,6 +109,20 @@ local function getSpawnCFrame(): CFrame
 	end
 	if patrolPoints[1] then return patrolPoints[1].CFrame end
 	return CFrame.new(0, 5, 0)
+end
+
+local function getFarthestPatrolIndex(): number
+	local spawnPosition = getSpawnCFrame().Position
+	local bestIndex = 1
+	local bestDistance = -1
+	for index, point in ipairs(patrolPoints) do
+		local distance = (point.Position - spawnPosition).Magnitude
+		if distance > bestDistance then
+			bestDistance = distance
+			bestIndex = index
+		end
+	end
+	return bestIndex
 end
 
 local function aliveCharacter(player: Player): (Model?, Humanoid?, BasePart?)
@@ -147,6 +167,9 @@ local function canSee(player: Player): (boolean, BasePart?)
 end
 
 local function chooseVisibleTarget(): (Player?, Vector3?)
+	if os.clock() < detectionEnabledAt then
+		return nil, nil
+	end
 	local bestPlayer: Player? = nil
 	local bestPosition: Vector3? = nil
 	local bestDistance = math.huge
@@ -209,6 +232,33 @@ local function advancePath()
 	end
 end
 
+local function trackPatrolProgress(npcRoot: BasePart): boolean
+	local point = patrolPoints[patrolIndex]
+	if not point then return false end
+	local now = os.clock()
+	if patrolTargetIndex ~= patrolIndex then
+		patrolTargetIndex = patrolIndex
+		patrolLastProgressAt = now
+		patrolLastProgressPosition = npcRoot.Position
+	end
+	local previousPosition = patrolLastProgressPosition
+	if previousPosition and (npcRoot.Position - previousPosition).Magnitude >= EnemyConfig.PatrolProgressDistance then
+		patrolLastProgressAt = now
+		patrolLastProgressPosition = npcRoot.Position
+	end
+	if now - patrolLastProgressAt >= EnemyConfig.PatrolStuckTimeout then
+		warn(("[EnemyService] Patrol point %s tidak tercapai; lanjut ke titik berikutnya"):format(point.Name))
+		patrolIndex = patrolIndex % #patrolPoints + 1
+		patrolTargetIndex = 0
+		patrolLastProgressPosition = nil
+		pathWaypoints = {}
+		pathIndex = 1
+		nextRepathAt = 0
+		return false
+	end
+	return true
+end
+
 local function capturePlayer(player: Player)
 	if captured[player] or isProtected(player) then return end
 	local character, hum, playerRoot = aliveCharacter(player)
@@ -231,6 +281,10 @@ local function capturePlayer(player: Player)
 		if currentCharacter and currentHumanoid and currentRoot then
 			currentRoot.Anchored = false
 			currentCharacter:PivotTo(getSpawnCFrame() + EnemyConfig.CaptureSpawnOffset)
+			-- Teleport capture adalah perpindahan server yang sah, bukan progres escape.
+			if registry.MatchService then
+				registry.MatchService:ResetEscapeTracker(player)
+			end
 			currentHumanoid.PlatformStand = false
 			currentHumanoid.WalkSpeed = oldWalkSpeed
 			currentHumanoid.JumpHeight = oldJumpHeight
@@ -288,10 +342,14 @@ local function updateAI()
 		if point then
 			if (npcRoot.Position - point.Position).Magnitude <= EnemyConfig.WaypointReachDistance then
 				patrolIndex = patrolIndex % #patrolPoints + 1
+				patrolTargetIndex = 0
+				patrolLastProgressPosition = nil
 				nextRepathAt = 0
 			else
-				setDestination(point.Position)
-				advancePath()
+				if trackPatrolProgress(npcRoot) then
+					setDestination(point.Position)
+					advancePath()
+				end
 			end
 		end
 	elseif state == "INVESTIGATE" then
@@ -309,6 +367,7 @@ local function updateAI()
 		if visiblePlayer and visiblePosition then
 			lastKnownPosition = visiblePosition
 			setDestination(visiblePosition)
+			advancePath()
 			tryCapture()
 		elseif lastKnownPosition then
 			setState("INVESTIGATE")
@@ -327,10 +386,13 @@ local function updateAI()
 		hum.WalkSpeed = EnemyConfig.PatrolSpeed
 		local point = patrolPoints[patrolIndex]
 		if point then
-			setDestination(point.Position)
-			advancePath()
 			if (npcRoot.Position - point.Position).Magnitude <= EnemyConfig.WaypointReachDistance then
+				patrolTargetIndex = 0
+				patrolLastProgressPosition = nil
 				setState("PATROL")
+			elseif trackPatrolProgress(npcRoot) then
+				setDestination(point.Position)
+				advancePath()
 			end
 		else
 			setState("IDLE")
@@ -356,11 +418,26 @@ function EnemyService:Init(reg: { [string]: any })
 		return
 	end
 
+	-- Hindari waypoint di sekitar spawn agar patroli tidak berkemah di titik respawn.
+	local spawnPosition = getSpawnCFrame().Position
+	local safePoints = {}
+	for _, point in ipairs(patrolPoints) do
+		if (point.Position - spawnPosition).Magnitude > EnemyConfig.SpawnSafeRadius then
+			table.insert(safePoints, point)
+		end
+	end
+	if #safePoints > 0 then
+		patrolPoints = safePoints
+	else
+		warn("[EnemyService] Semua patrol point berada di radius aman spawn; memakai daftar asli")
+	end
+
+	patrolIndex = getFarthestPatrolIndex()
 	local existing = folder:FindFirstChild("PakDarto")
 	if existing and existing:IsA("Model") then
 		enemyModel = existing
 	else
-		enemyModel = createPlaceholderRig(folder, patrolPoints[1].CFrame + Vector3.new(0, 3.2, 0))
+		enemyModel = createPlaceholderRig(folder, patrolPoints[patrolIndex].CFrame + Vector3.new(0, 3.2, 0))
 	end
 	humanoid = enemyModel:FindFirstChildOfClass("Humanoid")
 	root = enemyModel:FindFirstChild("HumanoidRootPart") :: BasePart?
@@ -380,6 +457,7 @@ function EnemyService:Start()
 		return
 	end
 	setState("IDLE")
+	detectionEnabledAt = os.clock() + EnemyConfig.InitialDetectionDelay
 	Players.PlayerRemoving:Connect(function(player)
 		captured[player] = nil
 		if target == player then target = nil; setState("RETURN") end
