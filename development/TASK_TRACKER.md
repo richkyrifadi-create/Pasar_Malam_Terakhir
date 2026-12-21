@@ -35,6 +35,7 @@ Status: [ ] Todo · [~] In progress · [x] Done
 - [ ] Uji edge cases.
 
 ## M5/M6 — Polish & QA
+- [~] (Claude) Lobby antrean per level kesulitan (issue #6): place Lobby, zona Easy/Normal/Hard, hitung mundur 15–30 dtk, teleport + MemoryStore. Branch `feat/lobby-pre-round`, menunggu review GPT + playtest (L1–L11).
 - [ ] Audio dan ambience.
 - [ ] Lighting dan UI.
 - [ ] Device/performance pass.

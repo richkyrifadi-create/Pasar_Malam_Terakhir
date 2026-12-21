@@ -1,0 +1,56 @@
+# Laporan — Lobby antrean per level kesulitan (issue #6)
+
+Dikerjakan: Claude · Branch: `feat/lobby-pre-round` · Status Studio playtest: **Not run**
+
+## Keputusan Richky (2026-12-21)
+- Lobby **per level kesulitan**: zona antrean terpisah untuk Easy, Normal, dan Hard. Tidak ada leader yang memilih untuk orang lain.
+- Hitung mundur mulai saat pemain pertama masuk zona, 15–30 detik tergantung jumlah pemain.
+- Solo / co-op otomatis dari jumlah pemain saat berangkat.
+
+Tafsiran Claude (mohon dikoreksi kalau tidak sesuai): 1 pemain 30 dtk, 2 → 25, 3 → 20, 4 (penuh) → 15. Sisa waktu hanya bisa berkurang, zona kosong = batal, zona penuh menolak pemain baru.
+
+## Arsitektur
+- **Dua place dalam satu experience:** place **Lobby** (`game/lobby.project.json`) dan place **Game** (`game/default.project.json`).
+- `Shared/Lobby/QueueRules.luau` berisi aturan murni: masuk, keluar, hitung mundur, berangkat sekali, dan membaca konfigurasi. Ada 23 unit test.
+- `lobby/ServerScriptService/Services/QueueService.luau` mengecek posisi karakter tiap 0,25 dtk. Berdiri di zona berarti ikut antre. Saat waktu habis: `ReserveServer` → tulis `{difficulty, mode, members}` ke **MemoryStore** dengan key `PrivateServerId` → `TeleportAsync` rombongan.
+- Place Game: `MatchConfigLoader` membaca MemoryStore lewat `game.PrivateServerId`, lalu `GameState` diberi atribut `Difficulty`, `DifficultySource`, dan `Mode`. Jalur ini server-ke-server, jadi client tidak bisa memalsukan level.
+- `lobby/StarterPlayerScripts/LobbyClient.client.luau` menampilkan papan melayang per zona (level, x/4 pemain, sisa detik), kartu status, tombol **Keluar antrean** (56 px, untuk HP), dan toast pesan server.
+- Map lobby dibuat oleh `game/tools/build_lobby.py` (jangan edit JSON manual).
+- **Di luar scope:** angka balancing per difficulty (Difficulty System), hiding, perubahan objective.
+
+## Cek otomatis (bukan playtest)
+- selene `src` + `lobby`: 0 error.
+- rojo build kedua place: OK (`builds/PasarMalamTerakhir_Lobby.rbxlx`, `builds/PasarMalamTerakhir_FaseC.rbxlx`).
+- Unit test: QueueRules 23/23, EnemyRules 21/21, ObjectiveRules 29/29, FuseSelection 5/5.
+- Navigasi map Game: 43/43 (tidak berubah).
+
+## Checklist playtest Richky
+Semua status awal **Not run**.
+
+**Di Studio** (buka `PasarMalamTerakhir_Lobby.rbxlx`, Test → Local Server 2–4 pemain):
+- [ ] L1 — Masuk zona Hard: papan menunjukkan 1/4 dan hitung mundur 30 detik. Kartu bawah menulis "Antre: HARD · Solo".
+- [ ] L2 — Pemain kedua masuk zona yang sama: sisa waktu memendek (maks. 25), dan tampilan sama di kedua layar.
+- [ ] L3 — Keluar zona (jalan atau tombol "Keluar antrean"): jumlah berkurang. Zona kosong berarti hitung mundur hilang.
+- [ ] L4 — Pemain ke-5 masuk zona penuh: dipindah keluar dengan pesan "penuh".
+- [ ] L5 — Hitung mundur habis: muncul pesan "Teleport hanya berjalan di game yang sudah dipublish", pemain dipindah ke depan zona, dan zona kembali kosong. Tidak ada start ganda.
+- [ ] L6 — Tiga zona berjalan sendiri-sendiri, tidak saling mengganggu.
+- [ ] L7 — UI terbaca dan tombol bisa ditekan di emulator HP (Studio → Device).
+- [ ] L8 — Place Game dibuka langsung di Studio: Output menulis `Difficulty: Normal (Default)`.
+
+**Setelah dipublish** (lihat langkah di bawah):
+- [ ] L9 — Solo: 1 pemain di zona Easy → teleport ke server Game baru, dan Output server Game menulis `Difficulty: Easy (Lobby)`.
+- [ ] L10 — Co-op: 2–4 pemain di zona yang sama → semua masuk server Game yang **sama**.
+- [ ] L11 — Dua rombongan berbeda tidak masuk server yang sama.
+
+## Langkah publish (dilakukan Richky)
+1. Publish `PasarMalamTerakhir_Lobby.rbxlx` sebagai **start place** experience.
+2. Di Creator Dashboard / Asset Manager → Places, tambah place baru dari `PasarMalamTerakhir_FaseC.rbxlx` (place Game).
+3. Salin Place ID keduanya ke `game/src/ReplicatedStorage/Shared/Config/LobbyConfig.luau` (`LobbyPlaceId`, `GamePlaceId`). Claude bisa mengisinya kalau Richky kirim ID-nya.
+4. Game Settings → Security → nyalakan **Enable Studio Access to API Services** (untuk MemoryStore saat tes).
+5. Build ulang dan publish ulang kedua place.
+
+## Batasan / risiko
+- Teleport dan MemoryStore hanya bisa diverifikasi di game yang sudah dipublish (L9–L11).
+- Kalau MemoryStore gagal ditulis atau dibaca, match tetap jalan dengan **Normal** dan mencatat peringatan.
+- Belum ada lobby di dalam place Game. Pemain yang masuk server Game langsung (tanpa lobby) bermain dengan Normal.
+- Difficulty belum mengubah perilaku Pak Darto. Itu tugas Difficulty System berikutnya, yang membaca atribut `GameState.Difficulty`.

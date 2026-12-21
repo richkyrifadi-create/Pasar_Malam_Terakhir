@@ -1,5 +1,11 @@
 # Development Log
 
+## 2026-12-21 — Lobby antrean per level kesulitan — Claude
+- Keputusan Richky: lobby per level kesulitan (zona Easy/Normal/Hard), tanpa leader, hitung mundur 15–30 dtk sesuai jumlah pemain.
+- Place Lobby baru (`game/lobby.project.json`, `tools/build_lobby.py`, QueueService, LobbyClient) + `QueueRules` murni (23 unit test). Place Game membaca difficulty dari MemoryStore (`MatchConfigLoader`) ke `GameState.Difficulty`.
+- Cek otomatis: selene 0 error, rojo build kedua place OK, unit test 78/78, navigasi 43/43.
+- **Status: Studio playtest Not run (L1–L8); teleport L9–L11 butuh game dipublish.** Laporan: `phase-reports/LOBBY_REPORT.md`.
+
 ## 2026-12-21 — Stabilisasi AI & capture Pak Darto — Claude
 - Mengikuti pembagian peran baru dari Richky (Claude = coding/desain/isi game). Aturan resmi ada di `COLLABORATION.md` lewat PR #7.
 - Branch `feat/phase-c-capture-stability` (dari `fix/phase-c-review-1-5`): gerakan lebih mulus, tangkap lepas dari FOV, state `CAPTURE` (Pak Darto menahan posisi sampai pemain dipindah), zona aman spawn sementara 8 detik, modul murni `EnemyRules` + 21 unit test, build `PasarMalamTerakhir_FaseC.rbxlx`.

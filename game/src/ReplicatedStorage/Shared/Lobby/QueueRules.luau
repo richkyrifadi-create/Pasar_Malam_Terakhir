@@ -1,0 +1,152 @@
+--!strict
+--[[
+	QueueRules — aturan antrean lobby per level kesulitan yang MURNI (tanpa API Roblox).
+
+	Satu zona = satu level kesulitan (Easy / Normal / Hard). Pemain memilih level
+	dengan masuk ke zonanya sendiri, jadi tidak ada leader yang memilih untuk orang lain.
+
+	Keputusan Richky (2026-12-21):
+	  - Hitung mundur mulai saat pemain pertama masuk zona.
+	  - Durasi 15–30 detik, tergantung jumlah pemain di zona (makin banyak makin cepat).
+	  - Solo / co-op otomatis dari jumlah pemain saat berangkat.
+
+	Aturan tambahan (tafsiran Claude, dicatat di issue #6):
+	  - Sisa waktu hanya bisa berkurang; pemain keluar tidak menambah waktu.
+	  - Zona kosong = hitung mundur batal.
+	  - Zona penuh menolak pemain baru; satu zona hanya berangkat sekali per rombongan.
+]]
+
+local QueueRules = {}
+
+QueueRules.Difficulty = table.freeze({
+	Easy = "Easy",
+	Normal = "Normal",
+	Hard = "Hard",
+})
+
+QueueRules.Mode = table.freeze({
+	Solo = "Solo",
+	Coop = "Coop",
+})
+
+QueueRules.ZonePhase = table.freeze({
+	Waiting = "Waiting", -- kosong
+	Counting = "Counting", -- ada pemain, hitung mundur berjalan
+	Launching = "Launching", -- rombongan sedang diteleport; zona terkunci
+})
+
+QueueRules.Reason = table.freeze({
+	Full = "Full",
+	Launching = "Launching",
+	AlreadyQueued = "AlreadyQueued",
+	NotQueued = "NotQueued",
+})
+
+export type Zone = {
+	difficulty: string,
+	phase: string,
+	members: { number }, -- userId sesuai urutan masuk
+	deadline: number?, -- waktu server saat berangkat
+}
+
+export type Settings = {
+	maxPlayers: number,
+	countdownByPlayers: { number },
+}
+
+export type Launch = {
+	difficulty: string,
+	mode: string,
+	members: { number },
+}
+
+local function indexOf(list: { number }, value: number): number?
+	for index, item in ipairs(list) do
+		if item == value then return index end
+	end
+	return nil
+end
+
+function QueueRules.isValidDifficulty(value: any): boolean
+	return type(value) == "string" and QueueRules.Difficulty[value] == value
+end
+
+function QueueRules.newZone(difficulty: string): Zone
+	assert(QueueRules.isValidDifficulty(difficulty), "difficulty tidak valid: " .. tostring(difficulty))
+	return { difficulty = difficulty, phase = QueueRules.ZonePhase.Waiting, members = {}, deadline = nil }
+end
+
+-- Durasi hitung mundur untuk jumlah pemain tertentu (dibatasi ke isi tabel).
+function QueueRules.countdownFor(count: number, settings: Settings): number
+	local list = settings.countdownByPlayers
+	local index = math.clamp(count, 1, #list)
+	return list[index]
+end
+
+function QueueRules.modeFor(count: number): string
+	return if count <= 1 then QueueRules.Mode.Solo else QueueRules.Mode.Coop
+end
+
+function QueueRules.join(zone: Zone, userId: number, now: number, settings: Settings): (boolean, string?)
+	if zone.phase == QueueRules.ZonePhase.Launching then return false, QueueRules.Reason.Launching end
+	if indexOf(zone.members, userId) then return false, QueueRules.Reason.AlreadyQueued end
+	if #zone.members >= settings.maxPlayers then return false, QueueRules.Reason.Full end
+	table.insert(zone.members, userId)
+	local target = now + QueueRules.countdownFor(#zone.members, settings)
+	-- Sisa waktu hanya boleh memendek.
+	local current = zone.deadline
+	zone.deadline = if current then math.min(current, target) else target
+	zone.phase = QueueRules.ZonePhase.Counting
+	return true, nil
+end
+
+function QueueRules.leave(zone: Zone, userId: number): (boolean, string?)
+	if zone.phase == QueueRules.ZonePhase.Launching then return false, QueueRules.Reason.Launching end
+	local index = indexOf(zone.members, userId)
+	if not index then return false, QueueRules.Reason.NotQueued end
+	table.remove(zone.members, index)
+	if #zone.members == 0 then
+		zone.phase = QueueRules.ZonePhase.Waiting
+		zone.deadline = nil
+	end
+	return true, nil
+end
+
+function QueueRules.remaining(zone: Zone, now: number): number?
+	local deadline = zone.deadline
+	if zone.phase ~= QueueRules.ZonePhase.Counting or not deadline then return nil end
+	return math.max(0, deadline - now)
+end
+
+function QueueRules.shouldLaunch(zone: Zone, now: number): boolean
+	local deadline = zone.deadline
+	return zone.phase == QueueRules.ZonePhase.Counting and #zone.members > 0 and deadline ~= nil and now >= deadline
+end
+
+-- Mengunci zona dan mengembalikan rombongan tepat SATU kali.
+function QueueRules.beginLaunch(zone: Zone, now: number): Launch?
+	if not QueueRules.shouldLaunch(zone, now) then return nil end
+	zone.phase = QueueRules.ZonePhase.Launching
+	local members = table.clone(zone.members)
+	return { difficulty = zone.difficulty, mode = QueueRules.modeFor(#members), members = members }
+end
+
+-- Setelah teleport selesai (berhasil atau gagal), zona dibuka lagi dan dikosongkan.
+-- Pemain yang gagal diteleport dikembalikan ke lobby oleh service, bukan diantrekan otomatis.
+function QueueRules.finishLaunch(zone: Zone)
+	zone.phase = QueueRules.ZonePhase.Waiting
+	zone.members = {}
+	zone.deadline = nil
+end
+
+-- Place Game: tentukan difficulty match dari konfigurasi yang dibaca server.
+-- storeValue berasal dari MemoryStore (ditulis server Lobby, aman dari client).
+-- Bila tidak ada / tidak valid, pakai default (mis. saat dites langsung di Studio).
+function QueueRules.resolveDifficulty(storeValue: any, default: string): string
+	if type(storeValue) == "table" and QueueRules.isValidDifficulty(storeValue.difficulty) then
+		return storeValue.difficulty
+	end
+	return default
+end
+
+return QueueRules

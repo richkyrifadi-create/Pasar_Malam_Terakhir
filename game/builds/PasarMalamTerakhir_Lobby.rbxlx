@@ -1,0 +1,2629 @@
+<roblox version="4">
+  <Item class="Lighting" referent="0">
+    <Properties>
+      <string name="Name">Lighting</string>
+      <Color3 name="Ambient">
+        <R>0.3</R>
+        <G>0.28</G>
+        <B>0.34</B>
+      </Color3>
+      <float name="Brightness">1.5</float>
+      <float name="ClockTime">0.5</float>
+      <Color3 name="OutdoorAmbient">
+        <R>0.4</R>
+        <G>0.38</G>
+        <B>0.46</B>
+      </Color3>
+    </Properties>
+  </Item>
+  <Item class="ReplicatedStorage" referent="1">
+    <Properties>
+      <string name="Name">ReplicatedStorage</string>
+    </Properties>
+    <Item class="Folder" referent="2">
+      <Properties>
+        <string name="Name">Remotes</string>
+      </Properties>
+      <Item class="RemoteEvent" referent="3">
+        <Properties>
+          <string name="Name">LeaveQueue</string>
+        </Properties>
+      </Item>
+      <Item class="RemoteEvent" referent="4">
+        <Properties>
+          <string name="Name">LobbyNotice</string>
+        </Properties>
+      </Item>
+    </Item>
+    <Item class="Folder" referent="5">
+      <Properties>
+        <string name="Name">Shared</string>
+      </Properties>
+      <Item class="Folder" referent="6">
+        <Properties>
+          <string name="Name">Config</string>
+        </Properties>
+        <Item class="ModuleScript" referent="7">
+          <Properties>
+            <string name="Name">AudioConfig</string>
+            <string name="Source"><![CDATA[--!strict
+--[[
+	AudioConfig — suara umpan balik objektif (diputar di client).
+
+	Default memakai suara bawaan client Roblox (rbxasset://) supaya tidak
+	bergantung pada aset Creator Store. Kalau suaranya kurang cocok atau
+	tidak terdengar, ganti SoundId dengan aset audio milikmu
+	("rbxassetid://<id>") dari Creator Store. Kosongkan SoundId ("") untuk mematikan.
+]]
+local deepFreeze = require(script.Parent.Parent.Util.DeepFreeze)
+
+return deepFreeze({
+	Feedback = {
+		FuseCollected = { SoundId = "rbxasset://sounds/electronicpingshort.wav", Volume = 0.5, PlaybackSpeed = 1.15 },
+		FuseInstalled = { SoundId = "rbxasset://sounds/electronicpingshort.wav", Volume = 0.5, PlaybackSpeed = 0.8 },
+		PanelPowered = { SoundId = "rbxasset://sounds/electronicpingshort.wav", Volume = 0.8, PlaybackSpeed = 0.5 },
+		PlayerEscaped = { SoundId = "rbxasset://sounds/electronicpingshort.wav", Volume = 0.6, PlaybackSpeed = 1.4 },
+		MatchCompleted = { SoundId = "rbxasset://sounds/electronicpingshort.wav", Volume = 0.8, PlaybackSpeed = 1.0 },
+	},
+})
+]]></string>
+          </Properties>
+        </Item>
+        <Item class="ModuleScript" referent="8">
+          <Properties>
+            <string name="Name">EnemyConfig</string>
+            <string name="Source"><![CDATA[--!strict
+-- EnemyConfig — nilai tuning AI Pak Darto dan konsekuensi tertangkap.
+local deepFreeze = require(script.Parent.Parent.Util.DeepFreeze)
+
+return deepFreeze({
+	Name = "Pak Darto",
+	DetectionRange = 62,
+	FieldOfView = 110, -- derajat
+	CaptureRange = 4.5,
+	PatrolSpeed = 8,
+	ChaseSpeed = 15,
+	SearchDuration = 6,
+	InvestigateTimeout = 5,
+	IdleDuration = 1.5,
+	ThinkInterval = 0.1, -- detik antar keputusan AI (0,2 terlalu lambat untuk kejar mulus)
+	RepathInterval = 1.25, -- repath saat patroli/investigasi
+	ChaseRepathInterval = 0.5, -- repath saat mengejar target yang jauh/terhalang
+	DirectChaseRange = 24, -- target terlihat dalam jarak ini dikejar lurus tanpa pathfinding
+	-- Probe jalur kejar lurus: spherecast di bawah pusat root (setinggi lutut-dada).
+	DirectChaseProbeHeightOffset = -1.4,
+	DirectChaseProbeRadius = 1.2,
+	WaypointReachDistance = 3.5,
+	InitialDetectionDelay = 8,
+	SpawnSafeRadius = 28, -- juga dipakai untuk membuang patrol point dekat spawn
+	SpawnSafeDuration = 8, -- detik perlindungan zona spawn setelah respawn/capture (bukan permanen)
+	PatrolStuckTimeout = 6,
+	PatrolProgressDistance = 1,
+	AgentRadius = 2,
+	AgentHeight = 5,
+	CaptureDuration = 6,
+	CaptureProtectionDuration = 3,
+	-- Pak Darto menahan posisi di depan pemain selama urutan capture. Selesai saat pemain
+	-- dipindah ke spawn; batas ini hanya pengaman kalau atribut Captured tidak pernah reset.
+	CaptureHoldMaxDuration = 6.5,
+	CaptureSpawnOffset = Vector3.new(0, 3, 0),
+	-- Warna placeholder rig blocky; model final/animasi bisa menggantinya.
+	BodyColor = Color3.fromRGB(62, 54, 48),
+	ShirtColor = Color3.fromRGB(105, 48, 38),
+	PantsColor = Color3.fromRGB(35, 34, 38),
+})
+]]></string>
+          </Properties>
+        </Item>
+        <Item class="ModuleScript" referent="9">
+          <Properties>
+            <string name="Name">FuseConfig</string>
+            <string name="Source"><![CDATA[--!strict
+-- FuseConfig — nilai tuning sistem sekring (dibaca FuseService & client).
+local deepFreeze = require(script.Parent.Parent.Util.DeepFreeze)
+
+return deepFreeze({
+	FusesRequired = 5,
+
+	-- Interaksi (ProximityPrompt)
+	ActionText = "Ambil Sekring",
+	ObjectText = "Sekring",
+	HoldDuration = 0.5,
+	PromptMaxDistance = 8, -- jarak prompt muncul di client
+	-- Server menolak jika lebih jauh dari ini. Sedikit lebih besar dari prompt
+	-- supaya pemain dengan ping tinggi tidak ditolak tanpa alasan.
+	ServerMaxDistance = 12,
+	RequiresLineOfSight = true, -- tidak bisa diambil menembus tembok
+	InteractCooldown = 0.4, -- detik antar percobaan per pemain (anti-spam)
+
+	-- Tampilan sekring
+	Size = Vector3.new(0.8, 1.6, 0.8),
+	Color = Color3.fromRGB(255, 196, 40),
+	LightColor = Color3.fromRGB(255, 190, 90),
+	LightRange = 9,
+	LightBrightness = 1.4,
+})
+]]></string>
+          </Properties>
+        </Item>
+        <Item class="ModuleScript" referent="10">
+          <Properties>
+            <string name="Name">GameConfig</string>
+            <string name="Source"><![CDATA[--!strict
+--[[
+	GameConfig — pengaturan umum game (dibaca server DAN client).
+	Semua angka yang bisa di-tuning berada di config per sistem.
+]]
+local deepFreeze = require(script.Parent.Parent.Util.DeepFreeze)
+local ObjectiveRules = require(script.Parent.Parent.Objective.ObjectiveRules)
+
+local GameConfig = {
+	GameTitle = "Pasar Malam Terakhir",
+	Version = "0.4.0-lobby",
+	MaxPlayers = 4,
+
+	Player = {
+		WalkSpeed = 12,
+		JumpHeight = 4,
+		CameraMinZoomDistance = 0.5,
+		CameraMaxZoomDistance = 12,
+		AllowShiftLock = false,
+	},
+
+	Lighting = {
+		ClockTime = 0.5,
+		Brightness = 1.2,
+		Ambient = Color3.fromRGB(46, 44, 56),
+		OutdoorAmbient = Color3.fromRGB(78, 74, 92),
+		EnvironmentDiffuseScale = 0.25,
+		EnvironmentSpecularScale = 0.2,
+		ExposureCompensation = 0.2,
+		GlobalShadows = true,
+	},
+
+	Atmosphere = {
+		Density = 0.36,
+		Offset = 0.15,
+		Color = Color3.fromRGB(70, 66, 86),
+		Decay = Color3.fromRGB(34, 30, 44),
+		Glare = 0,
+		Haze = 1.4,
+	},
+
+	ColorCorrection = {
+		Saturation = -0.3,
+		Contrast = 0.08,
+		Brightness = 0.02,
+		TintColor = Color3.fromRGB(225, 228, 245),
+	},
+
+	Map = {
+		Folders = {
+			Map = "Map",
+			FuseSpawns = "FuseSpawns",
+			Enemy = "Enemy",
+			HidingSpots = "HidingSpots",
+			Objectives = "Objectives",
+		},
+		MinFuseSpawns = 5,
+		MinFuseZones = 5,
+		MinPatrolPoints = 8,
+		MinHidingSpots = 6,
+		HideMarkersAtRuntime = true,
+	},
+
+	Tags = {
+		FuseSpawn = "FuseSpawn",
+		PatrolPoint = "PatrolPoint",
+		HidingSpot = "HidingSpot",
+		ElectricalPanel = "ElectricalPanel",
+		MainGate = "MainGate",
+		EscapeZone = "EscapeZone",
+		EscapeGatePassage = "EscapeGatePassage",
+		MarketBounds = "MarketBounds",
+		Fuse = "Fuse",
+		FlickerLight = "FlickerLight",
+	},
+
+	Phases = ObjectiveRules.Phase,
+
+	Escape = {
+		GateOpenDuration = 3,
+		GateSinkDepth = 11.5,
+		CheckInterval = 0.2,
+		MaxPlausibleSpeed = 40,
+		PlausibilityMargin = 8,
+		MaxSampleElapsed = 1,
+		MaxRejectStreak = 10,
+	},
+
+	Debug = {
+		PrintMapReport = true,
+		LogRejectedInteractions = true,
+	},
+}
+
+return deepFreeze(GameConfig)
+]]></string>
+          </Properties>
+        </Item>
+        <Item class="ModuleScript" referent="11">
+          <Properties>
+            <string name="Name">LobbyConfig</string>
+            <string name="Source"><![CDATA[--!strict
+--[[
+	LobbyConfig — pengaturan lobby antrean per level kesulitan (place Lobby)
+	dan cara place Game membaca konfigurasi match.
+
+	Keputusan Richky (2026-12-21): lobby punya zona antrean terpisah untuk
+	Easy / Normal / Hard. Hitung mundur mulai saat pemain pertama masuk zona,
+	15–30 detik tergantung jumlah pemain.
+]]
+local deepFreeze = require(script.Parent.Parent.Util.DeepFreeze)
+
+return deepFreeze({
+	MaxPlayersPerZone = 4,
+	-- Durasi hitung mundur menurut jumlah pemain di zona (indeks = jumlah pemain).
+	-- Sisa waktu hanya bisa berkurang, tidak pernah bertambah.
+	CountdownByPlayers = { 30, 25, 20, 15 },
+	ZonePollInterval = 0.25, -- detik antar cek siapa yang berdiri di zona
+
+	-- Place ID diisi setelah experience dipublish (Studio: 0 = teleport dilewati).
+	LobbyPlaceId = 0,
+	GamePlaceId = 0,
+	TeleportRetries = 3,
+	TeleportRetryDelay = 2,
+
+	-- Konfigurasi match dikirim lewat MemoryStore (aman dari client) dengan key PrivateServerId.
+	MatchConfigMapName = "MatchConfig",
+	MatchConfigTtl = 900, -- detik
+	MatchConfigReadRetries = 5,
+	MatchConfigReadDelay = 1,
+
+	DefaultDifficulty = "Normal",
+})
+]]></string>
+          </Properties>
+        </Item>
+        <Item class="ModuleScript" referent="12">
+          <Properties>
+            <string name="Name">PowerPanelConfig</string>
+            <string name="Source"><![CDATA[--!strict
+-- PowerPanelConfig — nilai tuning panel listrik (dibaca PowerPanelService).
+local deepFreeze = require(script.Parent.Parent.Util.DeepFreeze)
+
+return deepFreeze({
+	ObjectText = "Panel Listrik",
+	InstallActionText = "Pasang Sekring (%d)", -- %d = jumlah sekring yang akan dipasang
+	ActivateActionText = "Nyalakan Panel",
+	InstallHoldDuration = 0.8,
+	ActivateHoldDuration = 1.5, -- sedikit lebih lama: momen penting
+	PromptMaxDistance = 8,
+	ServerMaxDistance = 12,
+	RequiresLineOfSight = true,
+	InteractCooldown = 0.5,
+
+	SlotOffColor = Color3.fromRGB(60, 30, 30),
+	SlotOnColor = Color3.fromRGB(90, 255, 120),
+	LeverOnColor = Color3.fromRGB(90, 255, 120),
+})
+]]></string>
+          </Properties>
+        </Item>
+      </Item>
+      <Item class="Folder" referent="13">
+        <Properties>
+          <string name="Name">Enemy</string>
+        </Properties>
+        <Item class="ModuleScript" referent="14">
+          <Properties>
+            <string name="Name">EnemyRules</string>
+            <string name="Source"><![CDATA[--!strict
+--[[
+	EnemyRules — aturan AI Pak Darto yang MURNI (tanpa API Roblox).
+
+	EnemyService memakai fungsi-fungsi ini untuk keputusan yang mudah salah
+	(zona aman spawn, syarat tangkap, kejar langsung, selesai menahan tangkapan).
+	Karena hanya menerima angka/boolean, modul ini diuji otomatis di game/tests.
+
+	Keputusan Richky (2026-12-21):
+	  - Zona aman spawn hanya berlaku SEBENTAR setelah respawn / capture,
+	    bukan perlindungan permanen di sekitar spawn dan gerbang.
+	  - Setelah menangkap, Pak Darto menahan posisinya di depan pemain sampai
+	    urutan capture selesai, baru kembali berpatroli.
+]]
+
+local EnemyRules = {}
+
+local function isFiniteNumber(value: number): boolean
+	return value == value and value ~= math.huge and value ~= -math.huge
+end
+
+-- Pemain dilindungi zona aman hanya jika masih dalam jendela waktu
+-- (now < safeUntil) DAN masih berada di dalam radius spawn.
+function EnemyRules.isSpawnSafe(distanceToSpawn: number, now: number, safeUntil: number?, radius: number): boolean
+	if safeUntil == nil or not isFiniteNumber(safeUntil) then return false end
+	if now >= safeUntil then return false end
+	if not isFiniteNumber(distanceToSpawn) then return false end
+	return distanceToSpawn <= radius
+end
+
+export type CaptureContext = {
+	distance: number,
+	captureRange: number,
+	protected: boolean, -- Captured / CaptureProtected / Escaped
+	spawnSafe: boolean,
+	hasLineOfSight: boolean,
+}
+
+-- Syarat tangkap TIDAK memakai field of view: kalau Pak Darto sudah sedekat
+-- jarak tangkap, pemain tertangkap walau sedikit berada di samping/belakangnya.
+-- Line-of-sight tetap wajib supaya tidak menangkap menembus dinding tipis.
+function EnemyRules.canCapture(c: CaptureContext): boolean
+	if c.protected or c.spawnSafe then return false end
+	if not isFiniteNumber(c.distance) or c.distance < 0 then return false end
+	if c.distance > c.captureRange then return false end
+	return c.hasLineOfSight
+end
+
+-- Dekat + terlihat langsung: kejar lurus dengan MoveTo tiap tick (mulus),
+-- tanpa menunggu pathfinding yang hanya dihitung ulang per interval.
+function EnemyRules.shouldDirectChase(distance: number, directRange: number, hasLineOfSight: boolean): boolean
+	if not hasLineOfSight then return false end
+	if not isFiniteNumber(distance) then return false end
+	return distance <= directRange
+end
+
+export type HoldContext = {
+	elapsed: number,
+	holdDuration: number,
+	targetPresent: boolean, -- pemain masih di server
+	targetStillCaptured: boolean, -- atribut Captured masih true (belum dipindah ke spawn)
+}
+
+-- Pak Darto selesai menahan tangkapan jika pemain sudah dipindah ke spawn,
+-- pemain keluar dari server, atau batas waktu tercapai (pengaman).
+function EnemyRules.isCaptureHoldDone(c: HoldContext): boolean
+	if not c.targetPresent then return true end
+	if not c.targetStillCaptured then return true end
+	return c.elapsed >= c.holdDuration
+end
+
+return EnemyRules
+]]></string>
+          </Properties>
+        </Item>
+      </Item>
+      <Item class="Folder" referent="15">
+        <Properties>
+          <string name="Name">Lobby</string>
+        </Properties>
+        <Item class="ModuleScript" referent="16">
+          <Properties>
+            <string name="Name">QueueRules</string>
+            <string name="Source"><![CDATA[--!strict
+--[[
+	QueueRules — aturan antrean lobby per level kesulitan yang MURNI (tanpa API Roblox).
+
+	Satu zona = satu level kesulitan (Easy / Normal / Hard). Pemain memilih level
+	dengan masuk ke zonanya sendiri, jadi tidak ada leader yang memilih untuk orang lain.
+
+	Keputusan Richky (2026-12-21):
+	  - Hitung mundur mulai saat pemain pertama masuk zona.
+	  - Durasi 15–30 detik, tergantung jumlah pemain di zona (makin banyak makin cepat).
+	  - Solo / co-op otomatis dari jumlah pemain saat berangkat.
+
+	Aturan tambahan (tafsiran Claude, dicatat di issue #6):
+	  - Sisa waktu hanya bisa berkurang; pemain keluar tidak menambah waktu.
+	  - Zona kosong = hitung mundur batal.
+	  - Zona penuh menolak pemain baru; satu zona hanya berangkat sekali per rombongan.
+]]
+
+local QueueRules = {}
+
+QueueRules.Difficulty = table.freeze({
+	Easy = "Easy",
+	Normal = "Normal",
+	Hard = "Hard",
+})
+
+QueueRules.Mode = table.freeze({
+	Solo = "Solo",
+	Coop = "Coop",
+})
+
+QueueRules.ZonePhase = table.freeze({
+	Waiting = "Waiting", -- kosong
+	Counting = "Counting", -- ada pemain, hitung mundur berjalan
+	Launching = "Launching", -- rombongan sedang diteleport; zona terkunci
+})
+
+QueueRules.Reason = table.freeze({
+	Full = "Full",
+	Launching = "Launching",
+	AlreadyQueued = "AlreadyQueued",
+	NotQueued = "NotQueued",
+})
+
+export type Zone = {
+	difficulty: string,
+	phase: string,
+	members: { number }, -- userId sesuai urutan masuk
+	deadline: number?, -- waktu server saat berangkat
+}
+
+export type Settings = {
+	maxPlayers: number,
+	countdownByPlayers: { number },
+}
+
+export type Launch = {
+	difficulty: string,
+	mode: string,
+	members: { number },
+}
+
+local function indexOf(list: { number }, value: number): number?
+	for index, item in ipairs(list) do
+		if item == value then return index end
+	end
+	return nil
+end
+
+function QueueRules.isValidDifficulty(value: any): boolean
+	return type(value) == "string" and QueueRules.Difficulty[value] == value
+end
+
+function QueueRules.newZone(difficulty: string): Zone
+	assert(QueueRules.isValidDifficulty(difficulty), "difficulty tidak valid: " .. tostring(difficulty))
+	return { difficulty = difficulty, phase = QueueRules.ZonePhase.Waiting, members = {}, deadline = nil }
+end
+
+-- Durasi hitung mundur untuk jumlah pemain tertentu (dibatasi ke isi tabel).
+function QueueRules.countdownFor(count: number, settings: Settings): number
+	local list = settings.countdownByPlayers
+	local index = math.clamp(count, 1, #list)
+	return list[index]
+end
+
+function QueueRules.modeFor(count: number): string
+	return if count <= 1 then QueueRules.Mode.Solo else QueueRules.Mode.Coop
+end
+
+function QueueRules.join(zone: Zone, userId: number, now: number, settings: Settings): (boolean, string?)
+	if zone.phase == QueueRules.ZonePhase.Launching then return false, QueueRules.Reason.Launching end
+	if indexOf(zone.members, userId) then return false, QueueRules.Reason.AlreadyQueued end
+	if #zone.members >= settings.maxPlayers then return false, QueueRules.Reason.Full end
+	table.insert(zone.members, userId)
+	local target = now + QueueRules.countdownFor(#zone.members, settings)
+	-- Sisa waktu hanya boleh memendek.
+	local current = zone.deadline
+	zone.deadline = if current then math.min(current, target) else target
+	zone.phase = QueueRules.ZonePhase.Counting
+	return true, nil
+end
+
+function QueueRules.leave(zone: Zone, userId: number): (boolean, string?)
+	if zone.phase == QueueRules.ZonePhase.Launching then return false, QueueRules.Reason.Launching end
+	local index = indexOf(zone.members, userId)
+	if not index then return false, QueueRules.Reason.NotQueued end
+	table.remove(zone.members, index)
+	if #zone.members == 0 then
+		zone.phase = QueueRules.ZonePhase.Waiting
+		zone.deadline = nil
+	end
+	return true, nil
+end
+
+function QueueRules.remaining(zone: Zone, now: number): number?
+	local deadline = zone.deadline
+	if zone.phase ~= QueueRules.ZonePhase.Counting or not deadline then return nil end
+	return math.max(0, deadline - now)
+end
+
+function QueueRules.shouldLaunch(zone: Zone, now: number): boolean
+	local deadline = zone.deadline
+	return zone.phase == QueueRules.ZonePhase.Counting and #zone.members > 0 and deadline ~= nil and now >= deadline
+end
+
+-- Mengunci zona dan mengembalikan rombongan tepat SATU kali.
+function QueueRules.beginLaunch(zone: Zone, now: number): Launch?
+	if not QueueRules.shouldLaunch(zone, now) then return nil end
+	zone.phase = QueueRules.ZonePhase.Launching
+	local members = table.clone(zone.members)
+	return { difficulty = zone.difficulty, mode = QueueRules.modeFor(#members), members = members }
+end
+
+-- Setelah teleport selesai (berhasil atau gagal), zona dibuka lagi dan dikosongkan.
+-- Pemain yang gagal diteleport dikembalikan ke lobby oleh service, bukan diantrekan otomatis.
+function QueueRules.finishLaunch(zone: Zone)
+	zone.phase = QueueRules.ZonePhase.Waiting
+	zone.members = {}
+	zone.deadline = nil
+end
+
+-- Place Game: tentukan difficulty match dari konfigurasi yang dibaca server.
+-- storeValue berasal dari MemoryStore (ditulis server Lobby, aman dari client).
+-- Bila tidak ada / tidak valid, pakai default (mis. saat dites langsung di Studio).
+function QueueRules.resolveDifficulty(storeValue: any, default: string): string
+	if type(storeValue) == "table" and QueueRules.isValidDifficulty(storeValue.difficulty) then
+		return storeValue.difficulty
+	end
+	return default
+end
+
+return QueueRules
+]]></string>
+          </Properties>
+        </Item>
+      </Item>
+      <Item class="Folder" referent="17">
+        <Properties>
+          <string name="Name">Objective</string>
+        </Properties>
+        <Item class="ModuleScript" referent="18">
+          <Properties>
+            <string name="Name">FuseSelection</string>
+            <string name="Source"><![CDATA[--!strict
+--[[
+	FuseSelection — memilih titik spawn sekring (MURNI, bisa dites di luar Roblox).
+
+	Aturan: ambil maksimal satu titik per zona supaya kelima sekring tersebar
+	ke zona berbeda (docs/MAP_DESIGN.md). Kalau zona kurang dari jumlah sekring,
+	sisa diambil acak dari titik yang belum dipakai.
+]]
+
+export type SpawnInfo = { id: string, zone: string }
+
+local FuseSelection = {}
+
+-- nextInt(min, max) -> bilangan bulat acak inklusif. Disuntikkan agar bisa dites.
+local function shuffle<T>(list: { T }, nextInt: (number, number) -> number)
+	for i = #list, 2, -1 do
+		local j = nextInt(1, i)
+		list[i], list[j] = list[j], list[i]
+	end
+end
+
+function FuseSelection.select<T>(spawns: { T & SpawnInfo }, required: number, nextInt: (number, number) -> number): ({ T & SpawnInfo }, string?)
+	if required <= 0 then
+		return {}, nil
+	end
+	if #spawns < required then
+		return {}, ("Titik spawn sekring hanya %d, butuh %d"):format(#spawns, required)
+	end
+
+	local byZone: { [string]: { T & SpawnInfo } } = {}
+	local zoneNames: { string } = {}
+	for _, spawnInfo in ipairs(spawns) do
+		local zone = spawnInfo.zone
+		if not byZone[zone] then
+			byZone[zone] = {}
+			table.insert(zoneNames, zone)
+		end
+		table.insert(byZone[zone], spawnInfo)
+	end
+	table.sort(zoneNames) -- urutan stabil sebelum diacak (hasil bisa direproduksi di tes)
+	shuffle(zoneNames, nextInt)
+
+	local chosen: { T & SpawnInfo } = {}
+	local used: { [string]: boolean } = {}
+	for _, zone in ipairs(zoneNames) do
+		if #chosen >= required then
+			break
+		end
+		local list = byZone[zone]
+		local pick = list[nextInt(1, #list)]
+		table.insert(chosen, pick)
+		used[pick.id] = true
+	end
+
+	if #chosen < required then
+		local rest: { T & SpawnInfo } = {}
+		for _, spawnInfo in ipairs(spawns) do
+			if not used[spawnInfo.id] then
+				table.insert(rest, spawnInfo)
+			end
+		end
+		shuffle(rest, nextInt)
+		for i = 1, required - #chosen do
+			table.insert(chosen, rest[i])
+		end
+	end
+
+	return chosen, nil
+end
+
+return FuseSelection
+]]></string>
+          </Properties>
+        </Item>
+        <Item class="ModuleScript" referent="19">
+          <Properties>
+            <string name="Name">ObjectiveRules</string>
+            <string name="Source"><![CDATA[--!strict
+--[[
+	ObjectiveRules — aturan objektif yang MURNI (tanpa API Roblox).
+
+	Dipakai server untuk memvalidasi interaksi dan oleh client untuk
+	menampilkan teks objektif. Karena tidak menyentuh Instance apa pun,
+	modul ini bisa diuji otomatis di luar Roblox (lihat game/tests).
+
+	Keputusan yang disetujui Richky (2026-12-20):
+	  menang = panel menyala -> gerbang terbuka -> pemain benar-benar keluar
+	  lewat gerbang (masuk escape trigger). Menyalakan panel BELUM menang.
+]]
+
+local ObjectiveRules = {}
+
+-- Fase match. GameConfig.Phases memakai tabel yang sama.
+ObjectiveRules.Phase = table.freeze({
+	Loading = "Loading",
+	Exploring = "Exploring", -- cari & pasang sekring
+	PowerRestored = "PowerRestored", -- panel menyala, gerbang terbuka, kabur!
+	Completed = "Completed", -- semua pemain berhasil kabur
+})
+
+ObjectiveRules.PanelAction = table.freeze({
+	None = "None",
+	Install = "Install",
+	Activate = "Activate",
+})
+
+local Phase = ObjectiveRules.Phase
+local PanelAction = ObjectiveRules.PanelAction
+
+-- Alasan penolakan (dipakai untuk log debug & tes)
+ObjectiveRules.Reason = table.freeze({
+	WrongPhase = "WrongPhase",
+	NotAlive = "NotAlive",
+	TooFar = "TooFar",
+	AlreadyCollected = "AlreadyCollected",
+	Cooldown = "Cooldown",
+	NothingToInstall = "NothingToInstall",
+	NotEnoughFuses = "NotEnoughFuses",
+	AlreadyPowered = "AlreadyPowered",
+	Escaped = "Escaped",
+})
+local Reason = ObjectiveRules.Reason
+
+export type InteractionContext = {
+	phase: string,
+	alive: boolean,
+	escaped: boolean?,
+	distance: number,
+	maxDistance: number,
+	onCooldown: boolean,
+}
+
+-- Validasi umum untuk semua interaksi objektif.
+local function checkCommon(ctx: InteractionContext): (boolean, string?)
+	if ctx.phase ~= Phase.Exploring then
+		return false, Reason.WrongPhase
+	end
+	if not ctx.alive then
+		return false, Reason.NotAlive
+	end
+	if ctx.escaped then
+		return false, Reason.Escaped
+	end
+	if ctx.onCooldown then
+		return false, Reason.Cooldown
+	end
+	-- distance bisa NaN/inf kalau karakter hilang; perbandingan `not (<=)` menolak keduanya
+	if not (ctx.distance <= ctx.maxDistance) then
+		return false, Reason.TooFar
+	end
+	return true, nil
+end
+
+export type FuseContext = InteractionContext & { alreadyCollected: boolean }
+
+function ObjectiveRules.canCollectFuse(ctx: FuseContext): (boolean, string?)
+	if ctx.alreadyCollected then
+		return false, Reason.AlreadyCollected
+	end
+	return checkCommon(ctx)
+end
+
+export type PanelState = {
+	collected: number,
+	installed: number,
+	required: number,
+	powered: boolean,
+}
+
+-- Aksi apa yang tersedia di panel saat ini.
+function ObjectiveRules.panelAction(state: PanelState): string
+	if state.powered then
+		return PanelAction.None
+	end
+	if state.installed >= state.required then
+		return PanelAction.Activate
+	end
+	if state.collected > state.installed then
+		return PanelAction.Install
+	end
+	return PanelAction.None
+end
+
+export type PanelContext = InteractionContext & PanelState
+
+function ObjectiveRules.canInstallFuses(ctx: PanelContext): (boolean, string?)
+	if ctx.powered then
+		return false, Reason.AlreadyPowered
+	end
+	if ctx.collected <= ctx.installed then
+		return false, Reason.NothingToInstall
+	end
+	return checkCommon(ctx)
+end
+
+function ObjectiveRules.canActivatePanel(ctx: PanelContext): (boolean, string?)
+	if ctx.powered then
+		return false, Reason.AlreadyPowered
+	end
+	if ctx.installed < ctx.required then
+		return false, Reason.NotEnoughFuses
+	end
+	return checkCommon(ctx)
+end
+
+-- Titik (dalam ruang lokal zona) berada di dalam kotak berukuran `size`?
+function ObjectiveRules.isInsideBox(localX: number, localY: number, localZ: number, sizeX: number, sizeY: number, sizeZ: number): boolean
+	return math.abs(localX) <= sizeX / 2 and math.abs(localY) <= sizeY / 2 and math.abs(localZ) <= sizeZ / 2
+end
+
+-- Anti-teleport sederhana: perpindahan antar sampel harus masuk akal.
+function ObjectiveRules.isPlausibleMove(distance: number, elapsed: number, maxSpeed: number, margin: number): boolean
+	return distance <= maxSpeed * math.max(elapsed, 0) + margin
+end
+
+--[[
+	Pelacak pelarian (anti-teleport + wajib lewat gerbang).
+
+	Server mengambil sampel posisi tiap pemain secara berkala. Pemain baru
+	dianggap kabur jika server melihat urutan ini, dengan setiap langkah
+	berkecepatan wajar:
+	    di dalam pasar  ->  di jalur gerbang  ->  di EscapeZone
+
+	Aturan penting (perbaikan dari review GPT, PR #2):
+	  - Sampel yang DITOLAK (perpindahan mustahil) TIDAK menjadi baseline.
+	    Teleport ke EscapeZone lalu diam di sana tetap tidak dihitung kabur.
+	  - Selang waktu dibatasi (maxElapsed) supaya menunggu lama tidak
+	    membuat lompatan jauh menjadi "wajar".
+	  - Kalau ditolak terus-menerus (mis. lag parah / rubber-band), baseline
+	    diatur ulang ke posisi sekarang TAPI progres jalur direset, jadi
+	    pemain harus kembali melewati pasar -> gerbang -> zona.
+]]
+export type EscapeTracker = {
+	hasBaseline: boolean,
+	x: number,
+	y: number,
+	z: number,
+	t: number,
+	seenInside: boolean,
+	passedGate: boolean,
+	rejectStreak: number,
+}
+
+export type EscapeSample = {
+	x: number,
+	y: number,
+	z: number,
+	t: number,
+	inMarket: boolean,
+	inGate: boolean,
+	inZone: boolean,
+}
+
+export type EscapeLimits = {
+	maxSpeed: number,
+	margin: number,
+	maxElapsed: number,
+	maxRejectStreak: number,
+}
+
+ObjectiveRules.EscapeStep = table.freeze({
+	Tracking = "Tracking",
+	Rejected = "Rejected",
+	Rebaselined = "Rebaselined",
+	Escaped = "Escaped",
+})
+local EscapeStep = ObjectiveRules.EscapeStep
+
+function ObjectiveRules.newEscapeTracker(): EscapeTracker
+	return {
+		hasBaseline = false,
+		x = 0,
+		y = 0,
+		z = 0,
+		t = 0,
+		seenInside = false,
+		passedGate = false,
+		rejectStreak = 0,
+	}
+end
+
+local function setBaseline(tracker: EscapeTracker, sample: EscapeSample)
+	tracker.hasBaseline = true
+	tracker.x, tracker.y, tracker.z, tracker.t = sample.x, sample.y, sample.z, sample.t
+end
+
+-- Memproses satu sampel. Mengubah `tracker` dan mengembalikan hasil langkahnya.
+function ObjectiveRules.stepEscapeTracker(tracker: EscapeTracker, sample: EscapeSample, limits: EscapeLimits): string
+	if not tracker.hasBaseline then
+		setBaseline(tracker, sample)
+		tracker.seenInside = sample.inMarket
+		tracker.passedGate = false
+		tracker.rejectStreak = 0
+		return EscapeStep.Tracking
+	end
+
+	local dx, dy, dz = sample.x - tracker.x, sample.y - tracker.y, sample.z - tracker.z
+	local distance = math.sqrt(dx * dx + dy * dy + dz * dz)
+	local elapsed = math.min(sample.t - tracker.t, limits.maxElapsed)
+	if not ObjectiveRules.isPlausibleMove(distance, elapsed, limits.maxSpeed, limits.margin) then
+		tracker.rejectStreak += 1
+		if tracker.rejectStreak >= limits.maxRejectStreak then
+			setBaseline(tracker, sample)
+			tracker.seenInside = false
+			tracker.passedGate = false
+			tracker.rejectStreak = 0
+			return EscapeStep.Rebaselined
+		end
+		-- baseline TIDAK diperbarui
+		return EscapeStep.Rejected
+	end
+
+	tracker.rejectStreak = 0
+	setBaseline(tracker, sample)
+	if sample.inMarket then
+		tracker.seenInside = true
+	end
+	if tracker.seenInside and sample.inGate then
+		tracker.passedGate = true
+	end
+	if tracker.passedGate and sample.inZone then
+		return EscapeStep.Escaped
+	end
+	return EscapeStep.Tracking
+end
+
+export type EscapeSummary = { complete: boolean, escaped: number, total: number }
+
+-- Match selesai jika ada pemain dan SEMUA pemain yang masih di server sudah kabur.
+function ObjectiveRules.evaluateEscape(escapedFlags: { boolean }): EscapeSummary
+	local escaped = 0
+	for _, flag in ipairs(escapedFlags) do
+		if flag then
+			escaped += 1
+		end
+	end
+	local total = #escapedFlags
+	return { complete = total > 0 and escaped == total, escaped = escaped, total = total }
+end
+
+export type ObjectiveState = {
+	phase: string,
+	collected: number,
+	installed: number,
+	required: number,
+	powered: boolean,
+	gateOpen: boolean,
+	localEscaped: boolean,
+	escapedCount: number,
+	playerCount: number,
+}
+
+-- Teks objektif saat ini untuk HUD. Mengembalikan (kunci, teks).
+function ObjectiveRules.objectiveFor(s: ObjectiveState): (string, string)
+	if s.phase == Phase.Completed then
+		return "Completed", "Kalian berhasil kabur dari pasar malam."
+	end
+	if s.localEscaped then
+		return "WaitingForTeam", ("Kamu selamat. Menunggu tim (%d/%d keluar)."):format(s.escapedCount, s.playerCount)
+	end
+	if s.phase == Phase.PowerRestored or s.powered then
+		if s.gateOpen then
+			return "Escape", "Gerbang terbuka! Kabur lewat gerbang selatan."
+		end
+		return "GateOpening", "Listrik menyala... gerbang sedang terbuka."
+	end
+	if s.phase ~= Phase.Exploring then
+		return "Loading", "Menyiapkan pasar malam..."
+	end
+	if s.installed >= s.required then
+		return "Activate", "Nyalakan panel listrik di gedung teknisi."
+	end
+	if s.collected >= s.required then
+		return "Install", "Semua sekring terkumpul. Pasang di panel listrik gedung teknisi."
+	end
+	if s.collected > s.installed then
+		return "Collect", ("Cari sekring (%d/%d). Sekring bisa dipasang di panel kapan saja."):format(s.collected, s.required)
+	end
+	return "Collect", ("Cari sekring yang tersebar di pasar malam (%d/%d)."):format(s.collected, s.required)
+end
+
+export type Feedback = {
+	kind: string,
+	by: string?,
+	count: number?,
+	required: number?,
+}
+
+-- Teks notifikasi singkat untuk event dari server. nil = tidak ditampilkan.
+function ObjectiveRules.feedbackText(f: Feedback, localName: string): string?
+	local who = if f.by == localName then "Kamu" else (f.by or "Seseorang")
+	if f.kind == "FuseCollected" then
+		return ("%s menemukan sekring (%d/%d)"):format(who, f.count or 0, f.required or 0)
+	elseif f.kind == "FuseInstalled" then
+		return ("%s memasang sekring ke panel (%d/%d)"):format(who, f.count or 0, f.required or 0)
+	elseif f.kind == "PanelPowered" then
+		return ("%s menyalakan panel. Gerbang terbuka!"):format(who)
+	elseif f.kind == "PlayerEscaped" then
+		return ("%s berhasil kabur!"):format(who)
+	elseif f.kind == "MatchCompleted" then
+		return "Semua pemain berhasil kabur!"
+	end
+	return nil
+end
+
+return ObjectiveRules
+]]></string>
+          </Properties>
+        </Item>
+      </Item>
+      <Item class="Folder" referent="20">
+        <Properties>
+          <string name="Name">Util</string>
+        </Properties>
+        <Item class="ModuleScript" referent="21">
+          <Properties>
+            <string name="Name">DeepFreeze</string>
+            <string name="Source"><![CDATA[--!strict
+-- DeepFreeze: membekukan tabel konfigurasi (dan semua tabel di dalamnya)
+-- supaya tidak bisa diubah tanpa sengaja saat game berjalan.
+-- Mengubah nilai config yang sudah dibekukan akan memunculkan error yang jelas.
+
+local function deepFreeze<T>(value: T): T
+	if type(value) == "table" and not table.isfrozen(value :: any) then
+		for _, child in pairs(value :: any) do
+			deepFreeze(child)
+		end
+		table.freeze(value :: any)
+	end
+	return value
+end
+
+return deepFreeze
+]]></string>
+          </Properties>
+        </Item>
+      </Item>
+    </Item>
+  </Item>
+  <Item class="ServerScriptService" referent="22">
+    <Properties>
+      <string name="Name">ServerScriptService</string>
+    </Properties>
+    <Item class="Script" referent="23">
+      <Properties>
+        <string name="Name">LobbyMain</string>
+        <token name="RunContext">0</token>
+        <string name="Source"><![CDATA[--!strict
+--[[
+	LobbyMain (Script) — titik masuk server place Lobby.
+	Pola sama dengan place Game: require → Init(registry) → Start().
+]]
+local ServerScriptService = game:GetService("ServerScriptService")
+local ServicesFolder = ServerScriptService:WaitForChild("Services")
+
+local LOAD_ORDER = {
+	"QueueService",
+}
+
+type Service = {
+	Init: ((self: any, registry: { [string]: any }) -> ())?,
+	Start: ((self: any) -> ())?,
+}
+
+local registry: { [string]: Service } = {}
+local loaded: { { name: string, service: Service } } = {}
+
+for _, name in ipairs(LOAD_ORDER) do
+	local moduleScript = ServicesFolder:FindFirstChild(name)
+	if not moduleScript or not moduleScript:IsA("ModuleScript") then
+		warn(("[LobbyMain] Service '%s' tidak ditemukan"):format(name))
+		continue
+	end
+	local ok, result = pcall(require, moduleScript)
+	if not ok then
+		warn(("[LobbyMain] Gagal require '%s': %s"):format(name, tostring(result)))
+		continue
+	end
+	registry[name] = result
+	table.insert(loaded, { name = name, service = result })
+end
+
+for _, entry in ipairs(loaded) do
+	local init = entry.service.Init
+	if init then
+		local ok, err = pcall(init, entry.service, registry)
+		if not ok then
+			warn(("[LobbyMain] %s:Init() error: %s"):format(entry.name, tostring(err)))
+		end
+	end
+end
+
+for _, entry in ipairs(loaded) do
+	local start = entry.service.Start
+	if start then
+		task.spawn(function()
+			local ok, err = pcall(start, entry.service)
+			if not ok then
+				warn(("[LobbyMain] %s:Start() error: %s"):format(entry.name, tostring(err)))
+			end
+		end)
+	end
+end
+]]></string>
+      </Properties>
+    </Item>
+    <Item class="Folder" referent="24">
+      <Properties>
+        <string name="Name">Services</string>
+      </Properties>
+      <Item class="ModuleScript" referent="25">
+        <Properties>
+          <string name="Name">QueueService</string>
+          <string name="Source"><![CDATA[--!strict
+--[[
+	QueueService — antrean lobby per level kesulitan (place Lobby, server).
+
+	Zona ditemukan lewat tag CollectionService "QueueZone" + atribut Difficulty.
+	Server mengecek posisi karakter secara berkala; berdiri di dalam zona = ikut antre.
+	Semua keputusan (masuk, keluar, hitung mundur, berangkat) ada di QueueRules (murni, diuji).
+
+	State untuk client ditulis sebagai atribut di part zona:
+	  Difficulty, Phase, Count, MaxPlayers, Deadline (waktu server, 0 = tidak ada)
+	dan atribut pemain QueuedDifficulty ("" = tidak antre).
+
+	Berangkat: ReserveServer -> tulis konfigurasi ke MemoryStore (key = PrivateServerId)
+	-> TeleportAsync rombongan. Di Studio / Place ID belum diisi, teleport dilewati.
+]]
+
+local CollectionService = game:GetService("CollectionService")
+local MemoryStoreService = game:GetService("MemoryStoreService")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local TeleportService = game:GetService("TeleportService")
+
+local LobbyConfig = require(ReplicatedStorage.Shared.Config.LobbyConfig)
+local QueueRules = require(ReplicatedStorage.Shared.Lobby.QueueRules)
+
+type ZoneEntry = {
+	part: BasePart,
+	exitPoint: BasePart?,
+	state: QueueRules.Zone,
+}
+
+local QueueService = {}
+
+local SETTINGS: QueueRules.Settings = {
+	maxPlayers = LobbyConfig.MaxPlayersPerZone,
+	countdownByPlayers = LobbyConfig.CountdownByPlayers :: any,
+}
+
+local zones: { ZoneEntry } = {}
+local launching: { [Player]: boolean } = {} -- pemain yang sedang diteleport; diabaikan oleh polling
+local noticeRemote: RemoteEvent
+local leaveRemote: RemoteEvent
+local lastLeaveRequest: { [Player]: number } = {}
+
+local function notify(player: Player, text: string)
+	noticeRemote:FireClient(player, text)
+end
+
+local function getRoot(player: Player): BasePart?
+	local character = player.Character
+	if not character then return nil end
+	local humanoid = character:FindFirstChildOfClass("Humanoid")
+	local root = character:FindFirstChild("HumanoidRootPart")
+	if not humanoid or humanoid.Health <= 0 or not root or not root:IsA("BasePart") then return nil end
+	return root
+end
+
+local function isInside(part: BasePart, position: Vector3): boolean
+	local localPos = part.CFrame:PointToObjectSpace(position)
+	local half = part.Size / 2
+	return math.abs(localPos.X) <= half.X and math.abs(localPos.Y) <= half.Y and math.abs(localPos.Z) <= half.Z
+end
+
+local function zoneOf(player: Player): ZoneEntry?
+	for _, entry in ipairs(zones) do
+		if table.find(entry.state.members, player.UserId) then return entry end
+	end
+	return nil
+end
+
+local function moveOut(player: Player, entry: ZoneEntry)
+	local character = player.Character
+	local target = entry.exitPoint
+	if character and target then
+		character:PivotTo(target.CFrame + Vector3.new(0, 3, 0))
+	end
+end
+
+local function publish(entry: ZoneEntry)
+	local state = entry.state
+	entry.part:SetAttribute("Phase", state.phase)
+	entry.part:SetAttribute("Count", #state.members)
+	entry.part:SetAttribute("MaxPlayers", SETTINGS.maxPlayers)
+	entry.part:SetAttribute("Deadline", state.deadline or 0)
+end
+
+local function setQueued(player: Player, difficulty: string)
+	player:SetAttribute("QueuedDifficulty", difficulty)
+end
+
+local function playersFromIds(ids: { number }): { Player }
+	local list = {}
+	for _, userId in ipairs(ids) do
+		local player = Players:GetPlayerByUserId(userId)
+		if player then
+			table.insert(list, player)
+		end
+	end
+	return list
+end
+
+local function withRetries<T>(label: string, fn: () -> T): (boolean, T?)
+	for attempt = 1, LobbyConfig.TeleportRetries do
+		local ok, result = pcall(fn)
+		if ok then return true, result end
+		warn(("[QueueService] %s gagal (percobaan %d): %s"):format(label, attempt, tostring(result)))
+		task.wait(LobbyConfig.TeleportRetryDelay)
+	end
+	return false, nil
+end
+
+local function launch(entry: ZoneEntry, plan: QueueRules.Launch)
+	local group = playersFromIds(plan.members)
+	for _, player in ipairs(group) do
+		launching[player] = true
+		notify(player, ("Berangkat ke Pasar Malam (%s, %s)…"):format(plan.difficulty, plan.mode))
+	end
+
+	local function abort(message: string)
+		for _, player in ipairs(group) do
+			launching[player] = nil
+			setQueued(player, "")
+			if player.Parent == Players then
+				moveOut(player, entry)
+				notify(player, message)
+			end
+		end
+	end
+
+	if RunService:IsStudio() or LobbyConfig.GamePlaceId == 0 then
+		print(("[QueueService] Teleport dilewati (Studio/GamePlaceId kosong): %s, %s, %d pemain")
+			:format(plan.difficulty, plan.mode, #group))
+		abort("Teleport hanya berjalan di game yang sudah dipublish. Hitung mundur berhasil.")
+		QueueRules.finishLaunch(entry.state)
+		publish(entry)
+		return
+	end
+
+	local reserved, accessCode, privateServerId = false, nil :: string?, nil :: string?
+	reserved = withRetries("ReserveServer", function()
+		accessCode, privateServerId = TeleportService:ReserveServer(LobbyConfig.GamePlaceId)
+		return true
+	end)
+	if not reserved or not accessCode or not privateServerId then
+		abort("Gagal menyiapkan server. Coba masuk antrean lagi.")
+		QueueRules.finishLaunch(entry.state)
+		publish(entry)
+		return
+	end
+
+	-- Konfigurasi match disimpan server-ke-server; place Game membacanya lewat PrivateServerId.
+	local map = MemoryStoreService:GetSortedMap(LobbyConfig.MatchConfigMapName)
+	local stored = withRetries("MemoryStore SetAsync", function()
+		return map:SetAsync(privateServerId :: string, {
+			difficulty = plan.difficulty,
+			mode = plan.mode,
+			members = plan.members,
+		}, LobbyConfig.MatchConfigTtl)
+	end)
+	if not stored then
+		-- Tetap berangkat; place Game akan memakai Normal dan mencatat peringatan.
+		warn("[QueueService] Konfigurasi match tidak tersimpan; place Game akan memakai default")
+	end
+
+	local options = Instance.new("TeleportOptions")
+	options.ReservedServerAccessCode = accessCode :: string
+	local teleported = withRetries("TeleportAsync", function()
+		return TeleportService:TeleportAsync(LobbyConfig.GamePlaceId, playersFromIds(plan.members), options)
+	end)
+	if not teleported then
+		abort("Teleport gagal. Coba masuk antrean lagi.")
+	end
+	QueueRules.finishLaunch(entry.state)
+	publish(entry)
+end
+
+local function poll()
+	local now = workspace:GetServerTimeNow()
+	for _, player in ipairs(Players:GetPlayers()) do
+		if not launching[player] then
+			local root = getRoot(player)
+			local current = zoneOf(player)
+			local standingIn: ZoneEntry? = nil
+			if root then
+				for _, entry in ipairs(zones) do
+					if isInside(entry.part, root.Position) then
+						standingIn = entry
+						break
+					end
+				end
+			end
+			if current and current ~= standingIn then
+				local ok = QueueRules.leave(current.state, player.UserId)
+				if ok then
+					setQueued(player, "")
+				end
+			end
+			if standingIn and standingIn ~= current then
+				local ok, reason = QueueRules.join(standingIn.state, player.UserId, now, SETTINGS)
+				if ok then
+					setQueued(player, standingIn.state.difficulty)
+				elseif reason == QueueRules.Reason.Full then
+					moveOut(player, standingIn)
+					notify(player, "Antrean ini penuh (4/4). Tunggu rombongan berikutnya.")
+				elseif reason == QueueRules.Reason.Launching then
+					moveOut(player, standingIn)
+					notify(player, "Rombongan ini sedang berangkat. Tunggu sebentar.")
+				end
+			end
+		end
+	end
+	for _, entry in ipairs(zones) do
+		local plan = QueueRules.beginLaunch(entry.state, now)
+		if plan then
+			task.spawn(launch, entry, plan)
+		end
+		publish(entry)
+	end
+end
+
+function QueueService:Init(_registry: { [string]: any })
+	local remotes = ReplicatedStorage:WaitForChild("Remotes")
+	noticeRemote = remotes:WaitForChild("LobbyNotice") :: RemoteEvent
+	leaveRemote = remotes:WaitForChild("LeaveQueue") :: RemoteEvent
+
+	for _, instance in ipairs(CollectionService:GetTagged("QueueZone")) do
+		local difficulty = instance:GetAttribute("Difficulty")
+		if instance:IsA("BasePart") and QueueRules.isValidDifficulty(difficulty) then
+			local parent = instance.Parent
+			local exitPoint = parent and parent:FindFirstChild("ExitPoint")
+			local entry: ZoneEntry = {
+				part = instance,
+				exitPoint = if exitPoint and exitPoint:IsA("BasePart") then exitPoint else nil,
+				state = QueueRules.newZone(difficulty :: string),
+			}
+			table.insert(zones, entry)
+			publish(entry)
+		else
+			warn(("[QueueService] QueueZone tidak valid: %s"):format(instance:GetFullName()))
+		end
+	end
+	if #zones == 0 then
+		warn("[QueueService] Tidak ada QueueZone; lobby tidak berfungsi")
+	end
+end
+
+function QueueService:Start()
+	Players.PlayerAdded:Connect(function(player)
+		setQueued(player, "")
+	end)
+	for _, player in ipairs(Players:GetPlayers()) do
+		setQueued(player, "")
+	end
+	Players.PlayerRemoving:Connect(function(player)
+		launching[player] = nil
+		lastLeaveRequest[player] = nil
+		local entry = zoneOf(player)
+		if entry then
+			QueueRules.leave(entry.state, player.UserId)
+			publish(entry)
+		end
+	end)
+
+	-- Teleport bisa gagal setelah TeleportAsync kembali (mis. server tujuan penuh/error).
+	TeleportService.TeleportInitFailed:Connect(function(player, result, message)
+		if not launching[player] then return end
+		launching[player] = nil
+		setQueued(player, "")
+		warn(("[QueueService] TeleportInitFailed %s: %s %s"):format(player.Name, tostring(result), tostring(message)))
+		local spawn = CollectionService:GetTagged("LobbySpawn")[1]
+		local character = player.Character
+		if character and spawn and spawn:IsA("BasePart") then
+			character:PivotTo(spawn.CFrame + Vector3.new(0, 3, 0))
+		end
+		notify(player, "Teleport gagal. Coba masuk antrean lagi.")
+	end)
+
+	-- Tombol "Keluar antrean" (penting untuk mobile): server memindahkan pemain ke luar zona.
+	leaveRemote.OnServerEvent:Connect(function(player)
+		local now = os.clock()
+		if now - (lastLeaveRequest[player] or 0) < 0.5 then return end
+		lastLeaveRequest[player] = now
+		if launching[player] then return end
+		local entry = zoneOf(player)
+		if entry then
+			moveOut(player, entry)
+		end
+	end)
+
+	task.spawn(function()
+		while true do
+			local ok, err = pcall(poll)
+			if not ok then
+				warn("[QueueService] poll error: " .. tostring(err))
+			end
+			task.wait(LobbyConfig.ZonePollInterval)
+		end
+	end)
+end
+
+return QueueService
+]]></string>
+        </Properties>
+      </Item>
+    </Item>
+  </Item>
+  <Item class="StarterPlayer" referent="26">
+    <Properties>
+      <string name="Name">StarterPlayer</string>
+    </Properties>
+    <Item class="StarterPlayerScripts" referent="27">
+      <Properties>
+        <string name="Name">StarterPlayerScripts</string>
+      </Properties>
+      <Item class="LocalScript" referent="28">
+        <Properties>
+          <string name="Name">LobbyClient</string>
+          <string name="Source"><![CDATA[--!strict
+--[[
+	LobbyClient — tampilan lobby antrean per level kesulitan (place Lobby, client).
+
+	- Papan melayang di atas tiap zona: level, jumlah pemain, sisa hitung mundur.
+	- Kartu status di bawah layar: zona yang sedang kamu antre + tombol "Keluar antrean"
+	  (penting untuk HP; di PC cukup berjalan keluar zona).
+	- Toast untuk pesan dari server (antrean penuh, teleport gagal, dll.).
+	Client hanya MEMBACA atribut; semua keputusan antrean ada di server.
+]]
+
+local CollectionService = game:GetService("CollectionService")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+
+local player = Players.LocalPlayer
+local remotes = ReplicatedStorage:WaitForChild("Remotes")
+local noticeRemote = remotes:WaitForChild("LobbyNotice") :: RemoteEvent
+local leaveRemote = remotes:WaitForChild("LeaveQueue") :: RemoteEvent
+
+local LABELS: { [string]: { title: string, subtitle: string, color: Color3 } } = {
+	Easy = { title = "EASY", subtitle = "Penjelajah", color = Color3.fromRGB(90, 200, 120) },
+	Normal = { title = "NORMAL", subtitle = "Penyintas", color = Color3.fromRGB(240, 190, 60) },
+	Hard = { title = "HARD", subtitle = "Malam Terakhir", color = Color3.fromRGB(220, 70, 60) },
+}
+local COLOR_BG = Color3.fromRGB(14, 13, 18)
+local COLOR_TEXT = Color3.fromRGB(236, 230, 220)
+local FONT_BOLD = Font.fromEnum(Enum.Font.GothamBold)
+local FONT_REGULAR = Font.fromEnum(Enum.Font.GothamMedium)
+
+local function make<T>(className: string, props: { [string]: any }, parent: Instance?): T
+	local instance = Instance.new(className :: any)
+	for key, value in pairs(props) do
+		(instance :: any)[key] = value
+	end
+	if parent then
+		instance.Parent = parent
+	end
+	return instance :: any
+end
+
+local function corner(parent: Instance, radius: number)
+	make("UICorner", { CornerRadius = UDim.new(0, radius) }, parent)
+end
+
+local function remainingOf(zone: BasePart): number?
+	local deadline = zone:GetAttribute("Deadline")
+	if zone:GetAttribute("Phase") ~= "Counting" or typeof(deadline) ~= "number" or deadline <= 0 then
+		return nil
+	end
+	return math.max(0, deadline - workspace:GetServerTimeNow())
+end
+
+-- Papan melayang per zona ----------------------------------------------------
+type Board = { zone: BasePart, status: TextLabel }
+local boards: { Board } = {}
+
+local function addBoard(zone: Instance)
+	if not zone:IsA("BasePart") then return end
+	local difficulty = zone:GetAttribute("Difficulty")
+	local label = if typeof(difficulty) == "string" then LABELS[difficulty] else nil
+	if not label then return end
+	local gui: BillboardGui = make("BillboardGui", {
+		Name = "QueueBoard",
+		Adornee = zone,
+		Size = UDim2.fromOffset(220, 90),
+		StudsOffset = Vector3.new(0, zone.Size.Y / 2 + 2, 0),
+		AlwaysOnTop = true,
+		MaxDistance = 140,
+		LightInfluence = 0,
+	}, player:WaitForChild("PlayerGui"))
+	local frame: Frame = make("Frame", {
+		Size = UDim2.fromScale(1, 1),
+		BackgroundColor3 = COLOR_BG,
+		BackgroundTransparency = 0.25,
+	}, gui)
+	corner(frame, 10)
+	make("UIStroke", { Color = label.color, Thickness = 2 }, frame)
+	make("TextLabel", {
+		Size = UDim2.new(1, -12, 0.5, 0),
+		Position = UDim2.fromOffset(6, 2),
+		BackgroundTransparency = 1,
+		Text = label.title .. " · " .. label.subtitle,
+		TextScaled = true,
+		FontFace = FONT_BOLD,
+		TextColor3 = label.color,
+	}, frame)
+	local status: TextLabel = make("TextLabel", {
+		Size = UDim2.new(1, -12, 0.42, 0),
+		Position = UDim2.new(0, 6, 0.52, 0),
+		BackgroundTransparency = 1,
+		Text = "",
+		TextScaled = true,
+		FontFace = FONT_REGULAR,
+		TextColor3 = COLOR_TEXT,
+	}, frame)
+	table.insert(boards, { zone = zone, status = status })
+end
+
+-- Kartu status + toast --------------------------------------------------------
+local screenGui: ScreenGui = make("ScreenGui", {
+	Name = "LobbyHUD",
+	ResetOnSpawn = false,
+	ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets,
+}, player:WaitForChild("PlayerGui"))
+
+local card: Frame = make("Frame", {
+	AnchorPoint = Vector2.new(0.5, 1),
+	Position = UDim2.new(0.5, 0, 1, -16),
+	Size = UDim2.new(0.9, 0, 0, 96),
+	BackgroundColor3 = COLOR_BG,
+	BackgroundTransparency = 0.15,
+}, screenGui)
+corner(card, 12)
+make("UISizeConstraint", { MaxSize = Vector2.new(560, 120) }, card)
+
+local cardText: TextLabel = make("TextLabel", {
+	Position = UDim2.fromOffset(14, 8),
+	Size = UDim2.new(1, -180, 1, -16),
+	BackgroundTransparency = 1,
+	TextWrapped = true,
+	TextScaled = true,
+	TextXAlignment = Enum.TextXAlignment.Left,
+	FontFace = FONT_REGULAR,
+	TextColor3 = COLOR_TEXT,
+	Text = "",
+}, card)
+make("UITextSizeConstraint", { MaxTextSize = 22, MinTextSize = 12 }, cardText)
+
+-- Tombol keluar: tinggi 56 px supaya mudah disentuh di HP.
+local leaveButton: TextButton = make("TextButton", {
+	AnchorPoint = Vector2.new(1, 0.5),
+	Position = UDim2.new(1, -12, 0.5, 0),
+	Size = UDim2.fromOffset(150, 56),
+	BackgroundColor3 = Color3.fromRGB(150, 50, 45),
+	Text = "Keluar antrean",
+	TextScaled = true,
+	FontFace = FONT_BOLD,
+	TextColor3 = COLOR_TEXT,
+	Visible = false,
+}, card)
+corner(leaveButton, 10)
+leaveButton.Activated:Connect(function()
+	leaveRemote:FireServer()
+end)
+
+local toast: TextLabel = make("TextLabel", {
+	AnchorPoint = Vector2.new(0.5, 0),
+	Position = UDim2.new(0.5, 0, 0, 16),
+	Size = UDim2.new(0.8, 0, 0, 44),
+	BackgroundColor3 = COLOR_BG,
+	BackgroundTransparency = 0.1,
+	TextScaled = true,
+	FontFace = FONT_BOLD,
+	TextColor3 = COLOR_TEXT,
+	Visible = false,
+	Text = "",
+}, screenGui)
+corner(toast, 10)
+make("UISizeConstraint", { MaxSize = Vector2.new(620, 60) }, toast)
+local toastToken = 0
+noticeRemote.OnClientEvent:Connect(function(text: any)
+	if typeof(text) ~= "string" then return end
+	toastToken += 1
+	local token = toastToken
+	toast.Text = text
+	toast.Visible = true
+	task.delay(4, function()
+		if token == toastToken then
+			toast.Visible = false
+		end
+	end)
+end)
+
+local function zoneFor(difficulty: string): BasePart?
+	for _, board in ipairs(boards) do
+		if board.zone:GetAttribute("Difficulty") == difficulty then return board.zone end
+	end
+	return nil
+end
+
+local function render()
+	for _, board in ipairs(boards) do
+		local count = board.zone:GetAttribute("Count") or 0
+		local max = board.zone:GetAttribute("MaxPlayers") or 4
+		local phase = board.zone:GetAttribute("Phase")
+		local remaining = remainingOf(board.zone)
+		if phase == "Launching" then
+			board.status.Text = ("%d/%d · berangkat!"):format(count, max)
+		elseif remaining then
+			board.status.Text = ("%d/%d pemain · %d dtk"):format(count, max, math.ceil(remaining))
+		else
+			board.status.Text = ("%d/%d · masuk untuk antre"):format(count, max)
+		end
+	end
+
+	local queued = player:GetAttribute("QueuedDifficulty")
+	if typeof(queued) == "string" and queued ~= "" then
+		local zone = zoneFor(queued)
+		local label = LABELS[queued]
+		local remaining = zone and remainingOf(zone)
+		local count = if zone then zone:GetAttribute("Count") or 1 else 1
+		local modeText = if count == 1 then "Solo" else ("Co-op %d pemain"):format(count)
+		cardText.Text = ("Antre: %s (%s) · %s\nBerangkat dalam %s"):format(
+			label and label.title or queued,
+			label and label.subtitle or "",
+			modeText,
+			if remaining then ("%d detik"):format(math.ceil(remaining)) else "sebentar lagi"
+		)
+		leaveButton.Visible = true
+	else
+		cardText.Text = "Masuk ke zona level yang kamu mau: Easy, Normal, atau Hard.\n"
+			.. "Hitung mundur mulai saat ada pemain di zona."
+		leaveButton.Visible = false
+	end
+end
+
+for _, zone in ipairs(CollectionService:GetTagged("QueueZone")) do
+	addBoard(zone)
+end
+CollectionService:GetInstanceAddedSignal("QueueZone"):Connect(addBoard)
+
+local accumulator = 0
+RunService.Heartbeat:Connect(function(dt)
+	accumulator += dt
+	if accumulator < 0.2 then return end
+	accumulator = 0
+	render()
+end)
+render()
+]]></string>
+        </Properties>
+      </Item>
+    </Item>
+  </Item>
+  <Item class="Workspace" referent="29">
+    <Properties>
+      <string name="Name">Workspace</string>
+      <bool name="NeedsPivotMigration">false</bool>
+    </Properties>
+    <Item class="Folder" referent="30">
+      <Properties>
+        <string name="Name">Lobby</string>
+      </Properties>
+      <Item class="Part" referent="31">
+        <Properties>
+          <string name="Name">Floor</string>
+          <bool name="Anchored">true</bool>
+          <token name="BottomSurface">0</token>
+          <CoordinateFrame name="CFrame">
+            <X>0</X>
+            <Y>-0.5</Y>
+            <Z>0</Z>
+            <R00>1</R00>
+            <R01>0</R01>
+            <R02>0</R02>
+            <R10>0</R10>
+            <R11>1</R11>
+            <R12>0</R12>
+            <R20>0</R20>
+            <R21>0</R21>
+            <R22>1</R22>
+          </CoordinateFrame>
+          <bool name="CanCollide">true</bool>
+          <bool name="CanQuery">true</bool>
+          <bool name="CanTouch">false</bool>
+          <Color3uint8 name="Color3uint8">2499112</Color3uint8>
+          <token name="Material">816</token>
+          <Vector3 name="size">
+            <X>140</X>
+            <Y>1</Y>
+            <Z>100</Z>
+          </Vector3>
+          <token name="TopSurface">0</token>
+        </Properties>
+      </Item>
+      <Item class="Part" referent="32">
+        <Properties>
+          <string name="Name">WallN</string>
+          <bool name="Anchored">true</bool>
+          <token name="BottomSurface">0</token>
+          <CoordinateFrame name="CFrame">
+            <X>0</X>
+            <Y>4</Y>
+            <Z>-50</Z>
+            <R00>1</R00>
+            <R01>0</R01>
+            <R02>0</R02>
+            <R10>0</R10>
+            <R11>1</R11>
+            <R12>0</R12>
+            <R20>0</R20>
+            <R21>0</R21>
+            <R22>1</R22>
+          </CoordinateFrame>
+          <bool name="CanCollide">true</bool>
+          <bool name="CanQuery">true</bool>
+          <bool name="CanTouch">false</bool>
+          <Color3uint8 name="Color3uint8">3419698</Color3uint8>
+          <token name="Material">528</token>
+          <Vector3 name="size">
+            <X>140</X>
+            <Y>8</Y>
+            <Z>1</Z>
+          </Vector3>
+          <token name="TopSurface">0</token>
+        </Properties>
+      </Item>
+      <Item class="Part" referent="33">
+        <Properties>
+          <string name="Name">WallS</string>
+          <bool name="Anchored">true</bool>
+          <token name="BottomSurface">0</token>
+          <CoordinateFrame name="CFrame">
+            <X>0</X>
+            <Y>4</Y>
+            <Z>50</Z>
+            <R00>1</R00>
+            <R01>0</R01>
+            <R02>0</R02>
+            <R10>0</R10>
+            <R11>1</R11>
+            <R12>0</R12>
+            <R20>0</R20>
+            <R21>0</R21>
+            <R22>1</R22>
+          </CoordinateFrame>
+          <bool name="CanCollide">true</bool>
+          <bool name="CanQuery">true</bool>
+          <bool name="CanTouch">false</bool>
+          <Color3uint8 name="Color3uint8">3419698</Color3uint8>
+          <token name="Material">528</token>
+          <Vector3 name="size">
+            <X>140</X>
+            <Y>8</Y>
+            <Z>1</Z>
+          </Vector3>
+          <token name="TopSurface">0</token>
+        </Properties>
+      </Item>
+      <Item class="Part" referent="34">
+        <Properties>
+          <string name="Name">WallW</string>
+          <bool name="Anchored">true</bool>
+          <token name="BottomSurface">0</token>
+          <CoordinateFrame name="CFrame">
+            <X>-70</X>
+            <Y>4</Y>
+            <Z>0</Z>
+            <R00>1</R00>
+            <R01>0</R01>
+            <R02>0</R02>
+            <R10>0</R10>
+            <R11>1</R11>
+            <R12>0</R12>
+            <R20>0</R20>
+            <R21>0</R21>
+            <R22>1</R22>
+          </CoordinateFrame>
+          <bool name="CanCollide">true</bool>
+          <bool name="CanQuery">true</bool>
+          <bool name="CanTouch">false</bool>
+          <Color3uint8 name="Color3uint8">3419698</Color3uint8>
+          <token name="Material">528</token>
+          <Vector3 name="size">
+            <X>1</X>
+            <Y>8</Y>
+            <Z>100</Z>
+          </Vector3>
+          <token name="TopSurface">0</token>
+        </Properties>
+      </Item>
+      <Item class="Part" referent="35">
+        <Properties>
+          <string name="Name">WallE</string>
+          <bool name="Anchored">true</bool>
+          <token name="BottomSurface">0</token>
+          <CoordinateFrame name="CFrame">
+            <X>70</X>
+            <Y>4</Y>
+            <Z>0</Z>
+            <R00>1</R00>
+            <R01>0</R01>
+            <R02>0</R02>
+            <R10>0</R10>
+            <R11>1</R11>
+            <R12>0</R12>
+            <R20>0</R20>
+            <R21>0</R21>
+            <R22>1</R22>
+          </CoordinateFrame>
+          <bool name="CanCollide">true</bool>
+          <bool name="CanQuery">true</bool>
+          <bool name="CanTouch">false</bool>
+          <Color3uint8 name="Color3uint8">3419698</Color3uint8>
+          <token name="Material">528</token>
+          <Vector3 name="size">
+            <X>1</X>
+            <Y>8</Y>
+            <Z>100</Z>
+          </Vector3>
+          <token name="TopSurface">0</token>
+        </Properties>
+      </Item>
+      <Item class="SpawnLocation" referent="36">
+        <Properties>
+          <string name="Name">LobbySpawn</string>
+          <bool name="Anchored">true</bool>
+          <token name="BottomSurface">0</token>
+          <CoordinateFrame name="CFrame">
+            <X>0</X>
+            <Y>0.5</Y>
+            <Z>30</Z>
+            <R00>1</R00>
+            <R01>0</R01>
+            <R02>0</R02>
+            <R10>0</R10>
+            <R11>1</R11>
+            <R12>0</R12>
+            <R20>0</R20>
+            <R21>0</R21>
+            <R22>1</R22>
+          </CoordinateFrame>
+          <bool name="CanCollide">true</bool>
+          <bool name="CanQuery">true</bool>
+          <bool name="CanTouch">false</bool>
+          <Color3uint8 name="Color3uint8">4602950</Color3uint8>
+          <int name="Duration">0</int>
+          <token name="Material">272</token>
+          <bool name="Neutral">true</bool>
+          <Vector3 name="size">
+            <X>10</X>
+            <Y>1</Y>
+            <Z>10</Z>
+          </Vector3>
+          <BinaryString name="Tags">TG9iYnlTcGF3bg==</BinaryString>
+          <token name="TopSurface">0</token>
+        </Properties>
+      </Item>
+      <Item class="Model" referent="37">
+        <Properties>
+          <string name="Name">Queue_Easy</string>
+          <bool name="NeedsPivotMigration">false</bool>
+        </Properties>
+        <Item class="Part" referent="38">
+          <Properties>
+            <string name="Name">Pad</string>
+            <bool name="Anchored">true</bool>
+            <token name="BottomSurface">0</token>
+            <CoordinateFrame name="CFrame">
+              <X>-40</X>
+              <Y>0.2</Y>
+              <Z>-20</Z>
+              <R00>1</R00>
+              <R01>0</R01>
+              <R02>0</R02>
+              <R10>0</R10>
+              <R11>1</R11>
+              <R12>0</R12>
+              <R20>0</R20>
+              <R21>0</R21>
+              <R22>1</R22>
+            </CoordinateFrame>
+            <bool name="CanCollide">false</bool>
+            <bool name="CanQuery">false</bool>
+            <bool name="CanTouch">false</bool>
+            <Color3uint8 name="Color3uint8">1983016</Color3uint8>
+            <token name="Material">288</token>
+            <Vector3 name="size">
+              <X>18</X>
+              <Y>0.4</Y>
+              <Z>18</Z>
+            </Vector3>
+            <token name="TopSurface">0</token>
+            <float name="Transparency">0.35</float>
+          </Properties>
+        </Item>
+        <Item class="Part" referent="39">
+          <Properties>
+            <string name="Name">Zone</string>
+            <bool name="Anchored">true</bool>
+            <BinaryString name="AttributesSerialize">AQAAAAoAAABEaWZmaWN1bHR5AgQAAABFYXN5</BinaryString>
+            <token name="BottomSurface">0</token>
+            <CoordinateFrame name="CFrame">
+              <X>-40</X>
+              <Y>5</Y>
+              <Z>-20</Z>
+              <R00>1</R00>
+              <R01>0</R01>
+              <R02>0</R02>
+              <R10>0</R10>
+              <R11>1</R11>
+              <R12>0</R12>
+              <R20>0</R20>
+              <R21>0</R21>
+              <R22>1</R22>
+            </CoordinateFrame>
+            <bool name="CanCollide">false</bool>
+            <bool name="CanQuery">false</bool>
+            <bool name="CanTouch">false</bool>
+            <Color3uint8 name="Color3uint8">5949560</Color3uint8>
+            <token name="Material">272</token>
+            <Vector3 name="size">
+              <X>18</X>
+              <Y>10</Y>
+              <Z>18</Z>
+            </Vector3>
+            <BinaryString name="Tags">UXVldWVab25l</BinaryString>
+            <token name="TopSurface">0</token>
+            <float name="Transparency">1</float>
+          </Properties>
+        </Item>
+        <Item class="Part" referent="40">
+          <Properties>
+            <string name="Name">ExitPoint</string>
+            <bool name="Anchored">true</bool>
+            <token name="BottomSurface">0</token>
+            <CoordinateFrame name="CFrame">
+              <X>-40</X>
+              <Y>0.5</Y>
+              <Z>-5</Z>
+              <R00>1</R00>
+              <R01>0</R01>
+              <R02>0</R02>
+              <R10>0</R10>
+              <R11>1</R11>
+              <R12>0</R12>
+              <R20>0</R20>
+              <R21>0</R21>
+              <R22>1</R22>
+            </CoordinateFrame>
+            <bool name="CanCollide">false</bool>
+            <bool name="CanQuery">false</bool>
+            <bool name="CanTouch">false</bool>
+            <Color3uint8 name="Color3uint8">5949560</Color3uint8>
+            <token name="Material">272</token>
+            <Vector3 name="size">
+              <X>2</X>
+              <Y>1</Y>
+              <Z>2</Z>
+            </Vector3>
+            <token name="TopSurface">0</token>
+            <float name="Transparency">1</float>
+          </Properties>
+        </Item>
+        <Item class="Part" referent="41">
+          <Properties>
+            <string name="Name">Sign</string>
+            <bool name="Anchored">true</bool>
+            <token name="BottomSurface">0</token>
+            <CoordinateFrame name="CFrame">
+              <X>-40</X>
+              <Y>9</Y>
+              <Z>-30</Z>
+              <R00>1</R00>
+              <R01>0</R01>
+              <R02>0</R02>
+              <R10>0</R10>
+              <R11>1</R11>
+              <R12>0</R12>
+              <R20>0</R20>
+              <R21>0</R21>
+              <R22>1</R22>
+            </CoordinateFrame>
+            <bool name="CanCollide">true</bool>
+            <bool name="CanQuery">true</bool>
+            <bool name="CanTouch">false</bool>
+            <Color3uint8 name="Color3uint8">1578522</Color3uint8>
+            <token name="Material">272</token>
+            <Vector3 name="size">
+              <X>18</X>
+              <Y>6</Y>
+              <Z>0.6</Z>
+            </Vector3>
+            <token name="TopSurface">0</token>
+          </Properties>
+          <Item class="SurfaceGui" referent="42">
+            <Properties>
+              <string name="Name">SignGui</string>
+              <bool name="AlwaysOnTop">false</bool>
+              <token name="Face">2</token>
+              <float name="LightInfluence">0</float>
+              <float name="PixelsPerStud">40</float>
+              <token name="SizingMode">1</token>
+            </Properties>
+            <Item class="TextLabel" referent="43">
+              <Properties>
+                <string name="Name">Title</string>
+                <float name="BackgroundTransparency">1</float>
+                <Font name="FontFace">
+                  <Family>
+                    <url>rbxasset://fonts/families/GothamSSm.json</url>
+                  </Family>
+                  <Weight>900</Weight>
+                  <Style>Normal</Style>
+                </Font>
+                <UDim2 name="Size">
+                  <XS>1</XS>
+                  <XO>0</XO>
+                  <YS>0.6</YS>
+                  <YO>0</YO>
+                </UDim2>
+                <string name="Text">EASY</string>
+                <Color3uint8 name="TextColor3">5949560</Color3uint8>
+                <bool name="TextScaled">true</bool>
+              </Properties>
+            </Item>
+            <Item class="TextLabel" referent="44">
+              <Properties>
+                <string name="Name">Subtitle</string>
+                <float name="BackgroundTransparency">1</float>
+                <Font name="FontFace">
+                  <Family>
+                    <url>rbxasset://fonts/families/GothamSSm.json</url>
+                  </Family>
+                  <Weight>500</Weight>
+                  <Style>Normal</Style>
+                </Font>
+                <UDim2 name="Position">
+                  <XS>0</XS>
+                  <XO>0</XO>
+                  <YS>0.6</YS>
+                  <YO>0</YO>
+                </UDim2>
+                <UDim2 name="Size">
+                  <XS>1</XS>
+                  <XO>0</XO>
+                  <YS>0.4</YS>
+                  <YO>0</YO>
+                </UDim2>
+                <string name="Text">Penjelajah</string>
+                <Color3uint8 name="TextColor3">15131095</Color3uint8>
+                <bool name="TextScaled">true</bool>
+              </Properties>
+            </Item>
+          </Item>
+        </Item>
+        <Item class="Part" referent="45">
+          <Properties>
+            <string name="Name">PostL</string>
+            <bool name="Anchored">true</bool>
+            <token name="BottomSurface">0</token>
+            <CoordinateFrame name="CFrame">
+              <X>-49</X>
+              <Y>3</Y>
+              <Z>-11</Z>
+              <R00>1</R00>
+              <R01>0</R01>
+              <R02>0</R02>
+              <R10>0</R10>
+              <R11>1</R11>
+              <R12>0</R12>
+              <R20>0</R20>
+              <R21>0</R21>
+              <R22>1</R22>
+            </CoordinateFrame>
+            <bool name="CanCollide">true</bool>
+            <bool name="CanQuery">true</bool>
+            <bool name="CanTouch">false</bool>
+            <Color3uint8 name="Color3uint8">5949560</Color3uint8>
+            <token name="Material">288</token>
+            <Vector3 name="size">
+              <X>1</X>
+              <Y>6</Y>
+              <Z>1</Z>
+            </Vector3>
+            <token name="TopSurface">0</token>
+          </Properties>
+        </Item>
+        <Item class="Part" referent="46">
+          <Properties>
+            <string name="Name">PostR</string>
+            <bool name="Anchored">true</bool>
+            <token name="BottomSurface">0</token>
+            <CoordinateFrame name="CFrame">
+              <X>-31</X>
+              <Y>3</Y>
+              <Z>-11</Z>
+              <R00>1</R00>
+              <R01>0</R01>
+              <R02>0</R02>
+              <R10>0</R10>
+              <R11>1</R11>
+              <R12>0</R12>
+              <R20>0</R20>
+              <R21>0</R21>
+              <R22>1</R22>
+            </CoordinateFrame>
+            <bool name="CanCollide">true</bool>
+            <bool name="CanQuery">true</bool>
+            <bool name="CanTouch">false</bool>
+            <Color3uint8 name="Color3uint8">5949560</Color3uint8>
+            <token name="Material">288</token>
+            <Vector3 name="size">
+              <X>1</X>
+              <Y>6</Y>
+              <Z>1</Z>
+            </Vector3>
+            <token name="TopSurface">0</token>
+          </Properties>
+        </Item>
+      </Item>
+      <Item class="Model" referent="47">
+        <Properties>
+          <string name="Name">Queue_Normal</string>
+          <bool name="NeedsPivotMigration">false</bool>
+        </Properties>
+        <Item class="Part" referent="48">
+          <Properties>
+            <string name="Name">Pad</string>
+            <bool name="Anchored">true</bool>
+            <token name="BottomSurface">0</token>
+            <CoordinateFrame name="CFrame">
+              <X>0</X>
+              <Y>0.2</Y>
+              <Z>-20</Z>
+              <R00>1</R00>
+              <R01>0</R01>
+              <R02>0</R02>
+              <R10>0</R10>
+              <R11>1</R11>
+              <R12>0</R12>
+              <R20>0</R20>
+              <R21>0</R21>
+              <R22>1</R22>
+            </CoordinateFrame>
+            <bool name="CanCollide">false</bool>
+            <bool name="CanQuery">false</bool>
+            <bool name="CanTouch">false</bool>
+            <Color3uint8 name="Color3uint8">5259028</Color3uint8>
+            <token name="Material">288</token>
+            <Vector3 name="size">
+              <X>18</X>
+              <Y>0.4</Y>
+              <Z>18</Z>
+            </Vector3>
+            <token name="TopSurface">0</token>
+            <float name="Transparency">0.35</float>
+          </Properties>
+        </Item>
+        <Item class="Part" referent="49">
+          <Properties>
+            <string name="Name">Zone</string>
+            <bool name="Anchored">true</bool>
+            <BinaryString name="AttributesSerialize">AQAAAAoAAABEaWZmaWN1bHR5AgYAAABOb3JtYWw=</BinaryString>
+            <token name="BottomSurface">0</token>
+            <CoordinateFrame name="CFrame">
+              <X>0</X>
+              <Y>5</Y>
+              <Z>-20</Z>
+              <R00>1</R00>
+              <R01>0</R01>
+              <R02>0</R02>
+              <R10>0</R10>
+              <R11>1</R11>
+              <R12>0</R12>
+              <R20>0</R20>
+              <R21>0</R21>
+              <R22>1</R22>
+            </CoordinateFrame>
+            <bool name="CanCollide">false</bool>
+            <bool name="CanQuery">false</bool>
+            <bool name="CanTouch">false</bool>
+            <Color3uint8 name="Color3uint8">15777340</Color3uint8>
+            <token name="Material">272</token>
+            <Vector3 name="size">
+              <X>18</X>
+              <Y>10</Y>
+              <Z>18</Z>
+            </Vector3>
+            <BinaryString name="Tags">UXVldWVab25l</BinaryString>
+            <token name="TopSurface">0</token>
+            <float name="Transparency">1</float>
+          </Properties>
+        </Item>
+        <Item class="Part" referent="50">
+          <Properties>
+            <string name="Name">ExitPoint</string>
+            <bool name="Anchored">true</bool>
+            <token name="BottomSurface">0</token>
+            <CoordinateFrame name="CFrame">
+              <X>0</X>
+              <Y>0.5</Y>
+              <Z>-5</Z>
+              <R00>1</R00>
+              <R01>0</R01>
+              <R02>0</R02>
+              <R10>0</R10>
+              <R11>1</R11>
+              <R12>0</R12>
+              <R20>0</R20>
+              <R21>0</R21>
+              <R22>1</R22>
+            </CoordinateFrame>
+            <bool name="CanCollide">false</bool>
+            <bool name="CanQuery">false</bool>
+            <bool name="CanTouch">false</bool>
+            <Color3uint8 name="Color3uint8">15777340</Color3uint8>
+            <token name="Material">272</token>
+            <Vector3 name="size">
+              <X>2</X>
+              <Y>1</Y>
+              <Z>2</Z>
+            </Vector3>
+            <token name="TopSurface">0</token>
+            <float name="Transparency">1</float>
+          </Properties>
+        </Item>
+        <Item class="Part" referent="51">
+          <Properties>
+            <string name="Name">Sign</string>
+            <bool name="Anchored">true</bool>
+            <token name="BottomSurface">0</token>
+            <CoordinateFrame name="CFrame">
+              <X>0</X>
+              <Y>9</Y>
+              <Z>-30</Z>
+              <R00>1</R00>
+              <R01>0</R01>
+              <R02>0</R02>
+              <R10>0</R10>
+              <R11>1</R11>
+              <R12>0</R12>
+              <R20>0</R20>
+              <R21>0</R21>
+              <R22>1</R22>
+            </CoordinateFrame>
+            <bool name="CanCollide">true</bool>
+            <bool name="CanQuery">true</bool>
+            <bool name="CanTouch">false</bool>
+            <Color3uint8 name="Color3uint8">1578522</Color3uint8>
+            <token name="Material">272</token>
+            <Vector3 name="size">
+              <X>18</X>
+              <Y>6</Y>
+              <Z>0.6</Z>
+            </Vector3>
+            <token name="TopSurface">0</token>
+          </Properties>
+          <Item class="SurfaceGui" referent="52">
+            <Properties>
+              <string name="Name">SignGui</string>
+              <bool name="AlwaysOnTop">false</bool>
+              <token name="Face">2</token>
+              <float name="LightInfluence">0</float>
+              <float name="PixelsPerStud">40</float>
+              <token name="SizingMode">1</token>
+            </Properties>
+            <Item class="TextLabel" referent="53">
+              <Properties>
+                <string name="Name">Title</string>
+                <float name="BackgroundTransparency">1</float>
+                <Font name="FontFace">
+                  <Family>
+                    <url>rbxasset://fonts/families/GothamSSm.json</url>
+                  </Family>
+                  <Weight>900</Weight>
+                  <Style>Normal</Style>
+                </Font>
+                <UDim2 name="Size">
+                  <XS>1</XS>
+                  <XO>0</XO>
+                  <YS>0.6</YS>
+                  <YO>0</YO>
+                </UDim2>
+                <string name="Text">NORMAL</string>
+                <Color3uint8 name="TextColor3">15777340</Color3uint8>
+                <bool name="TextScaled">true</bool>
+              </Properties>
+            </Item>
+            <Item class="TextLabel" referent="54">
+              <Properties>
+                <string name="Name">Subtitle</string>
+                <float name="BackgroundTransparency">1</float>
+                <Font name="FontFace">
+                  <Family>
+                    <url>rbxasset://fonts/families/GothamSSm.json</url>
+                  </Family>
+                  <Weight>500</Weight>
+                  <Style>Normal</Style>
+                </Font>
+                <UDim2 name="Position">
+                  <XS>0</XS>
+                  <XO>0</XO>
+                  <YS>0.6</YS>
+                  <YO>0</YO>
+                </UDim2>
+                <UDim2 name="Size">
+                  <XS>1</XS>
+                  <XO>0</XO>
+                  <YS>0.4</YS>
+                  <YO>0</YO>
+                </UDim2>
+                <string name="Text">Penyintas</string>
+                <Color3uint8 name="TextColor3">15131095</Color3uint8>
+                <bool name="TextScaled">true</bool>
+              </Properties>
+            </Item>
+          </Item>
+        </Item>
+        <Item class="Part" referent="55">
+          <Properties>
+            <string name="Name">PostL</string>
+            <bool name="Anchored">true</bool>
+            <token name="BottomSurface">0</token>
+            <CoordinateFrame name="CFrame">
+              <X>-9</X>
+              <Y>3</Y>
+              <Z>-11</Z>
+              <R00>1</R00>
+              <R01>0</R01>
+              <R02>0</R02>
+              <R10>0</R10>
+              <R11>1</R11>
+              <R12>0</R12>
+              <R20>0</R20>
+              <R21>0</R21>
+              <R22>1</R22>
+            </CoordinateFrame>
+            <bool name="CanCollide">true</bool>
+            <bool name="CanQuery">true</bool>
+            <bool name="CanTouch">false</bool>
+            <Color3uint8 name="Color3uint8">15777340</Color3uint8>
+            <token name="Material">288</token>
+            <Vector3 name="size">
+              <X>1</X>
+              <Y>6</Y>
+              <Z>1</Z>
+            </Vector3>
+            <token name="TopSurface">0</token>
+          </Properties>
+        </Item>
+        <Item class="Part" referent="56">
+          <Properties>
+            <string name="Name">PostR</string>
+            <bool name="Anchored">true</bool>
+            <token name="BottomSurface">0</token>
+            <CoordinateFrame name="CFrame">
+              <X>9</X>
+              <Y>3</Y>
+              <Z>-11</Z>
+              <R00>1</R00>
+              <R01>0</R01>
+              <R02>0</R02>
+              <R10>0</R10>
+              <R11>1</R11>
+              <R12>0</R12>
+              <R20>0</R20>
+              <R21>0</R21>
+              <R22>1</R22>
+            </CoordinateFrame>
+            <bool name="CanCollide">true</bool>
+            <bool name="CanQuery">true</bool>
+            <bool name="CanTouch">false</bool>
+            <Color3uint8 name="Color3uint8">15777340</Color3uint8>
+            <token name="Material">288</token>
+            <Vector3 name="size">
+              <X>1</X>
+              <Y>6</Y>
+              <Z>1</Z>
+            </Vector3>
+            <token name="TopSurface">0</token>
+          </Properties>
+        </Item>
+      </Item>
+      <Item class="Model" referent="57">
+        <Properties>
+          <string name="Name">Queue_Hard</string>
+          <bool name="NeedsPivotMigration">false</bool>
+        </Properties>
+        <Item class="Part" referent="58">
+          <Properties>
+            <string name="Name">Pad</string>
+            <bool name="Anchored">true</bool>
+            <token name="BottomSurface">0</token>
+            <CoordinateFrame name="CFrame">
+              <X>40</X>
+              <Y>0.2</Y>
+              <Z>-20</Z>
+              <R00>1</R00>
+              <R01>0</R01>
+              <R02>0</R02>
+              <R10>0</R10>
+              <R11>1</R11>
+              <R12>0</R12>
+              <R20>0</R20>
+              <R21>0</R21>
+              <R22>1</R22>
+            </CoordinateFrame>
+            <bool name="CanCollide">false</bool>
+            <bool name="CanQuery">false</bool>
+            <bool name="CanTouch">false</bool>
+            <Color3uint8 name="Color3uint8">4790036</Color3uint8>
+            <token name="Material">288</token>
+            <Vector3 name="size">
+              <X>18</X>
+              <Y>0.4</Y>
+              <Z>18</Z>
+            </Vector3>
+            <token name="TopSurface">0</token>
+            <float name="Transparency">0.35</float>
+          </Properties>
+        </Item>
+        <Item class="Part" referent="59">
+          <Properties>
+            <string name="Name">Zone</string>
+            <bool name="Anchored">true</bool>
+            <BinaryString name="AttributesSerialize">AQAAAAoAAABEaWZmaWN1bHR5AgQAAABIYXJk</BinaryString>
+            <token name="BottomSurface">0</token>
+            <CoordinateFrame name="CFrame">
+              <X>40</X>
+              <Y>5</Y>
+              <Z>-20</Z>
+              <R00>1</R00>
+              <R01>0</R01>
+              <R02>0</R02>
+              <R10>0</R10>
+              <R11>1</R11>
+              <R12>0</R12>
+              <R20>0</R20>
+              <R21>0</R21>
+              <R22>1</R22>
+            </CoordinateFrame>
+            <bool name="CanCollide">false</bool>
+            <bool name="CanQuery">false</bool>
+            <bool name="CanTouch">false</bool>
+            <Color3uint8 name="Color3uint8">14435900</Color3uint8>
+            <token name="Material">272</token>
+            <Vector3 name="size">
+              <X>18</X>
+              <Y>10</Y>
+              <Z>18</Z>
+            </Vector3>
+            <BinaryString name="Tags">UXVldWVab25l</BinaryString>
+            <token name="TopSurface">0</token>
+            <float name="Transparency">1</float>
+          </Properties>
+        </Item>
+        <Item class="Part" referent="60">
+          <Properties>
+            <string name="Name">ExitPoint</string>
+            <bool name="Anchored">true</bool>
+            <token name="BottomSurface">0</token>
+            <CoordinateFrame name="CFrame">
+              <X>40</X>
+              <Y>0.5</Y>
+              <Z>-5</Z>
+              <R00>1</R00>
+              <R01>0</R01>
+              <R02>0</R02>
+              <R10>0</R10>
+              <R11>1</R11>
+              <R12>0</R12>
+              <R20>0</R20>
+              <R21>0</R21>
+              <R22>1</R22>
+            </CoordinateFrame>
+            <bool name="CanCollide">false</bool>
+            <bool name="CanQuery">false</bool>
+            <bool name="CanTouch">false</bool>
+            <Color3uint8 name="Color3uint8">14435900</Color3uint8>
+            <token name="Material">272</token>
+            <Vector3 name="size">
+              <X>2</X>
+              <Y>1</Y>
+              <Z>2</Z>
+            </Vector3>
+            <token name="TopSurface">0</token>
+            <float name="Transparency">1</float>
+          </Properties>
+        </Item>
+        <Item class="Part" referent="61">
+          <Properties>
+            <string name="Name">Sign</string>
+            <bool name="Anchored">true</bool>
+            <token name="BottomSurface">0</token>
+            <CoordinateFrame name="CFrame">
+              <X>40</X>
+              <Y>9</Y>
+              <Z>-30</Z>
+              <R00>1</R00>
+              <R01>0</R01>
+              <R02>0</R02>
+              <R10>0</R10>
+              <R11>1</R11>
+              <R12>0</R12>
+              <R20>0</R20>
+              <R21>0</R21>
+              <R22>1</R22>
+            </CoordinateFrame>
+            <bool name="CanCollide">true</bool>
+            <bool name="CanQuery">true</bool>
+            <bool name="CanTouch">false</bool>
+            <Color3uint8 name="Color3uint8">1578522</Color3uint8>
+            <token name="Material">272</token>
+            <Vector3 name="size">
+              <X>18</X>
+              <Y>6</Y>
+              <Z>0.6</Z>
+            </Vector3>
+            <token name="TopSurface">0</token>
+          </Properties>
+          <Item class="SurfaceGui" referent="62">
+            <Properties>
+              <string name="Name">SignGui</string>
+              <bool name="AlwaysOnTop">false</bool>
+              <token name="Face">2</token>
+              <float name="LightInfluence">0</float>
+              <float name="PixelsPerStud">40</float>
+              <token name="SizingMode">1</token>
+            </Properties>
+            <Item class="TextLabel" referent="63">
+              <Properties>
+                <string name="Name">Title</string>
+                <float name="BackgroundTransparency">1</float>
+                <Font name="FontFace">
+                  <Family>
+                    <url>rbxasset://fonts/families/GothamSSm.json</url>
+                  </Family>
+                  <Weight>900</Weight>
+                  <Style>Normal</Style>
+                </Font>
+                <UDim2 name="Size">
+                  <XS>1</XS>
+                  <XO>0</XO>
+                  <YS>0.6</YS>
+                  <YO>0</YO>
+                </UDim2>
+                <string name="Text">HARD</string>
+                <Color3uint8 name="TextColor3">14435900</Color3uint8>
+                <bool name="TextScaled">true</bool>
+              </Properties>
+            </Item>
+            <Item class="TextLabel" referent="64">
+              <Properties>
+                <string name="Name">Subtitle</string>
+                <float name="BackgroundTransparency">1</float>
+                <Font name="FontFace">
+                  <Family>
+                    <url>rbxasset://fonts/families/GothamSSm.json</url>
+                  </Family>
+                  <Weight>500</Weight>
+                  <Style>Normal</Style>
+                </Font>
+                <UDim2 name="Position">
+                  <XS>0</XS>
+                  <XO>0</XO>
+                  <YS>0.6</YS>
+                  <YO>0</YO>
+                </UDim2>
+                <UDim2 name="Size">
+                  <XS>1</XS>
+                  <XO>0</XO>
+                  <YS>0.4</YS>
+                  <YO>0</YO>
+                </UDim2>
+                <string name="Text">Malam Terakhir</string>
+                <Color3uint8 name="TextColor3">15131095</Color3uint8>
+                <bool name="TextScaled">true</bool>
+              </Properties>
+            </Item>
+          </Item>
+        </Item>
+        <Item class="Part" referent="65">
+          <Properties>
+            <string name="Name">PostL</string>
+            <bool name="Anchored">true</bool>
+            <token name="BottomSurface">0</token>
+            <CoordinateFrame name="CFrame">
+              <X>31</X>
+              <Y>3</Y>
+              <Z>-11</Z>
+              <R00>1</R00>
+              <R01>0</R01>
+              <R02>0</R02>
+              <R10>0</R10>
+              <R11>1</R11>
+              <R12>0</R12>
+              <R20>0</R20>
+              <R21>0</R21>
+              <R22>1</R22>
+            </CoordinateFrame>
+            <bool name="CanCollide">true</bool>
+            <bool name="CanQuery">true</bool>
+            <bool name="CanTouch">false</bool>
+            <Color3uint8 name="Color3uint8">14435900</Color3uint8>
+            <token name="Material">288</token>
+            <Vector3 name="size">
+              <X>1</X>
+              <Y>6</Y>
+              <Z>1</Z>
+            </Vector3>
+            <token name="TopSurface">0</token>
+          </Properties>
+        </Item>
+        <Item class="Part" referent="66">
+          <Properties>
+            <string name="Name">PostR</string>
+            <bool name="Anchored">true</bool>
+            <token name="BottomSurface">0</token>
+            <CoordinateFrame name="CFrame">
+              <X>49</X>
+              <Y>3</Y>
+              <Z>-11</Z>
+              <R00>1</R00>
+              <R01>0</R01>
+              <R02>0</R02>
+              <R10>0</R10>
+              <R11>1</R11>
+              <R12>0</R12>
+              <R20>0</R20>
+              <R21>0</R21>
+              <R22>1</R22>
+            </CoordinateFrame>
+            <bool name="CanCollide">true</bool>
+            <bool name="CanQuery">true</bool>
+            <bool name="CanTouch">false</bool>
+            <Color3uint8 name="Color3uint8">14435900</Color3uint8>
+            <token name="Material">288</token>
+            <Vector3 name="size">
+              <X>1</X>
+              <Y>6</Y>
+              <Z>1</Z>
+            </Vector3>
+            <token name="TopSurface">0</token>
+          </Properties>
+        </Item>
+      </Item>
+    </Item>
+  </Item>
+</roblox>
