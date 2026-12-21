@@ -1,7 +1,7 @@
 # Development Log
 
 ## 2026-12-21 — Stabilisasi AI & capture Pak Darto — Claude
-- Pembagian peran baru dari Richky dicatat di `COLLABORATION.md`: Claude = coding/desain/isi game, GPT = prompt/alur kerja/spesifikasi, Richky = sutradara.
+- Mengikuti pembagian peran baru dari Richky (Claude = coding/desain/isi game). Aturan resmi ada di `COLLABORATION.md` lewat PR #7.
 - Branch `feat/phase-c-capture-stability` (dari `fix/phase-c-review-1-5`): gerakan lebih mulus, tangkap lepas dari FOV, state `CAPTURE` (Pak Darto menahan posisi sampai pemain dipindah), zona aman spawn sementara 8 detik, modul murni `EnemyRules` + 21 unit test, build `PasarMalamTerakhir_FaseC.rbxlx`.
 - Cek otomatis: selene 0 error, rojo build OK, unit test 55/55, navigasi 43/43.
 - **Status: Studio playtest Not run (C16–C20).**
