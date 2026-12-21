@@ -1,3 +1,15 @@
+## 2026-12-21 — PR #5 follow-up decisions — GPT
+- Koreksi spesifikasi berdasarkan klarifikasi Richky: lampu utama baru aktif setelah 5 sekring dipasang sekaligus di panel; tidak ada lampu per zona.
+- Safe zone spawn hanya sementara setelah capture/respawn; deteksi kembali berlaku setelah safe window.
+- Movement NPC patah-patah dikaitkan Richky dengan network ownership; implementasi perlu `SetNetworkOwner(nil)` pada assembly root server-owned.
+- Capture sudah terpicu tetapi Pak Darto langsung RETURN; perlu state CAPTURE/HOLD yang menghentikan NPC, menghadap pemain, dan menahan posisi sampai urutan capture selesai; durasi di EnemyConfig.
+- Lobby pra-ronde Solo/Multiplayer + difficulty dicatat sebagai issue #6. Host/leader authority dan handoff perlu desain sebelum kode.
+- Map generator `game/tools/build_map.py` adalah sumber kebenaran: dekorasi wajib melalui generator / aset non-overwritten; dekorasi manual Studio atau JSON generated tidak durable.
+- Prop non-walkable menggunakan CanCollide=false dan CanQuery=false; prop collidable masuk build_map.py --check. Navigasi wajib 43/43 dengan ghost radius 2.0; EscapeZone tidak reachable gate closed dan reachable gate open.
+- Target awal sekitar 2.500 part dicatat sebagai budget sementara untuk divalidasi, bukan benchmark.
+- Phase D (hiding, breath-hold/recovery, input keyboard/touch) tetap wajib sebelum final atmosphere/polish.
+- Status: dokumentasi/issue diperbarui; generator, AI runtime, lobby, lighting, dan tests belum diimplementasikan.
+
 # Development Log
 
 ## 2026-12-21 — PR #5 review clarifications and map generator constraints — GPT

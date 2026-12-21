@@ -109,6 +109,16 @@ Aturan:
 - Nilai numerik final untuk speed, detection range, dan search aggression harus dituning melalui playtest; tabel ini menetapkan arah relatif, bukan angka final.
 - Mode Solo dan Co-op menggunakan pilihan difficulty yang sama; host menjadi penentu konfigurasi ronde.
 
+### Definisi generator Map Polish
+Semua dekorasi dibuat melalui `game/tools/build_map.py` (fungsi `build_decor()` per zona) atau aset/model di lokasi terpisah yang tidak ditimpa generator. Jangan edit dekorasi manual di Studio atau output JSON secara ad hoc.
+
+### Kriteria navigasi dan performa
+- Wajib lulus 43/43 titik tercapai dengan ghost radius 2.0.
+- EscapeZone tidak boleh tercapai saat gate tertutup dan harus tercapai saat gate terbuka.
+- Prop dekoratif yang tidak perlu diinjak wajib `CanCollide=false` dan `CanQuery=false`.
+- Prop dengan `CanCollide=true` harus ikut pemeriksaan navigasi.
+- Target anggaran awal sekitar 2.500 part untuk seluruh map; angka ini target perencanaan yang harus divalidasi dengan uji perangkat, bukan benchmark final.
+
 ## 5. Urutan pengembangan dan batasan
 
 - Jangan menandai fitur sebagai selesai hanya karena dokumen desain disetujui.

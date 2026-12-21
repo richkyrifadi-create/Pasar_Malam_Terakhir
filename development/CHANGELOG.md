@@ -2,6 +2,8 @@
 
 Semua perubahan penting dicatat secara kronologis.
 
+- PR #5 follow-up: generator-safe Map Polish, navigasi 43/43 + escape gate closed/open, target sementara ~2.500 part; lighting utama hanya setelah 5 fuse terpasang di panel; temporary spawn safe window; Pak Darto CAPTURE/HOLD + server network ownership; lobby pra-ronde Solo/Multiplayer+difficulty issue #6; Phase D tetap wajib. Implementasi belum dimulai.
+
 ## Unreleased
 - Klarifikasi PR #5: generator `game/tools/build_map.py` adalah sumber kebenaran Map Polish; dekorasi harus ditambahkan melalui generator/aset non-overwritten; collision dekoratif diuji agar navigasi 43/43 tetap lolos; target awal sekitar 2.500 part untuk divalidasi.
 - Lighting utama hanya menyala setelah 5 sekring terpasang di panel. Zona aman spawn sementara. Pak Darto memerlukan state CAPTURE/HOLD. Lobby pra-ronde memilih Solo/Multiplayer + difficulty. Phase D tetap milestone wajib. Implementasi belum dimulai.

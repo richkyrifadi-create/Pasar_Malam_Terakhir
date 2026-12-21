@@ -33,7 +33,13 @@ Status: [ ] Todo · [~] In progress · [x] Done
 - [ ] Breath-hold dan recovery.
 - [ ] Input keyboard/touch.
 - [ ] Uji edge cases.
+- Phase D tetap wajib sebelum final atmosphere/polish.
 - Phase D dipertahankan sebagai milestone wajib sebelum final atmosphere/polish.
+
+- [ ] (GPT) Map Polish generator implementation: tambahkan `build_decor()` di `game/tools/build_map.py`; jangan edit manual Studio/output JSON; jalankan `--check` dan buktikan 43/43 + gate closed/open; target sekitar 2.500 part masih perlu device profiling.
+- [ ] (GPT) Implementasikan lighting: lampu utama mati saat ronde dimulai; lampu utama menyala hanya setelah 5 sekring dikumpulkan dan dipasang sekaligus di panel, tidak ada aktivasi per zona/sekring.
+- [ ] (GPT) Implementasikan lobby pra-ronde (issue #6): pilihan Solo/Multiplayer + difficulty sebelum Exploring; desain otoritas leader/host dan handoff.
+- [ ] (GPT) Implementasikan Difficulty System v1 setelah lobby.
 
 ## M5/M6 — Polish & QA
 - [~] (GPT) Map Polish arah Abandoned melalui `game/tools/build_map.py` (bukan edit manual Studio/output JSON); pertahankan layout dan marker gameplay; cek `build_map.py --check` wajib 43/43 navigasi, escape gate closed/open, dan target awal sekitar 2.500 part untuk diuji performanya. Spesifikasi di `docs/GAMEPLAY_POLISH_SPEC.md`.
