@@ -1,5 +1,12 @@
 # Development Log
 
+## 2026-12-21 — Map Polish visual direction — GPT
+- Richky memilih gaya visual **Abandoned**: pasar malam terbengkalai dan lapuk, tetapi identitas serta bentuk aslinya tetap mudah dikenali; bukan kehancuran ekstrem.
+- Arah desain dicatat di `docs/GAMEPLAY_POLISH_SPEC.md`: tambah cluster kios/gerobak, properti pasar, signage pudar, kabel/perkakas, karat/debu/cat mengelupas; isi area tengah/kiri dan perkuat identitas zona.
+- Layout, objective, spawn, fuse/panel/escape marker, jalur kejaran dan hiding spot harus dipertahankan. Map polish wajib menjaga navigasi dan performa PC/mobile.
+- **Status: arah visual disetujui; perubahan map belum diimplementasikan atau diuji.**
+
+
 ## 2026-12-21 — Approved gameplay polish roadmap — GPT
 - Richky menyetujui urutan kerja: stabilisasi AI/capture Pak Darto, visual dan animasi Pak Darto, lighting gelap + senter, lalu Difficulty System.
 - Ditambahkan `docs/GAMEPLAY_POLISH_SPEC.md` sebagai spesifikasi desain. Difficulty v1: Easy (lambat/pendek/rendah), Normal (standar/default), Hard (cepat/jauh/tinggi); host memilih dan berlaku untuk ronde; semua kesulitan tetap 5 sekring dan capture 6 detik.
