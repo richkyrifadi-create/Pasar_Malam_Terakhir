@@ -40,7 +40,7 @@ Status: **menunggu review GPT dan keputusan Richky. Playtest Roblox Studio: Not 
 - Semua penolakan ditulis ke Output (`GameConfig.Debug.LogRejectedInteractions`) supaya gampang dicek saat playtest.
 
 ### Keputusan desain yang perlu dikonfirmasi
-- **Sekring disimpan sebagai stok tim, bukan dibawa per pemain.** Ini cocok untuk co-op dan belum bergantung pada konsekuensi tertangkap, yang masih belum diputuskan. Kalau nanti tertangkap berarti menjatuhkan sekring, `FuseService` perlu diubah ke mode bawa per pemain.
+- **Sekring disimpan sebagai stok tim, bukan dibawa per pemain** (disetujui Richky 2026-12-21). Ini cocok untuk co-op dan belum bergantung pada konsekuensi tertangkap, yang masih belum diputuskan. Kalau nanti tertangkap berarti menjatuhkan sekring, `FuseService` perlu diubah ke mode bawa per pemain.
 - **Match selesai kalau semua pemain yang masih di server sudah kabur.** Pemain yang keluar dari server tidak dihitung.
 - **Belum ada restart ronde otomatis.** Untuk mengulang, hentikan lalu Play lagi. Siklus ronde direncanakan untuk fase berikutnya.
 
