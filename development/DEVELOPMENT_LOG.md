@@ -1,5 +1,31 @@
 # Development Log
 
+## 2026-12-21 — PR #5 review clarifications and map generator constraints — GPT
+- Menindaklanjuti review Claude dan klarifikasi Richky: lampu utama baru menyala setelah seluruh 5 sekring dipasang di panel; tidak ada aktivasi per sekring/zona. Alur objective Phase B tidak berubah.
+- Zona aman spawn hanya sementara setelah respawn/capture. Setelah safe window habis, pemain yang masih di area spawn dapat dideteksi dan dikejar.
+- Gerakan NPC patah-patah dikonfirmasi Richky terkait network ownership; implementasi perlu mengambil alih ownership root NPC dengan `SetNetworkOwner(nil)`.
+- Capture sudah terpicu, tetapi Pak Darto langsung bergerak ke RETURN. Perbaikan perlu state `CAPTURE`/`HOLD`: NPC berhenti dan menghadap pemain selama urutan capture, lalu kembali patrol setelah hold selesai. Durasi hold berada di `EnemyConfig`.
+- Lobby pra-ronde ditambahkan sebagai task: pilih Solo/Multiplayer dan difficulty sebelum `Exploring`; definisi otoritas host dan handoff perlu dirancang, karena Roblox public server tidak menyediakan host bawaan.
+- Map generator adalah sumber kebenaran: dekorasi wajib diimplementasikan melalui `game/tools/build_map.py` atau aset terpisah yang tidak ditimpa generator. Prop non-walkable menggunakan `CanCollide=false` dan `CanQuery=false`; prop collidable wajib diuji.
+- Validasi navigasi Map Polish wajib mempertahankan 43/43 titik (ghost radius 2.0), serta EscapeZone tidak tercapai saat gerbang tertutup dan tercapai saat terbuka. Target awal anggaran sekitar 2.500 part adalah batas perencanaan, belum benchmark final.
+- Phase D (hiding, breath-hold/recovery dan input) dipertahankan sebagai milestone wajib sebelum final atmosphere/polish.
+- **Status: dokumentasi diperbarui; implementasi dan cek otomatis belum dijalankan.**
+
+
+## 2026-12-21 — Map Polish visual direction — GPT
+- Richky memilih gaya visual **Abandoned**: pasar malam terbengkalai dan lapuk, tetapi identitas serta bentuk aslinya tetap mudah dikenali; bukan kehancuran ekstrem.
+- Arah desain dicatat di `docs/GAMEPLAY_POLISH_SPEC.md`: tambah cluster kios/gerobak, properti pasar, signage pudar, kabel/perkakas, karat/debu/cat mengelupas; isi area tengah/kiri dan perkuat identitas zona.
+- Layout, objective, spawn, fuse/panel/escape marker, jalur kejaran dan hiding spot harus dipertahankan. Map polish wajib menjaga navigasi dan performa PC/mobile.
+- **Status: arah visual disetujui; perubahan map belum diimplementasikan atau diuji.**
+
+
+## 2026-12-21 — Approved gameplay polish roadmap — GPT
+- Richky menyetujui urutan kerja: stabilisasi AI/capture Pak Darto, visual dan animasi Pak Darto, lighting gelap + senter, lalu Difficulty System.
+- Ditambahkan `docs/GAMEPLAY_POLISH_SPEC.md` sebagai spesifikasi desain. Difficulty v1: Easy (lambat/pendek/rendah), Normal (standar/default), Hard (cepat/jauh/tinggi); host memilih dan berlaku untuk ronde; semua kesulitan tetap 5 sekring dan capture 6 detik.
+- Lighting: lampu utama mati saat ronde dimulai; pemain menggunakan senter saat mencari sekring; pemasangan sekring mengaktifkan rangkaian/area terkait; panel utama menyalakan pencahayaan utama. Detail rangkaian dan baterai senter belum diputuskan.
+- Temuan Studio Richky: Pak Darto belum punya wajah, movement masih patah-patah, belum ada animasi capture, dan sempat melewati pemain sebelum respawn. Ini dicatat sebagai pekerjaan, bukan dianggap selesai.
+- **Status: spesifikasi disetujui; implementasi dan tes fitur baru belum dimulai.**
+
 ## 2026-12-21 — Phase C review fixes 1–5 — GPT
 - Dibuat branch terpisah `fix/phase-c-review-1-5` dari head PR #3; branch `feat/phase-c-pak-darto` dan komentar review Richky tidak diubah.
 - CHASE kini memanggil `advancePath()` agar NPC terus melewati waypoint di antara repath.
