@@ -41,6 +41,11 @@ local function setState(nextState: AIState)
 	if state == nextState then return end
 	state = nextState
 	stateStartedAt = os.clock()
+	if nextState == "PATROL" or nextState == "RETURN" then
+		patrolTargetIndex = 0
+		patrolLastProgressAt = stateStartedAt
+		patrolLastProgressPosition = nil
+	end
 	nextRepathAt = 0
 	pathWaypoints = {}
 	pathIndex = 1
