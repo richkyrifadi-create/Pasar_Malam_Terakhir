@@ -87,10 +87,17 @@ function QueueRules.modeFor(count: number): string
 	return if count <= 1 then QueueRules.Mode.Solo else QueueRules.Mode.Coop
 end
 
-function QueueRules.join(zone: Zone, userId: number, now: number, settings: Settings): (boolean, string?)
+-- Cek tanpa mengubah zona: dipakai sebelum pemain meninggalkan zona lamanya.
+function QueueRules.canJoin(zone: Zone, userId: number, settings: Settings): (boolean, string?)
 	if zone.phase == QueueRules.ZonePhase.Launching then return false, QueueRules.Reason.Launching end
 	if indexOf(zone.members, userId) then return false, QueueRules.Reason.AlreadyQueued end
 	if #zone.members >= settings.maxPlayers then return false, QueueRules.Reason.Full end
+	return true, nil
+end
+
+function QueueRules.join(zone: Zone, userId: number, now: number, settings: Settings): (boolean, string?)
+	local allowed, reason = QueueRules.canJoin(zone, userId, settings)
+	if not allowed then return false, reason end
 	table.insert(zone.members, userId)
 	local target = now + QueueRules.countdownFor(#zone.members, settings)
 	-- Sisa waktu hanya boleh memendek.
@@ -98,6 +105,71 @@ function QueueRules.join(zone: Zone, userId: number, now: number, settings: Sett
 	zone.deadline = if current then math.min(current, target) else target
 	zone.phase = QueueRules.ZonePhase.Counting
 	return true, nil
+end
+
+QueueRules.Move = table.freeze({
+	None = "None", -- tetap seperti sekarang
+	Leave = "Leave", -- keluar dari zona lama (tidak berdiri di zona mana pun)
+	Join = "Join", -- tinggalkan zona lama (kalau ada) lalu masuk zona baru
+	RejectOut = "RejectOut", -- ditolak, belum antre di mana pun: pindah ke luar zona tujuan
+	RejectKeep = "RejectKeep", -- ditolak, tetap antre di zona lama: kembalikan ke zona lama
+})
+
+--[[
+	Rencana perpindahan untuk satu pemain dalam satu polling.
+	current = zona tempat pemain antre (atau nil), standing = zona tempat ia berdiri (atau nil).
+	Zona baru dicek DULU; slot di zona lama hanya dilepas kalau zona baru benar-benar menerima.
+]]
+function QueueRules.planMove(current: Zone?, standing: Zone?, userId: number, settings: Settings): (string, string?)
+	if standing == current then return QueueRules.Move.None, nil end
+	if standing == nil then return QueueRules.Move.Leave, nil end
+	local allowed, reason = QueueRules.canJoin(standing, userId, settings)
+	if allowed then return QueueRules.Move.Join, nil end
+	if current then return QueueRules.Move.RejectKeep, reason end
+	return QueueRules.Move.RejectOut, reason
+end
+
+-- Pesan penolakan; angka kapasitas dari pengaturan, bukan ditulis tetap.
+function QueueRules.rejectMessage(reason: string?, difficulty: string, maxPlayers: number, keptDifficulty: string?): string
+	local text
+	if reason == QueueRules.Reason.Full then
+		text = ("Antrean %s penuh (%d/%d)."):format(string.upper(difficulty), maxPlayers, maxPlayers)
+	else
+		text = ("Rombongan %s sedang berangkat."):format(string.upper(difficulty))
+	end
+	if keptDifficulty then
+		return text .. (" Kamu tetap di antrean %s."):format(string.upper(keptDifficulty))
+	end
+	return text .. " Tunggu rombongan berikutnya."
+end
+
+-- Titik keluar cadangan bila ExitPoint tidak ada, dalam koordinat lokal zona:
+-- di lantai, di depan sisi +Z zona (sama dengan posisi ExitPoint dari build_lobby.py).
+function QueueRules.fallbackExitOffset(_sizeX: number, sizeY: number, sizeZ: number, margin: number): (number, number, number)
+	return 0, -sizeY / 2 + 0.5, sizeZ / 2 + margin
+end
+
+-- Pembatas pesan: pesan yang sama ke pemain yang sama paling sering sekali per cooldown.
+export type NoticeLimiter = { [number]: { [string]: number } }
+
+function QueueRules.newNoticeLimiter(): NoticeLimiter
+	return {}
+end
+
+function QueueRules.shouldNotify(limiter: NoticeLimiter, userId: number, key: string, now: number, cooldown: number): boolean
+	local perPlayer = limiter[userId]
+	if not perPlayer then
+		perPlayer = {}
+		limiter[userId] = perPlayer
+	end
+	local last = perPlayer[key]
+	if last and now - last < cooldown then return false end
+	perPlayer[key] = now
+	return true
+end
+
+function QueueRules.forgetNotices(limiter: NoticeLimiter, userId: number)
+	limiter[userId] = nil
 end
 
 function QueueRules.leave(zone: Zone, userId: number): (boolean, string?)

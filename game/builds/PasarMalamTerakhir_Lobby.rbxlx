@@ -267,6 +267,8 @@ return deepFreeze({
 	-- Sisa waktu hanya bisa berkurang, tidak pernah bertambah.
 	CountdownByPlayers = { 30, 25, 20, 15 },
 	ZonePollInterval = 0.25, -- detik antar cek siapa yang berdiri di zona
+	RejectNoticeCooldown = 3, -- detik; pesan "penuh"/"berangkat" tidak diulang lebih cepat dari ini
+	FallbackExitMargin = 6, -- stud di depan zona bila ExitPoint tidak ditemukan
 
 	-- Place ID diisi setelah experience dipublish (Studio: 0 = teleport dilewati).
 	LobbyPlaceId = 0,
@@ -700,10 +702,17 @@ function QueueRules.modeFor(count: number): string
 	return if count <= 1 then QueueRules.Mode.Solo else QueueRules.Mode.Coop
 end
 
-function QueueRules.join(zone: Zone, userId: number, now: number, settings: Settings): (boolean, string?)
+-- Cek tanpa mengubah zona: dipakai sebelum pemain meninggalkan zona lamanya.
+function QueueRules.canJoin(zone: Zone, userId: number, settings: Settings): (boolean, string?)
 	if zone.phase == QueueRules.ZonePhase.Launching then return false, QueueRules.Reason.Launching end
 	if indexOf(zone.members, userId) then return false, QueueRules.Reason.AlreadyQueued end
 	if #zone.members >= settings.maxPlayers then return false, QueueRules.Reason.Full end
+	return true, nil
+end
+
+function QueueRules.join(zone: Zone, userId: number, now: number, settings: Settings): (boolean, string?)
+	local allowed, reason = QueueRules.canJoin(zone, userId, settings)
+	if not allowed then return false, reason end
 	table.insert(zone.members, userId)
 	local target = now + QueueRules.countdownFor(#zone.members, settings)
 	-- Sisa waktu hanya boleh memendek.
@@ -711,6 +720,71 @@ function QueueRules.join(zone: Zone, userId: number, now: number, settings: Sett
 	zone.deadline = if current then math.min(current, target) else target
 	zone.phase = QueueRules.ZonePhase.Counting
 	return true, nil
+end
+
+QueueRules.Move = table.freeze({
+	None = "None", -- tetap seperti sekarang
+	Leave = "Leave", -- keluar dari zona lama (tidak berdiri di zona mana pun)
+	Join = "Join", -- tinggalkan zona lama (kalau ada) lalu masuk zona baru
+	RejectOut = "RejectOut", -- ditolak, belum antre di mana pun: pindah ke luar zona tujuan
+	RejectKeep = "RejectKeep", -- ditolak, tetap antre di zona lama: kembalikan ke zona lama
+})
+
+--[[
+	Rencana perpindahan untuk satu pemain dalam satu polling.
+	current = zona tempat pemain antre (atau nil), standing = zona tempat ia berdiri (atau nil).
+	Zona baru dicek DULU; slot di zona lama hanya dilepas kalau zona baru benar-benar menerima.
+]]
+function QueueRules.planMove(current: Zone?, standing: Zone?, userId: number, settings: Settings): (string, string?)
+	if standing == current then return QueueRules.Move.None, nil end
+	if standing == nil then return QueueRules.Move.Leave, nil end
+	local allowed, reason = QueueRules.canJoin(standing, userId, settings)
+	if allowed then return QueueRules.Move.Join, nil end
+	if current then return QueueRules.Move.RejectKeep, reason end
+	return QueueRules.Move.RejectOut, reason
+end
+
+-- Pesan penolakan; angka kapasitas dari pengaturan, bukan ditulis tetap.
+function QueueRules.rejectMessage(reason: string?, difficulty: string, maxPlayers: number, keptDifficulty: string?): string
+	local text
+	if reason == QueueRules.Reason.Full then
+		text = ("Antrean %s penuh (%d/%d)."):format(string.upper(difficulty), maxPlayers, maxPlayers)
+	else
+		text = ("Rombongan %s sedang berangkat."):format(string.upper(difficulty))
+	end
+	if keptDifficulty then
+		return text .. (" Kamu tetap di antrean %s."):format(string.upper(keptDifficulty))
+	end
+	return text .. " Tunggu rombongan berikutnya."
+end
+
+-- Titik keluar cadangan bila ExitPoint tidak ada, dalam koordinat lokal zona:
+-- di lantai, di depan sisi +Z zona (sama dengan posisi ExitPoint dari build_lobby.py).
+function QueueRules.fallbackExitOffset(_sizeX: number, sizeY: number, sizeZ: number, margin: number): (number, number, number)
+	return 0, -sizeY / 2 + 0.5, sizeZ / 2 + margin
+end
+
+-- Pembatas pesan: pesan yang sama ke pemain yang sama paling sering sekali per cooldown.
+export type NoticeLimiter = { [number]: { [string]: number } }
+
+function QueueRules.newNoticeLimiter(): NoticeLimiter
+	return {}
+end
+
+function QueueRules.shouldNotify(limiter: NoticeLimiter, userId: number, key: string, now: number, cooldown: number): boolean
+	local perPlayer = limiter[userId]
+	if not perPlayer then
+		perPlayer = {}
+		limiter[userId] = perPlayer
+	end
+	local last = perPlayer[key]
+	if last and now - last < cooldown then return false end
+	perPlayer[key] = now
+	return true
+end
+
+function QueueRules.forgetNotices(limiter: NoticeLimiter, userId: number)
+	limiter[userId] = nil
 end
 
 function QueueRules.leave(zone: Zone, userId: number): (boolean, string?)
@@ -1448,6 +1522,7 @@ local launching = QueueRules.newLaunchTracker() -- userId yang sedang diteleport
 local noticeRemote: RemoteEvent
 local leaveRemote: RemoteEvent
 local lastLeaveRequest: { [Player]: number } = {}
+local noticeLimiter = QueueRules.newNoticeLimiter()
 
 local function notify(player: Player, text: string)
 	noticeRemote:FireClient(player, text)
@@ -1475,11 +1550,31 @@ local function zoneOf(player: Player): ZoneEntry?
 	return nil
 end
 
+-- Posisi di luar zona: ExitPoint kalau ada, kalau tidak titik cadangan di depan zona.
+local function exitPosition(entry: ZoneEntry): Vector3
+	local target = entry.exitPoint
+	if target then
+		return target.CFrame.Position
+	end
+	local size = entry.part.Size
+	local x, y, z = QueueRules.fallbackExitOffset(size.X, size.Y, size.Z, LobbyConfig.FallbackExitMargin)
+	return entry.part.CFrame:PointToWorldSpace(Vector3.new(x, y, z))
+end
+
 local function moveOut(player: Player, entry: ZoneEntry)
 	local character = player.Character
-	local target = entry.exitPoint
-	if character and target then
-		character:PivotTo(target.CFrame + Vector3.new(0, 3, 0))
+	if character then
+		character:PivotTo(CFrame.new(exitPosition(entry) + Vector3.new(0, 3, 0)))
+	end
+end
+
+-- Kembalikan pemain ke dalam zona tempat ia antre (lantai tengah zona).
+local function moveInto(player: Player, entry: ZoneEntry)
+	local character = player.Character
+	if character then
+		local size = entry.part.Size
+		local floor = entry.part.CFrame:PointToWorldSpace(Vector3.new(0, -size.Y / 2 + 0.5, 0))
+		character:PivotTo(CFrame.new(floor + Vector3.new(0, 3, 0)))
 	end
 end
 
@@ -1607,22 +1702,35 @@ local function poll()
 					end
 				end
 			end
-			if current and current ~= standingIn then
-				local ok = QueueRules.leave(current.state, player.UserId)
-				if ok then
+			local move, reason = QueueRules.planMove(
+				if current then current.state else nil,
+				if standingIn then standingIn.state else nil,
+				player.UserId,
+				SETTINGS
+			)
+			if (move == QueueRules.Move.Leave or move == QueueRules.Move.Join) and current then
+				if QueueRules.leave(current.state, player.UserId) then
 					setQueued(player, "")
 				end
 			end
-			if standingIn and standingIn ~= current then
-				local ok, reason = QueueRules.join(standingIn.state, player.UserId, now, SETTINGS)
-				if ok then
+			if move == QueueRules.Move.Join and standingIn then
+				if QueueRules.join(standingIn.state, player.UserId, now, SETTINGS) then
 					setQueued(player, standingIn.state.difficulty)
-				elseif reason == QueueRules.Reason.Full then
+				end
+			elseif (move == QueueRules.Move.RejectOut or move == QueueRules.Move.RejectKeep) and standingIn then
+				-- Zona tujuan penuh / sedang berangkat. Slot di zona lama (kalau ada) tidak dilepas.
+				local kept = if move == QueueRules.Move.RejectKeep then current else nil
+				if kept then
+					moveInto(player, kept)
+				else
 					moveOut(player, standingIn)
-					notify(player, "Antrean ini penuh (4/4). Tunggu rombongan berikutnya.")
-				elseif reason == QueueRules.Reason.Launching then
-					moveOut(player, standingIn)
-					notify(player, "Rombongan ini sedang berangkat. Tunggu sebentar.")
+				end
+				local key = (reason or "") .. ":" .. standingIn.state.difficulty
+				if QueueRules.shouldNotify(noticeLimiter, player.UserId, key, now, LobbyConfig.RejectNoticeCooldown) then
+					notify(player, QueueRules.rejectMessage(
+						reason, standingIn.state.difficulty, SETTINGS.maxPlayers,
+						if kept then kept.state.difficulty else nil
+					))
 				end
 			end
 		end
@@ -1646,6 +1754,9 @@ function QueueService:Init(_registry: { [string]: any })
 		if instance:IsA("BasePart") and QueueRules.isValidDifficulty(difficulty) then
 			local parent = instance.Parent
 			local exitPoint = parent and parent:FindFirstChild("ExitPoint")
+			if not (exitPoint and exitPoint:IsA("BasePart")) then
+				warn(("[QueueService] ExitPoint tidak ada untuk %s; memakai titik cadangan di depan zona"):format(instance:GetFullName()))
+			end
 			local entry: ZoneEntry = {
 				part = instance,
 				exitPoint = if exitPoint and exitPoint:IsA("BasePart") then exitPoint else nil,
@@ -1672,6 +1783,7 @@ function QueueService:Start()
 	Players.PlayerRemoving:Connect(function(player)
 		QueueRules.clearLaunching(launching, player.UserId)
 		lastLeaveRequest[player] = nil
+		QueueRules.forgetNotices(noticeLimiter, player.UserId)
 		local entry = zoneOf(player)
 		if entry then
 			QueueRules.leave(entry.state, player.UserId)

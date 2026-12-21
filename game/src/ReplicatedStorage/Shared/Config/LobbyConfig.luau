@@ -15,6 +15,8 @@ return deepFreeze({
 	-- Sisa waktu hanya bisa berkurang, tidak pernah bertambah.
 	CountdownByPlayers = { 30, 25, 20, 15 },
 	ZonePollInterval = 0.25, -- detik antar cek siapa yang berdiri di zona
+	RejectNoticeCooldown = 3, -- detik; pesan "penuh"/"berangkat" tidak diulang lebih cepat dari ini
+	FallbackExitMargin = 6, -- stud di depan zona bila ExitPoint tidak ditemukan
 
 	-- Place ID diisi setelah experience dipublish (Studio: 0 = teleport dilewati).
 	LobbyPlaceId = 0,

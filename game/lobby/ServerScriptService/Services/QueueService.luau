@@ -43,6 +43,7 @@ local launching = QueueRules.newLaunchTracker() -- userId yang sedang diteleport
 local noticeRemote: RemoteEvent
 local leaveRemote: RemoteEvent
 local lastLeaveRequest: { [Player]: number } = {}
+local noticeLimiter = QueueRules.newNoticeLimiter()
 
 local function notify(player: Player, text: string)
 	noticeRemote:FireClient(player, text)
@@ -70,11 +71,31 @@ local function zoneOf(player: Player): ZoneEntry?
 	return nil
 end
 
+-- Posisi di luar zona: ExitPoint kalau ada, kalau tidak titik cadangan di depan zona.
+local function exitPosition(entry: ZoneEntry): Vector3
+	local target = entry.exitPoint
+	if target then
+		return target.CFrame.Position
+	end
+	local size = entry.part.Size
+	local x, y, z = QueueRules.fallbackExitOffset(size.X, size.Y, size.Z, LobbyConfig.FallbackExitMargin)
+	return entry.part.CFrame:PointToWorldSpace(Vector3.new(x, y, z))
+end
+
 local function moveOut(player: Player, entry: ZoneEntry)
 	local character = player.Character
-	local target = entry.exitPoint
-	if character and target then
-		character:PivotTo(target.CFrame + Vector3.new(0, 3, 0))
+	if character then
+		character:PivotTo(CFrame.new(exitPosition(entry) + Vector3.new(0, 3, 0)))
+	end
+end
+
+-- Kembalikan pemain ke dalam zona tempat ia antre (lantai tengah zona).
+local function moveInto(player: Player, entry: ZoneEntry)
+	local character = player.Character
+	if character then
+		local size = entry.part.Size
+		local floor = entry.part.CFrame:PointToWorldSpace(Vector3.new(0, -size.Y / 2 + 0.5, 0))
+		character:PivotTo(CFrame.new(floor + Vector3.new(0, 3, 0)))
 	end
 end
 
@@ -202,22 +223,35 @@ local function poll()
 					end
 				end
 			end
-			if current and current ~= standingIn then
-				local ok = QueueRules.leave(current.state, player.UserId)
-				if ok then
+			local move, reason = QueueRules.planMove(
+				if current then current.state else nil,
+				if standingIn then standingIn.state else nil,
+				player.UserId,
+				SETTINGS
+			)
+			if (move == QueueRules.Move.Leave or move == QueueRules.Move.Join) and current then
+				if QueueRules.leave(current.state, player.UserId) then
 					setQueued(player, "")
 				end
 			end
-			if standingIn and standingIn ~= current then
-				local ok, reason = QueueRules.join(standingIn.state, player.UserId, now, SETTINGS)
-				if ok then
+			if move == QueueRules.Move.Join and standingIn then
+				if QueueRules.join(standingIn.state, player.UserId, now, SETTINGS) then
 					setQueued(player, standingIn.state.difficulty)
-				elseif reason == QueueRules.Reason.Full then
+				end
+			elseif (move == QueueRules.Move.RejectOut or move == QueueRules.Move.RejectKeep) and standingIn then
+				-- Zona tujuan penuh / sedang berangkat. Slot di zona lama (kalau ada) tidak dilepas.
+				local kept = if move == QueueRules.Move.RejectKeep then current else nil
+				if kept then
+					moveInto(player, kept)
+				else
 					moveOut(player, standingIn)
-					notify(player, "Antrean ini penuh (4/4). Tunggu rombongan berikutnya.")
-				elseif reason == QueueRules.Reason.Launching then
-					moveOut(player, standingIn)
-					notify(player, "Rombongan ini sedang berangkat. Tunggu sebentar.")
+				end
+				local key = (reason or "") .. ":" .. standingIn.state.difficulty
+				if QueueRules.shouldNotify(noticeLimiter, player.UserId, key, now, LobbyConfig.RejectNoticeCooldown) then
+					notify(player, QueueRules.rejectMessage(
+						reason, standingIn.state.difficulty, SETTINGS.maxPlayers,
+						if kept then kept.state.difficulty else nil
+					))
 				end
 			end
 		end
@@ -241,6 +275,9 @@ function QueueService:Init(_registry: { [string]: any })
 		if instance:IsA("BasePart") and QueueRules.isValidDifficulty(difficulty) then
 			local parent = instance.Parent
 			local exitPoint = parent and parent:FindFirstChild("ExitPoint")
+			if not (exitPoint and exitPoint:IsA("BasePart")) then
+				warn(("[QueueService] ExitPoint tidak ada untuk %s; memakai titik cadangan di depan zona"):format(instance:GetFullName()))
+			end
 			local entry: ZoneEntry = {
 				part = instance,
 				exitPoint = if exitPoint and exitPoint:IsA("BasePart") then exitPoint else nil,
@@ -267,6 +304,7 @@ function QueueService:Start()
 	Players.PlayerRemoving:Connect(function(player)
 		QueueRules.clearLaunching(launching, player.UserId)
 		lastLeaveRequest[player] = nil
+		QueueRules.forgetNotices(noticeLimiter, player.UserId)
 		local entry = zoneOf(player)
 		if entry then
 			QueueRules.leave(entry.state, player.UserId)

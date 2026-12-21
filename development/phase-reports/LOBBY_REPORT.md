@@ -46,7 +46,7 @@ Uji mutasi: kalau perhitungan ulang dihapus, 2 tes LaunchFlow gagal. Kalau guard
 ## Cek otomatis (bukan playtest)
 - selene `src` + `lobby`: 0 error.
 - rojo build kedua place: OK (`builds/PasarMalamTerakhir_Lobby.rbxlx`, `builds/PasarMalamTerakhir_FaseC.rbxlx`).
-- Unit test: QueueRules 53/53, LaunchFlow 20/20 (integrasi), QueueServiceCapacity 5/5 (simulasi), EnemyRules 21/21, ObjectiveRules 29/29, FuseSelection 5/5 (133/133).
+- Unit test: QueueRules 60/60, LaunchFlow 20/20 (integrasi), QueueServiceCapacity 13/13 (simulasi), EnemyRules 21/21, ObjectiveRules 29/29, FuseSelection 5/5 (148/148).
 - Navigasi map Game: 43/43 (tidak berubah).
 
 ## Audit kapasitas antrean (L4) — otomatis, bukan playtest
@@ -54,7 +54,15 @@ Uji mutasi: kalau perhitungan ulang dihapus, 2 tes LaunchFlow gagal. Kalau guard
 - Tes baru `tests/QueueServiceCapacity.spec.luau` (5/5): memuat `QueueService.luau` asli dengan API Roblox palsu (5 pemain, 3 zona, jam server). Mengecek: 4 pemain → 4/4 + deadline +15 dtk; pemain ke-5 ditolak, `Count` tetap 4, dipindah keluar zona, dapat pesan "penuh"; deadline dan anggota rombongan 4 orang tidak berubah; pemain ke-5 mencoba terus tetap ditolak; saat waktu habis yang berangkat tepat 4 orang tanpa pemain ke-5.
 - Tes `QueueRules` "zona penuh menolak pemain ke-5" diperkuat: deadline dan fase tidak boleh berubah saat menolak.
 - Uji mutasi (semua dikembalikan): hapus pemindahan keluar → 2 tes gagal; kapasitas 5 → 4 gagal; `>` ganti `>=` → 3 + 1 gagal; penolakan mengubah deadline → 3 + 1 gagal.
-- Catatan kecil (belum diubah, menunggu keputusan): teks pesan menulis "(4/4)" tetap, bukan dari `MaxPlayersPerZone`; kalau `ExitPoint` hilang, pemain ke-5 tetap di zona dan menerima pesan tiap 0,25 dtk (map hasil generator selalu punya `ExitPoint`); pemain yang pindah dari zona A ke zona B yang penuh kehilangan tempatnya di A; kalau dua pemain masuk bersamaan, urutan `Players:GetPlayers()` yang menentukan.
+- Catatan kecil di audit ini sudah diperbaiki atas persetujuan Richky, lihat bagian berikut.
+
+## Perbaikan temuan kapasitas (disetujui Richky 2026-12-21)
+1. **Pesan penuh mengikuti `MaxPlayersPerZone`.** Teks dibuat oleh `QueueRules.rejectMessage`, mis. "Antrean HARD penuh (4/4). Tunggu rombongan berikutnya." Kapasitas dan countdown tidak berubah.
+2. **ExitPoint hilang → titik cadangan.** Server memberi warning saat Init dan memindahkan pemain ke depan zona (`QueueRules.fallbackExitOffset`, posisi sama dengan ExitPoint dari `build_lobby.py`, jarak `FallbackExitMargin` = 6). Pesan penolakan yang sama ke pemain yang sama paling sering sekali per `RejectNoticeCooldown` (3 dtk).
+3. **Pindah dari zona A ke zona B yang penuh / sedang berangkat.** Zona B dicek dulu (`QueueRules.canJoin`, `QueueRules.planMove`). Kalau B menolak, pemain tetap antre di A, dikembalikan ke dalam zona A, countdown A tidak berubah, dan pesannya "… Kamu tetap di antrean EASY." Kalau B menerima, perilaku lama tetap: keluar dari A lalu masuk B.
+   - Catatan: di map sekarang zona berjarak 22 stud, jadi pemain yang **berjalan** dari A ke B sudah keluar dari A di tengah jalan (perilaku L3 yang sudah PASS: keluar zona = keluar antrean). Perbaikan ini berlaku kalau pemain berpindah langsung dari A ke B dalam satu polling (mis. terdorong, lari cepat, atau zona berdekatan).
+- **Perilaku yang diketahui (tidak diubah):** kalau dua pemain masuk zona yang tinggal 1 slot pada polling yang sama, urutan `Players:GetPlayers()` yang menentukan siapa yang dapat slot.
+- Tes: `tests/LobbyHarness.luau` (dunia Roblox palsu) dipakai `QueueServiceCapacity` (13 tes, menjalankan QueueService asli) + 7 tes baru di `QueueRules`. Uji mutasi pada QueueService (semua dikembalikan): hardcode 4 → 1 gagal; tanpa titik cadangan → 2 gagal; tanpa pembatas pesan → 1 gagal; slot A dilepas dulu → 2 gagal.
 
 ## Checklist playtest Richky
 Status awal **Not run**. Hasil playtest manual Richky (2026-12-21): L1–L3 **PASS**. L4 belum bisa dites manual (laptop freeze saat Studio memuat 5 pemain); sudah diaudit otomatis, lihat "Audit kapasitas antrean (L4)".
@@ -63,7 +71,7 @@ Status awal **Not run**. Hasil playtest manual Richky (2026-12-21): L1–L3 **PA
 - [x] L1 — **PASS (Richky, Solo Hard, 1 pemain)** — Masuk zona Hard: papan menunjukkan 1/4 dan hitung mundur 30 detik. Kartu bawah menulis "Antre: HARD · Solo".
 - [x] L2 — **PASS (Richky, 2 pemain di Hard)** — Pemain kedua masuk zona yang sama: sisa waktu memendek (maks. 25), dan tampilan sama di kedua layar.
 - [x] L3 — **PASS (Richky)** — Keluar zona (jalan atau tombol "Keluar antrean"): jumlah berkurang. Zona kosong berarti hitung mundur hilang.
-- [ ] L4 — Pemain ke-5 masuk zona penuh: dipindah keluar dengan pesan "penuh". **Studio: Not run** (audit otomatis lulus, tetap perlu dicek manual).
+- [ ] L4 — Pemain ke-5 masuk zona penuh: dipindah keluar dengan pesan "Antrean … penuh (4/4)". Masuk lagi berkali-kali tidak membanjiri pesan. **Studio: Not run** (tes otomatis lulus, tetap perlu dicek manual).
 - [ ] L5 — Hitung mundur habis: muncul pesan "Teleport hanya berjalan di game yang sudah dipublish", pemain dipindah ke depan zona, dan zona kembali kosong. Tidak ada start ganda.
 - [ ] L6 — Tiga zona berjalan sendiri-sendiri, tidak saling mengganggu.
 - [ ] L7 — UI terbaca dan tombol bisa ditekan di emulator HP (Studio → Device).

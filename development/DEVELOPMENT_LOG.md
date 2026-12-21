@@ -1,5 +1,10 @@
 # Development Log
 
+## 2026-12-21 — Perbaikan 3 temuan kapasitas antrean (PR #9) — Claude
+- Disetujui Richky: pesan penuh dari `MaxPlayersPerZone`; titik keluar cadangan + pembatas pesan (3 dtk) kalau ExitPoint hilang; pindah ke zona penuh tidak melepas slot zona lama (`canJoin`/`planMove`). Urutan masuk bersamaan didokumentasikan sebagai perilaku yang diketahui.
+- Tes: harness `LobbyHarness`, QueueServiceCapacity 13, QueueRules +7. Uji mutasi menangkap keempat jenis regresi.
+- Cek otomatis: selene 0 error, rojo build Game + Lobby OK, unit test 148/148. Studio: L1–L3 PASS (sebelum perubahan ini, perlu dicek ulang singkat), L4–L8 Not run.
+
 ## 2026-12-21 — Playtest L1–L3 + audit kapasitas antrean (L4) — Claude
 - Richky: L1, L2, L3 PASS di Studio. L4 belum dites manual (laptop freeze dengan 5 pemain).
 - Audit kapasitas tanpa mengubah implementasi: tes simulasi `QueueServiceCapacity` (5) memuat QueueService asli; tes QueueRules zona penuh diperkuat (deadline/fase tetap). Uji mutasi menangkap 4 jenis bug.
