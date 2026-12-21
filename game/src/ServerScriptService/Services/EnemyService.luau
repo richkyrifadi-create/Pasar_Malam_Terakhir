@@ -361,7 +361,7 @@ function EnemyService:Init(reg: { [string]: any })
 	if existing and existing:IsA("Model") then
 		enemyModel = existing
 	else
-		enemyModel = createPlaceholderRig(folder, patrolPoints[1].CFrame + Vector3.new(0, 4.5, 0))
+		enemyModel = createPlaceholderRig(folder, patrolPoints[1].CFrame + Vector3.new(0, 3.2, 0))
 	end
 	humanoid = enemyModel:FindFirstChildOfClass("Humanoid")
 	root = enemyModel:FindFirstChild("HumanoidRootPart") :: BasePart?
