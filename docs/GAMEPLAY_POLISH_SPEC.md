@@ -6,9 +6,12 @@ Status: **Disetujui untuk perencanaan oleh Richky (2026-12-21)**. Ini adalah spe
 
 1. Stabilkan AI dan capture Pak Darto berdasarkan temuan playtest Studio.
 2. Tambahkan identitas visual dan animasi Pak Darto.
-3. Implementasikan pencahayaan gelap dan senter pemain.
-4. Implementasikan pilihan tingkat kesulitan.
-5. Lakukan pengujian multiplayer dan perangkat.
+3. Map Polish Abandoned melalui generator, dengan validasi 43/43 navigasi.
+4. Implementasikan pencahayaan gelap dan senter pemain.
+5. Buat lobby pra-ronde untuk pilihan Solo/Multiplayer dan difficulty.
+6. Implementasikan dan uji Difficulty System.
+7. Implementasikan Phase D (hiding, breath-hold dan recovery) sebelum final atmosphere/polish.
+8. Lakukan pengujian multiplayer dan perangkat.
 
 ## 1. Perbaikan AI dan capture Pak Darto
 
@@ -21,7 +24,7 @@ Temuan playtest Richky:
 Kriteria penerimaan:
 - Gerakan patroli dan pengejaran terlihat berkesinambungan dan tidak sering berhenti tanpa alasan.
 - Interaksi capture terpicu secara konsisten ketika NPC mencapai jarak tangkap yang ditentukan; NPC tidak sekadar melewati pemain.
-- Urutan capture memberi feedback yang jelas, lalu pemain tidak dapat bergerak selama 6 detik, dipindahkan ke area awal, dan mendapat perlindungan 3 detik.
+- Urutan capture memberi feedback yang jelas: Pak Darto berhenti di depan pemain, menghadap pemain, dan menahan posisi dalam state `CAPTURE`/`HOLD` selama animasi/urutan capture. Durasi hold dikonfigurasi di `EnemyConfig`. Setelah urutan selesai, pemain menyelesaikan knockout 6 detik, dipindahkan ke area awal, dan mendapat perlindungan 3 detik. Perlindungan spawn hanya berlaku sementara setelah respawn/capture; setelah safe window habis, pemain di area spawn dapat dideteksi dan dikejar kembali.
 - Stok sekring tim tidak berkurang saat pemain tertangkap.
 - Model final Pak Darto memiliki wajah/identitas visual dan animasi idle, berjalan, berlari, serta menangkap.
 - Semua kriteria fisik dan animasi wajib diuji langsung di Roblox Studio.
@@ -31,11 +34,11 @@ Kriteria penerimaan:
 Visi yang disetujui:
 - Saat ronde dimulai, lampu utama pasar malam dalam keadaan mati.
 - Saat mencari lima sekring, pemain mengandalkan senter.
-- Pemasangan sekring mengaktifkan pencahayaan yang terhubung dengan rangkaian/area tersebut.
+- Sekring tetap dikumpulkan sebagai stok tim dan dipasang sekaligus di panel sesuai objective loop Phase B.
+- **Tidak ada aktivasi lampu per sekring atau per zona.**
 - Setelah panel utama berhasil diaktifkan, pencahayaan utama pasar malam menyala dan gerbang keluar terbuka sesuai objective loop yang sudah ada.
 
 Catatan desain yang belum diputuskan:
-- Pembagian rangkaian listrik dan lampu per zona.
 - Apakah senter memakai baterai atau memiliki batas penggunaan.
 - Intensitas, warna, jangkauan, dan performa efek cahaya pada perangkat mobile.
 
@@ -61,6 +64,10 @@ Pasar malam terlihat sudah lama ditinggalkan setelah tragedi, tetapi bentuk dan 
 - Detail harus mendukung cerita bahwa tempat ini pernah ramai dan kini terbengkalai; hindari dekorasi acak yang tidak punya konteks.
 
 ### Batasan teknis
+- Map dibangun otomatis oleh `game/tools/build_map.py`. Semua dekorasi baru wajib ditambahkan melalui generator (misalnya fungsi `build_decor()` per zona yang menulis ke `src/Workspace/Map/Decor`) atau model dekorasi terpisah di lokasi yang secara eksplisit tidak ditimpa generator. Jangan menambahkan dekorasi manual di Studio atau mengedit output JSON generator secara ad hoc.
+- Prop dekoratif yang tidak perlu diinjak harus `CanCollide = false` dan `CanQuery = false` agar tidak mengganggu pathfinding dan raycast LOS Pak Darto.
+- Prop dengan `CanCollide = true` wajib masuk pemeriksaan `build_map.py --check`; kriteria navigasi minimum tetap 43/43 titik tercapai (radius hantu 2.0). `EscapeZone` harus tidak tercapai saat gerbang tertutup dan tercapai saat gerbang terbuka.
+- Anggaran awal sementara: target sekitar 2.500 part untuk seluruh map (map saat ini sekitar 520 part menurut review). Ini batas perencanaan, bukan hasil benchmark; sesuaikan setelah uji perangkat.
 - Prioritaskan aset modular/reusable dan pengelompokan dekorasi.
 - Jaga collision sederhana pada prop dekoratif yang tidak perlu diinjak.
 - Batasi lampu realtime, shadow, part transparan, dan efek berat untuk menjaga performa PC/mobile.
@@ -74,7 +81,15 @@ Pasar malam terlihat sudah lama ditinggalkan setelah tragedi, tetapi bentuk dan 
 - Dekorasi tidak menutupi fuse, panel, exit, atau marker gameplay.
 - Visual tetap terbaca dalam kondisi gelap dengan senter sebagai sumber cahaya utama.
 
-## 4. Difficulty System v1
+## 4. Lobby dan Difficulty System v1
+
+### Lobby / tahap pra-ronde
+- Tambahkan tahap lobby sebelum match dimulai.
+- Pemain memilih mode **Solo** atau **Multiplayer/Co-op**, serta tingkat kesulitan.
+- Pemilihan difficulty dilakukan sebelum fase `Exploring`; match baru dimulai setelah konfigurasi ronde dikunci.
+- Definisi host untuk server publik/private, aturan siapa yang berhak mengubah pilihan, dan handoff ketika host keluar perlu dirancang dalam implementasi lobby. Jangan menganggap Roblox menyediakan host bawaan.
+
+
 
 Pemilihan kesulitan dilakukan sebelum ronde dimulai. Host memilih satu kesulitan dan pilihan berlaku untuk seluruh pemain dalam ronde.
 
@@ -94,9 +109,10 @@ Aturan:
 - Nilai numerik final untuk speed, detection range, dan search aggression harus dituning melalui playtest; tabel ini menetapkan arah relatif, bukan angka final.
 - Mode Solo dan Co-op menggunakan pilihan difficulty yang sama; host menjadi penentu konfigurasi ronde.
 
-## 5. Batasan dan urutan
+## 5. Urutan pengembangan dan batasan
 
 - Jangan menandai fitur sebagai selesai hanya karena dokumen desain disetujui.
 - Jangan mengubah perilaku objective lima sekring atau syarat escape tanpa persetujuan Richky.
-- Stabilitas AI/capture menjadi prioritas sebelum lighting dan difficulty.
+- Stabilitas AI/capture menjadi prioritas sebelum Map Polish lanjutan, lighting, lobby, dan difficulty.
+- Pertahankan Phase D (hiding, breath-hold, recovery, input keyboard/touch) sebagai milestone wajib; jangan menghilangkannya dari roadmap.
 - Lakukan cek otomatis terpisah dari playtest Studio. Hanya hasil playtest Richky yang dapat dicatat sebagai Pass untuk perilaku runtime di Studio.
