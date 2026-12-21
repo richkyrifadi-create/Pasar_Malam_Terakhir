@@ -4,9 +4,9 @@
 - Dibuat branch terpisah `fix/phase-c-review-1-5` dari head PR #3; branch `feat/phase-c-pak-darto` dan komentar review Richky tidak diubah.
 - CHASE kini memanggil `advancePath()` agar NPC terus melewati waypoint di antara repath.
 - Placeholder diberi `HipHeight = 1.9` sesuai geometri kaki; rig tetap perlu diverifikasi langsung di Studio (belum mengklaim berdiri benar).
-- Titik patroli dalam radius 28 stud dari spawn dikeluarkan jika masih ada titik aman; placeholder mulai dari titik patroli terjauh dan AI mendapat jeda deteksi awal 8 detik.
+- Titik patroli dalam radius 28 stud dari spawn dikeluarkan jika masih ada titik aman; pemain di radius spawn juga tidak terdeteksi. Placeholder mulai dari titik patroli terjauh dan AI mendapat jeda deteksi awal 8 detik.
 - Teleport capture mereset escape tracker melalui `MatchService:ResetEscapeTracker(player)`, sehingga perpindahan server yang sah tidak memicu peringatan anti-teleport.
-- Titik patroli tanpa progres selama 6 detik dilewati agar NPC tidak macet permanen.
+- Titik patroli yang tidak makin dekat ke tujuan selama 6 detik dilewati agar NPC tidak macet permanen.
 - **Cek otomatis untuk branch perbaikan: Not run. Roblox Studio: Not run.** Build `.rbxlx` belum diperbarui; perlu Rojo build sebelum playtest.
  
 ## 2026-12-21 — Phase C: Pak Darto — GPT
