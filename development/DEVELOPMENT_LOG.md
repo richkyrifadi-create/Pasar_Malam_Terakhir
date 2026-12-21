@@ -1,5 +1,10 @@
 # Development Log
 
+## 2026-12-21 — Playtest L1–L3 + audit kapasitas antrean (L4) — Claude
+- Richky: L1, L2, L3 PASS di Studio. L4 belum dites manual (laptop freeze dengan 5 pemain).
+- Audit kapasitas tanpa mengubah implementasi: tes simulasi `QueueServiceCapacity` (5) memuat QueueService asli; tes QueueRules zona penuh diperkuat (deadline/fase tetap). Uji mutasi menangkap 4 jenis bug.
+- Cek otomatis: selene 0 error, rojo build Game + Lobby OK, unit test 133/133. L4 Studio: Not run.
+
 ## 2026-12-21 — Perbaikan audit GPT PR #9 (putaran 4) — Claude
 - Race disconnect selama MemoryStore save: daftar dicek ulang setelah save, simpan ulang bila berubah (maks. 3), batal kalau gagal. 6 tes integrasi baru.
 - Cek otomatis: selene 0 error, rojo build Game + Lobby OK, unit test 128/128, navigasi 43/43. Studio/published playtest L1–L13: Not run.

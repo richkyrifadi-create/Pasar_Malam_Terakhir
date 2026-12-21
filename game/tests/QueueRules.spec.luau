@@ -69,8 +69,12 @@ end)
 T.test("zona penuh menolak pemain ke-5", function()
 	local z = Q.newZone(D.Hard)
 	for id = 1, 4 do Q.join(z, id, 100, S) end
-	local ok, why = Q.join(z, 5, 100, S)
+	local deadlineBefore, phaseBefore = z.deadline, z.phase
+	local ok, why = Q.join(z, 5, 103, S)
 	T.eq(ok, false); T.eq(why, R.Full); T.eq(#z.members, 4)
+	-- Penolakan tidak boleh mengubah hitung mundur atau fase rombongan 4 orang.
+	T.eq(z.deadline, deadlineBefore); T.eq(z.phase, phaseBefore)
+	T.eq(table.find(z.members, 5), nil)
 end)
 T.test("masuk dua kali tidak menggandakan", function()
 	local z = Q.newZone(D.Hard)
