@@ -37,6 +37,9 @@ local function setState(nextState: AIState)
 	if state == nextState then return end
 	state = nextState
 	stateStartedAt = os.clock()
+	nextRepathAt = 0
+	pathWaypoints = {}
+	pathIndex = 1
 	if enemyModel then enemyModel:SetAttribute("AIState", nextState) end
 	print(("[EnemyService] Pak Darto: %s"):format(nextState))
 end
@@ -72,6 +75,7 @@ local function createPlaceholderRig(parent: Instance, spawnCFrame: CFrame): Mode
 	local rootPart = makePart(model, "HumanoidRootPart", Vector3.new(2, 2, 1), EnemyConfig.BodyColor, spawnCFrame, 1)
 	rootPart.CanQuery = false
 	local torso = makePart(model, "Torso", Vector3.new(2, 2.4, 1), EnemyConfig.ShirtColor, spawnCFrame)
+	torso.CanCollide = true
 	local head = makePart(model, "Head", Vector3.new(1.25, 1.25, 1.25), Color3.fromRGB(170, 145, 125), spawnCFrame * CFrame.new(0, 1.85, 0))
 	local leftArm = makePart(model, "Left Arm", Vector3.new(0.7, 2.1, 0.7), EnemyConfig.BodyColor, spawnCFrame * CFrame.new(-1.35, 0, 0))
 	local rightArm = makePart(model, "Right Arm", Vector3.new(0.7, 2.1, 0.7), EnemyConfig.BodyColor, spawnCFrame * CFrame.new(1.35, 0, 0))
@@ -295,6 +299,7 @@ local function updateAI()
 		hum.WalkSpeed = EnemyConfig.PatrolSpeed
 		if lastKnownPosition then
 			setDestination(lastKnownPosition)
+			advancePath()
 			if (npcRoot.Position - lastKnownPosition).Magnitude <= EnemyConfig.WaypointReachDistance
 				or os.clock() - stateStartedAt >= EnemyConfig.InvestigateTimeout then
 					setState("SEARCH")
@@ -307,11 +312,14 @@ local function updateAI()
 			setDestination(visiblePosition)
 			tryCapture()
 		elseif lastKnownPosition then
-			setState("SEARCH")
+			setState("INVESTIGATE")
 		end
 	elseif state == "SEARCH" then
 		hum.WalkSpeed = EnemyConfig.PatrolSpeed
-		if lastKnownPosition then setDestination(lastKnownPosition) end
+		if lastKnownPosition then
+			setDestination(lastKnownPosition)
+			advancePath()
+		end
 		if os.clock() - stateStartedAt >= EnemyConfig.SearchDuration then
 			target = nil
 			setState("RETURN")
@@ -321,6 +329,7 @@ local function updateAI()
 		local point = patrolPoints[patrolIndex]
 		if point then
 			setDestination(point.Position)
+			advancePath()
 			if (npcRoot.Position - point.Position).Magnitude <= EnemyConfig.WaypointReachDistance then
 				setState("PATROL")
 			end
@@ -352,7 +361,7 @@ function EnemyService:Init(reg: { [string]: any })
 	if existing and existing:IsA("Model") then
 		enemyModel = existing
 	else
-		enemyModel = createPlaceholderRig(folder, patrolPoints[1].CFrame + Vector3.new(0, 3, 0))
+		enemyModel = createPlaceholderRig(folder, patrolPoints[1].CFrame + Vector3.new(0, 4.5, 0))
 	end
 	humanoid = enemyModel:FindFirstChildOfClass("Humanoid")
 	root = enemyModel:FindFirstChild("HumanoidRootPart") :: BasePart?
