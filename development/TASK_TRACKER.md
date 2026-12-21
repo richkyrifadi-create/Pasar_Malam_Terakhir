@@ -23,11 +23,9 @@ Status: [ ] Todo · [~] In progress · [x] Done
 - [~] Uji exploit/duplikasi interaksi — unit test logika lulus (Claude); playtest Studio B5/B6 + tes exploit oleh Richky.
 
 ## M3 — Pak Darto
-- [ ] Setup NPC rig.
-- [ ] Implementasikan state machine.
-- [ ] Implementasikan sensing dan line-of-sight.
-- [ ] Implementasikan pathfinding fallback.
-- [ ] Uji semua transisi state.
+- [~] (GPT) Implementasi prototipe NPC Pak Darto, state machine, sensing LOS, pathfinding/repath fallback, dan konsekuensi tertangkap server-side.
+- [ ] (Richky) Playtest Studio: rig, patrol, deteksi, chase, pathfinding, capture, respawn, dan immunity.
+- [ ] Tuning angka AI berdasarkan hasil playtest.
 
 ## M4 — Survival
 - [ ] Hiding spot system.

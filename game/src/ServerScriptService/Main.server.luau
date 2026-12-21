@@ -1,29 +1,18 @@
 --!strict
 --[[
 	Main (Script) — satu-satunya titik masuk logika server.
-
-	Memuat setiap service di folder Services dengan urutan tetap:
-	  1. require semua module
-	  2. panggil :Init(registry) di semua service (persiapan, tanpa yield panjang)
-	  3. panggil :Start() di semua service (mulai event & loop)
-
-	Service bisa saling mengakses lewat `registry` yang dikirim ke Init,
-	misalnya registry.MatchService. Error di satu service dicatat jelas
-	di Output dan tidak menghentikan service lainnya.
+	Memuat service sesuai urutan: require → Init(registry) → Start().
 ]]
-
 local ServerScriptService = game:GetService("ServerScriptService")
-
 local ServicesFolder = ServerScriptService:WaitForChild("Services")
 
--- Urutan muat (nama mengikuti docs/TECHNICAL_ARCHITECTURE.md).
--- Fase berikutnya menambahkan: EnemyService, HidingService.
--- MatchService harus pertama: service lain memakai GameState-nya di Init.
+-- MatchService harus pertama; EnemyService memakai GameState dan PlayerStateService.
 local LOAD_ORDER = {
 	"MatchService",
 	"PlayerStateService",
 	"FuseService",
 	"PowerPanelService",
+	"EnemyService",
 }
 
 type Service = {
@@ -53,21 +42,16 @@ for _, entry in ipairs(loaded) do
 	local init = entry.service.Init
 	if init then
 		local ok, err = pcall(init, entry.service, registry)
-		if not ok then
-			warn(("[Main] %s:Init() error: %s"):format(entry.name, tostring(err)))
-		end
+		if not ok then warn(("[Main] %s:Init() error: %s"):format(entry.name, tostring(err))) end
 	end
 end
 
 for _, entry in ipairs(loaded) do
 	local start = entry.service.Start
 	if start then
-		-- task.spawn supaya Start yang punya loop tidak memblokir service lain
 		task.spawn(function()
 			local ok, err = pcall(start, entry.service)
-			if not ok then
-				warn(("[Main] %s:Start() error: %s"):format(entry.name, tostring(err)))
-			end
+			if not ok then warn(("[Main] %s:Start() error: %s"):format(entry.name, tostring(err))) end
 		end)
 	end
 end

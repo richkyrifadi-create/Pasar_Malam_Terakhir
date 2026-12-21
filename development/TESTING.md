@@ -12,15 +12,20 @@ Pisahkan status **Not run**, **Pass**, **Fail**, dan **Blocked**. Jangan tandai 
 - Panel menerima aktivasi pada 5/5.
 - Exit terkunci sebelum panel aktif dan terbuka sesudahnya.
 
-## AI tests
+## AI tests — Phase C
+- Pak Darto muncul sebagai rig dan memiliki Humanoid + HumanoidRootPart.
 - Patrol melewati waypoint.
-- Stimulus valid memicu INVESTIGATE.
-- Line-of-sight valid memicu CHASE.
-- Dinding menghalangi line-of-sight.
-- Kehilangan target memicu SEARCH.
-- SEARCH berakhir ke RETURN.
-- Path gagal tidak membuat AI macet.
+- Pemain dalam FOV/range dan LOS memicu CHASE.
+- Dinding menghalangi LOS.
+- Kehilangan LOS memicu INVESTIGATE lalu SEARCH.
+- SEARCH berakhir ke RETURN; target terlihat lagi memicu CHASE.
+- Path gagal dicoba ulang dan AI tidak macet permanen.
+- Capture membekukan pemain selama 6 detik.
+- Pemain dipindahkan ke PlayerSpawn setelah knockout.
+- Perlindungan 3 detik mencegah deteksi/tangkapan ulang.
+- Stok sekring tim tidak berkurang saat capture.
 - AI tetap responsif dengan beberapa pemain.
+- Catat kasus rig jatuh, tersangkut, atau menembus geometri.
 
 ## Survival tests
 - Pemain dapat masuk/keluar hiding spot.
@@ -41,5 +46,6 @@ Pisahkan status **Not run**, **Pass**, **Fail**, dan **Blocked**. Jangan tandai 
 ## Current test status
 | Build | Test | Status | Catatan |
 |---|---|---|---|
-| Phase A (`feat/phase-a-greybox`) | Checklist 1–11 di `phase-reports/PHASE_A_REPORT.md` | Not run | Cek otomatis lolos: parse Luau, build Rojo, simulasi navigasi 2D 43/43. |
-| Phase B (`feat/phase-b-objectives`) | Checklist B1–B18 + tes exploit di `phase-reports/PHASE_B_REPORT.md` | Not run | Cek otomatis lolos: selene 0/0, build Rojo, unit test 34/34 (`game/tests`), navigasi 2D + EscapeZone hanya tercapai saat gerbang terbuka. |
+| Phase A | Checklist 1–11 di `phase-reports/PHASE_A_REPORT.md` | Not run | Cek otomatis historis: parse Luau, build Rojo, navigasi 2D 43/43. |
+| Phase B | Checklist B1–B18 + tes exploit di `phase-reports/PHASE_B_REPORT.md` | Not run | Cek otomatis historis: selene 0/0, build Rojo, unit test 34/34, navigasi 2D. |
+| Phase C | Checklist C1–C15 di `phase-reports/PHASE_C_REPORT.md` | Not run | Implementasi AI ada di branch `feat/phase-c-pak-darto`; belum dijalankan di Roblox Studio. |
