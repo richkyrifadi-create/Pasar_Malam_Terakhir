@@ -193,6 +193,95 @@ T.test("Studio / Place ID kosong: dilewati, semua dikembalikan", function()
 	T.eq(Q.isLaunching(tr, 1), false); T.eq(zone.phase, Q.ZonePhase.Waiting)
 end)
 
+-- Audit P1: disconnect selama save() (yield)
+T.test("Coop -> Solo: 1 dari 2 disconnect selama save, konfigurasi disimpan ulang sebagai Solo", function()
+	local saves = {}
+	local w = world({ present = { 1, 2 } })
+	local origSave = w.deps.save
+	w.deps.save = function(psid, config)
+		table.insert(saves, config.mode .. ":" .. #config.members)
+		local ok = origSave(psid, config)
+		if #saves == 1 then w.present[2] = nil end -- disconnect saat SetAsync pertama
+		return ok
+	end
+	local tr = Q.newLaunchTracker()
+	local zone, plan = queued({ 1, 2 })
+	local r = F.run(w.deps, zone, plan, tr)
+	T.eq(r.outcome, O.Teleported)
+	T.eq(table.concat(saves, ","), "Coop:2,Solo:1")
+	-- tersimpan == TeleportData == yang dikirim
+	T.eq(w.saved.config.mode, "Solo"); T.eq(#w.saved.config.members, 1)
+	T.eq(w.teleportData.mode, "Solo"); T.eq(#w.teleported, 1); T.eq(w.teleported[1], 1)
+	T.eq(Q.isLaunching(tr, 2), false)
+end)
+T.test("semua disconnect selama save: batal, tidak teleport, tracker bersih", function()
+	local w = world({ present = { 1, 2 } })
+	local origSave = w.deps.save
+	w.deps.save = function(psid, config)
+		local ok = origSave(psid, config)
+		w.present[1] = nil; w.present[2] = nil
+		return ok
+	end
+	local tr = Q.newLaunchTracker()
+	local zone, plan = queued({ 1, 2 })
+	local r = F.run(w.deps, zone, plan, tr)
+	T.eq(r.outcome, O.AbortNoPlayers); T.eq(w.teleported, nil)
+	T.eq(Q.isLaunching(tr, 1), false); T.eq(Q.isLaunching(tr, 2), false)
+	T.eq(zone.phase, Q.ZonePhase.Waiting)
+end)
+T.test("simpan ulang gagal setelah disconnect: batal, pemain tersisa dipulihkan", function()
+	local calls = 0
+	local w = world({ present = { 1, 2, 3 } })
+	local origSave = w.deps.save
+	w.deps.save = function(psid, config)
+		calls += 1
+		if calls == 1 then
+			local ok = origSave(psid, config)
+			w.present[3] = nil
+			return ok
+		end
+		return false -- simpan ulang gagal
+	end
+	local tr = Q.newLaunchTracker()
+	local zone, plan = queued({ 1, 2, 3 })
+	local r = F.run(w.deps, zone, plan, tr)
+	T.eq(r.outcome, O.AbortConfigNotSaved); T.eq(w.teleported, nil)
+	T.eq(w.returned[1], F.Message.AbortConfigNotSaved); T.eq(w.returned[2], F.Message.AbortConfigNotSaved)
+	T.eq(w.returned[3], nil) -- sudah tidak di server
+	T.eq(Q.isLaunching(tr, 1), false)
+end)
+T.test("daftar terus berubah melebihi batas simpan ulang: batal (tidak teleport dengan konfigurasi basi)", function()
+	local w = world({ present = { 1, 2, 3, 4 } })
+	local origSave = w.deps.save
+	local leaving = { 4, 3, 2 }
+	w.deps.save = function(psid, config)
+		local ok = origSave(psid, config)
+		local id = table.remove(leaving, 1)
+		if id then w.present[id] = nil end
+		return ok
+	end
+	local tr = Q.newLaunchTracker()
+	local zone, plan = queued({ 1, 2, 3, 4 })
+	local r = F.run(w.deps, zone, plan, tr)
+	T.eq(r.outcome, O.AbortConfigNotSaved); T.eq(w.teleported, nil)
+	T.eq(w.returned[1], F.Message.AbortConfigNotSaved)
+end)
+T.test("daftar tidak berubah: save hanya sekali", function()
+	local count = 0
+	local w = world({ present = { 1, 2 } })
+	local origSave = w.deps.save
+	w.deps.save = function(psid, config) count += 1; return origSave(psid, config) end
+	local zone, plan = queued({ 1, 2 })
+	F.run(w.deps, zone, plan, Q.newLaunchTracker())
+	T.eq(count, 1)
+end)
+T.test("sameMembers membandingkan isi dan urutan", function()
+	T.eq(F.sameMembers({ 1, 2 }, { 1, 2 }), true)
+	T.eq(F.sameMembers({ 1, 2 }, { 1 }), false)
+	T.eq(F.sameMembers({ 1, 2 }, { 2, 1 }), false)
+	T.eq(F.sameMembers({}, {}), true)
+end)
+
 -- Review final #2: setiap keputusan punya pesan yang tepat
 T.test("pesan per keputusan batal", function()
 	local LD = Q.LaunchDecision

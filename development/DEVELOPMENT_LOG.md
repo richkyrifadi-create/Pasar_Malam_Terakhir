@@ -1,5 +1,9 @@
 # Development Log
 
+## 2026-12-21 — Perbaikan audit GPT PR #9 (putaran 4) — Claude
+- Race disconnect selama MemoryStore save: daftar dicek ulang setelah save, simpan ulang bila berubah (maks. 3), batal kalau gagal. 6 tes integrasi baru.
+- Cek otomatis: selene 0 error, rojo build Game + Lobby OK, unit test 128/128, navigasi 43/43. Studio/published playtest L1–L13: Not run.
+
 ## 2026-12-21 — Perbaikan audit GPT PR #9 (putaran 3) — Claude
 - Fallback TeleportData juga dipakai saat MemoryStore berisi data tidak valid (`selectMatchConfig`). Pesan khusus `AbortNoPlayers` (`messageFor`).
 - Cek otomatis: selene 0 error, rojo build Game + Lobby OK, unit test 122/122, navigasi 43/43. Studio playtest L1–L13: Not run (menunggu Richky).

@@ -449,6 +449,17 @@ export type Result = {
 	members: { number }, -- pemain yang benar-benar diproses pada langkah terakhir
 }
 
+-- Berapa kali konfigurasi boleh disimpan ulang karena pemain disconnect selama save.
+LaunchFlow.MaxSaveAttempts = 3
+
+function LaunchFlow.sameMembers(a: { number }, b: { number }): boolean
+	if #a ~= #b then return false end
+	for index, userId in ipairs(a) do
+		if b[index] ~= userId then return false end
+	end
+	return true
+end
+
 -- Pemain aktif + mode terbaru dari rencana awal.
 function LaunchFlow.refresh(plan: QueueRules.Launch, isPresent: (number) -> boolean): QueueRules.Launch
 	local active = {}
@@ -487,14 +498,28 @@ local function runSteps(deps: Deps, plan: QueueRules.Launch, tracker: QueueRules
 	reserved = reserved and accessCode ~= nil and privateServerId ~= nil
 
 	-- Hitung ulang SETELAH reserve (yang bisa lama karena retry) dan SEBELUM menyimpan.
+	-- save() juga bisa yield; kalau daftar berubah selama save, simpan ulang dengan daftar terbaru
+	-- supaya konfigurasi tersimpan, TeleportData, dan pemain yang dikirim selalu sama.
 	local current = LaunchFlow.refresh(plan, deps.isPresent)
 	local saved = false
-	if reserved and #current.members > 0 then
-		saved = deps.save(privateServerId :: string, {
-			difficulty = current.difficulty,
-			mode = current.mode,
-			members = current.members,
-		})
+	if reserved then
+		for _ = 1, LaunchFlow.MaxSaveAttempts do
+			if #current.members == 0 then
+				saved = false
+				break
+			end
+			saved = deps.save(privateServerId :: string, {
+				difficulty = current.difficulty,
+				mode = current.mode,
+				members = current.members,
+			})
+			if not saved then break end
+			local after = LaunchFlow.refresh(plan, deps.isPresent)
+			if LaunchFlow.sameMembers(after.members, current.members) then break end
+			-- Daftar berubah selama save: konfigurasi yang tersimpan sudah basi.
+			current = after
+			saved = false
+		end
 	end
 
 	local decision = QueueRules.decideLaunch(#current.members, reserved, saved)

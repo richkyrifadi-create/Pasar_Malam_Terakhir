@@ -37,10 +37,16 @@ Uji mutasi: kalau perhitungan ulang dihapus, 2 tes LaunchFlow gagal. Kalau guard
 1. **Fallback saat MemoryStore berisi data tidak valid:** `QueueRules.selectMatchConfig` (dipanggil langsung oleh `MatchConfigLoader.load`) membaca TeleportData bila nilai MemoryStore **nil atau tidak valid** (tanpa difficulty / difficulty tidak dikenal). MemoryStore yang valid tetap prioritas, dan TeleportData tidak dibaca sama sekali. Tes: nil + TD valid, tabel tanpa difficulty + TD valid, difficulty tidak valid + TD valid, MemoryStore valid prioritas, keduanya tidak valid → Default. Uji mutasi: kalau syarat dikembalikan ke `storeValue ~= nil`, 2 tes gagal.
 2. **Pesan AbortNoPlayers:** pesan sendiri ("Rombongan kosong; keberangkatan dibatalkan…"). `LaunchFlow.messageFor(decision)` memetakan setiap keputusan ke pesannya, dengan tes per keputusan + tes alur AbortNoPlayers.
 
+## Perbaikan audit GPT (putaran 4): disconnect selama `save()`
+- Setelah `save()` selesai, daftar pemain dicek ulang. Kalau berubah, konfigurasi **disimpan ulang** dengan daftar dan mode terbaru (maks. `LaunchFlow.MaxSaveAttempts` = 3). Teleport hanya dijalankan kalau daftar setelah save terakhir sama dengan yang tersimpan. Hasilnya: konfigurasi tersimpan = TeleportData = daftar yang dikirim.
+- Simpan ulang gagal, atau daftar terus berubah melebihi batas → teleport **dibatalkan** dan pemain yang masih di Lobby dipulihkan. Semua disconnect → `AbortNoPlayers`.
+- Tes integrasi baru (6): Coop → Solo saat save (`Coop:2,Solo:1`), semua disconnect saat save, simpan ulang gagal, daftar terus berubah, save hanya sekali kalau daftar tetap, dan `sameMembers`. Uji mutasi: tanpa simpan ulang, 4 tes gagal.
+- Sisa celah yang tidak bisa ditutup dari Lobby: pemain disconnect **selama** `TeleportAsync` sendiri. Server Game tetap memakai level yang benar, dan `members` tersimpan menunjukkan siapa yang diharapkan datang.
+
 ## Cek otomatis (bukan playtest)
 - selene `src` + `lobby`: 0 error.
 - rojo build kedua place: OK (`builds/PasarMalamTerakhir_Lobby.rbxlx`, `builds/PasarMalamTerakhir_FaseC.rbxlx`).
-- Unit test: QueueRules 53/53, LaunchFlow 14/14 (integrasi), EnemyRules 21/21, ObjectiveRules 29/29, FuseSelection 5/5 (122/122).
+- Unit test: QueueRules 53/53, LaunchFlow 20/20 (integrasi), EnemyRules 21/21, ObjectiveRules 29/29, FuseSelection 5/5 (128/128).
 - Navigasi map Game: 43/43 (tidak berubah).
 
 ## Checklist playtest Richky
