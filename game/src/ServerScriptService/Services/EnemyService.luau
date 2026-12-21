@@ -162,6 +162,10 @@ local function canSee(player: Player): (boolean, BasePart?)
 	local offset = targetRoot.Position - enemyRoot.Position
 	local distance = offset.Magnitude
 	if distance > EnemyConfig.DetectionRange or distance < 0.01 then return false, nil end
+	-- Area respawn tetap aman walau protection timer sudah selesai; pemain harus keluar dari radius ini.
+	if (targetRoot.Position - getSpawnCFrame().Position).Magnitude <= EnemyConfig.SpawnSafeRadius then
+		return false, nil
+	end
 	local forward = enemyRoot.CFrame.LookVector
 	local dot = math.clamp(forward:Dot(offset.Unit), -1, 1)
 	local angle = math.deg(math.acos(dot))
@@ -425,7 +429,7 @@ function EnemyService:Init(reg: { [string]: any })
 
 	-- Hindari waypoint di sekitar spawn agar patroli tidak berkemah di titik respawn.
 	local spawnPosition = getSpawnCFrame().Position
-	local safePoints = {}
+	local safePoints: { BasePart } = {}
 	for _, point in ipairs(patrolPoints) do
 		if (point.Position - spawnPosition).Magnitude > EnemyConfig.SpawnSafeRadius then
 			table.insert(safePoints, point)
