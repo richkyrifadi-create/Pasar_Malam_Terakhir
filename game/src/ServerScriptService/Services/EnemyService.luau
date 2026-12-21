@@ -35,7 +35,7 @@ local registry: { [string]: any } = {}
 local detectionEnabledAt = 0
 local patrolTargetIndex = 0
 local patrolLastProgressAt = 0
-local patrolLastProgressPosition: Vector3? = nil
+local patrolBestDistance = math.huge
 
 local function setState(nextState: AIState)
 	if state == nextState then return end
@@ -44,7 +44,7 @@ local function setState(nextState: AIState)
 	if nextState == "PATROL" or nextState == "RETURN" then
 		patrolTargetIndex = 0
 		patrolLastProgressAt = stateStartedAt
-		patrolLastProgressPosition = nil
+		patrolBestDistance = math.huge
 	end
 	nextRepathAt = 0
 	pathWaypoints = {}
@@ -248,18 +248,18 @@ local function trackPatrolProgress(npcRoot: BasePart): boolean
 	if patrolTargetIndex ~= patrolIndex then
 		patrolTargetIndex = patrolIndex
 		patrolLastProgressAt = now
-		patrolLastProgressPosition = npcRoot.Position
+		patrolBestDistance = (npcRoot.Position - point.Position).Magnitude
 	end
-	local previousPosition = patrolLastProgressPosition
-	if previousPosition and (npcRoot.Position - previousPosition).Magnitude >= EnemyConfig.PatrolProgressDistance then
+	local currentDistance = (npcRoot.Position - point.Position).Magnitude
+	if currentDistance <= patrolBestDistance - EnemyConfig.PatrolProgressDistance then
 		patrolLastProgressAt = now
-		patrolLastProgressPosition = npcRoot.Position
+		patrolBestDistance = currentDistance
 	end
 	if now - patrolLastProgressAt >= EnemyConfig.PatrolStuckTimeout then
 		warn(("[EnemyService] Patrol point %s tidak tercapai; lanjut ke titik berikutnya"):format(point.Name))
 		patrolIndex = patrolIndex % #patrolPoints + 1
 		patrolTargetIndex = 0
-		patrolLastProgressPosition = nil
+		patrolBestDistance = math.huge
 		pathWaypoints = {}
 		pathIndex = 1
 		nextRepathAt = 0
