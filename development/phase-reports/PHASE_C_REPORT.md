@@ -1,7 +1,8 @@
 # Phase C Report — Pak Darto AI
 
-**Branch:** `feat/phase-c-pak-darto`  
-**Status:** Implementasi prototipe awal; menunggu review dan playtest Richky.  
+**Implementasi awal:** `feat/phase-c-pak-darto`  
+**Perbaikan review 1–5:** `fix/phase-c-review-1-5` (PR terpisah, belum digabung ke PR #3).  
+**Status:** Perbaikan kode diajukan; menunggu cek otomatis dan review ulang.  
 **Roblox Studio:** **Not run**.
 
 ## Implementasi
@@ -39,8 +40,16 @@ Semua status awal **Not run**:
 - [ ] C14 — Stok sekring tim tetap sama setelah tertangkap.
 - [ ] C15 — Tes multiplayer 2–4 pemain: AI memilih target terdekat yang terlihat dan tidak mengunci pemain protected.
 
+## Perbaikan review 1–5 pada branch terpisah
+- CHASE melanjutkan waypoint setiap tick, tidak hanya ketika repath.
+- Placeholder memakai `HipHeight = 1.9`; konfigurasi rig masih harus dibuktikan di Studio (C1/C2).
+- Patrol point di radius 28 stud dari spawn dikeluarkan bila tersedia titik lain; pemain dalam radius spawn tidak dideteksi; placeholder mulai dari patrol point terjauh; deteksi ditunda 8 detik setelah AI mulai.
+- Capture teleport mereset baseline escape tracker melalui MatchService.
+- Patrol point yang tidak makin dekat ke tujuan selama 6 detik dilewati.
+- Build `.rbxlx` belum dibuat ulang dari source terbaru. Jangan playtest file build lama; jalankan Rojo build terlebih dahulu.
+
 ## Batasan / risiko yang perlu diperhatikan
 - Rig runtime adalah placeholder blocky, belum rig animasi R6/R15 final.
 - Fallback MoveTo adalah fallback sederhana; pathfinding dan geometri map perlu diuji langsung.
 - Sistem hearing/noise, hiding, animasi, dan telegraph audio/visual belum dibuat.
-- Belum ada hasil parse/lint/build/test baru yang dijalankan untuk branch ini. Jangan menganggap cek Phase B sebagai bukti Phase C.
+- Belum ada hasil parse/lint/build/test baru yang dijalankan untuk branch perbaikan ini. Jangan menganggap cek Phase B atau review statis sebagai bukti tes branch terbaru.
