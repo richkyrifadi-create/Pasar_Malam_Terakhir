@@ -692,6 +692,23 @@ def build_escape_zone():
                 transparency=0.7, collide=False, query=False, walk_block=False, tags=["EscapeZone"])
 
 
+# Jalur gerbang yang wajib dilewati sebelum masuk EscapeZone (anti-teleport, review GPT PR #2)
+GATE_PASSAGE = {"center": (0, 4, 129), "size": (20, 8, 12)}
+# Area dalam pagar pasar
+MARKET_BOUNDS = {"center": (0, 10, 0), "size": (2 * HALF_X - 2, 30, 2 * HALF_Z - 2)}
+
+
+def build_escape_helpers():
+    out = []
+    for name, data, tag, color in (("EscapeGatePassage", GATE_PASSAGE, "EscapeGatePassage", (255, 200, 60)),
+                                   ("MarketBounds", MARKET_BOUNDS, "MarketBounds", (80, 160, 255))):
+        cx, cy, cz = data["center"]
+        out.append(part(name, list(data["size"]), [cx, cy, cz], color, material="ForceField",
+                        transparency=0.85 if name != "MarketBounds" else 0.97,
+                        collide=False, query=False, walk_block=False, tags=[tag]))
+    return out
+
+
 def build_spawn():
     return part("PlayerSpawn", [12, 1, 6], list(SPAWN_POS), C["spawn"], material="Concrete", walk_block=False)
 
@@ -724,7 +741,7 @@ def build_all():
     fuses, patrol = build_markers()
     spawn = spawn_location_json()
     write("Map", map_folder)
-    write("Objectives", folder("Objectives", [panel, build_escape_zone()]))
+    write("Objectives", folder("Objectives", [panel, build_escape_zone()] + build_escape_helpers()))
     write("HidingSpots", hiding)
     write("FuseSpawns", fuses)
     write("Enemy", folder("Enemy", [patrol]))
@@ -875,7 +892,7 @@ def check_and_render(png_path):
     fig, ax = plt.subplots(figsize=(13, 11.5), dpi=110)
     ax.set_facecolor((0.2, 0.2, 0.19))
     for p, h in polys:
-        if p["transparency"] >= 1:
+        if p["transparency"] >= 1 or p["name"] == "MarketBounds":
             continue
         top = max(c[1] for c in corners(p))
         col = tuple(v / 255 for v in p["color"])

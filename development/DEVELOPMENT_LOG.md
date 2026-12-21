@@ -1,5 +1,11 @@
 # Development Log
 
+## 2026-12-21 — Phase B: perbaikan review GPT — Claude
+- Temuan GPT (PR #2): anti-teleport escape bisa dilewati karena sampel yang ditolak tetap jadi baseline.
+- Perbaikan: `ObjectiveRules.stepEscapeTracker`. Sampel ditolak tidak jadi baseline, selang waktu dibatasi, dan pemain wajib terlihat di pasar → `EscapeGatePassage` → `EscapeZone`. Penolakan berulang mereset progres. Map: `Objectives/EscapeGatePassage`, `Objectives/MarketBounds`.
+- Tes: 9 tes baru termasuk skenario GPT (normal → teleport ditolak → tetap di zona → belum kabur). ObjectiveRules 29/29, FuseSelection 5/5. Uji mutasi: perilaku lama membuat 3 tes gagal. selene 0/0, rojo build OK.
+- Rekomendasi GPT: sekring tetap stok tim (menunggu konfirmasi Richky). Studio playtest: Not run.
+
 ## 2026-12-20 — Phase B (Objective Loop) — Claude
 - Branch `feat/phase-b-objectives` (PR #2). Build: `game/builds/PasarMalamTerakhir_FaseB.rbxlx`.
 - Baru: `FuseService`, `PowerPanelService`, `ObjectiveRules` + `FuseSelection` (logika murni), `FuseConfig`, `PowerPanelConfig`, `AudioConfig`, client `ClientMain` + `HUDController` + `FeedbackController`, remote `ObjectiveFeedback` (server→client saja).

@@ -8,7 +8,8 @@
 	Alur (keputusan Richky 2026-12-20):
 	  Exploring --(panel menyala)--> PowerRestored --(semua pemain lewat gerbang)--> Completed
 	  Menyalakan panel hanya MEMBUKA gerbang. Pemain baru dianggap kabur jika
-	  server melihat karakternya di dalam EscapeZone (di luar gerbang).
+	  server melihat karakternya bergerak wajar dari dalam pasar, melewati
+	  jalur gerbang (EscapeGatePassage), lalu masuk EscapeZone.
 	  Tidak ada RemoteEvent "aku menang" dari client: kemenangan murni keputusan server.
 
 	State bersama disimpan sebagai ATRIBUT di folder ReplicatedStorage.GameState.
@@ -38,10 +39,17 @@ local mapReport: MapValidator.Report? = nil
 local feedbackRemote: RemoteEvent
 local gate: BasePart? = nil
 local escapeZone: BasePart? = nil
+local gatePassage: BasePart? = nil
+local marketBounds: BasePart? = nil
 
--- Sampel posisi terakhir per pemain untuk cek anti-teleport
-type Sample = { position: Vector3, time: number }
-local lastSample: { [Player]: Sample } = {}
+-- Pelacak pelarian per pemain (anti-teleport + wajib lewat gerbang)
+local trackers: { [Player]: ObjectiveRules.EscapeTracker } = {}
+local ESCAPE_LIMITS: ObjectiveRules.EscapeLimits = {
+	maxSpeed = EscapeCfg.MaxPlausibleSpeed,
+	margin = EscapeCfg.PlausibilityMargin,
+	maxElapsed = EscapeCfg.MaxSampleElapsed,
+	maxRejectStreak = EscapeCfg.MaxRejectStreak,
+}
 
 -- ---------------------------------------------------------------------------
 -- State bersama
@@ -159,38 +167,48 @@ local function markEscaped(player: Player)
 	checkCompletion()
 end
 
--- Satu putaran pengecekan: siapa yang berada di EscapeZone?
+local function inside(part: BasePart, position: Vector3): boolean
+	local localPos = part.CFrame:PointToObjectSpace(position)
+	local size = part.Size
+	return ObjectiveRules.isInsideBox(localPos.X, localPos.Y, localPos.Z, size.X, size.Y, size.Z)
+end
+
+-- Satu putaran pengecekan posisi semua pemain.
+-- Pemain kabur hanya jika pelacak melihat: dalam pasar -> jalur gerbang -> EscapeZone,
+-- dengan setiap perpindahan wajar (lihat ObjectiveRules.stepEscapeTracker).
 local function escapeTick()
-	local zone = escapeZone
-	if not zone or gameState:GetAttribute("GateOpen") ~= true then
+	local zone, passage, market = escapeZone, gatePassage, marketBounds
+	if not zone or not passage or not market then
 		return
 	end
+	local gateOpen = gameState:GetAttribute("GateOpen") == true
 	local now = os.clock()
 	for _, player in ipairs(Players:GetPlayers()) do
 		local root = CharacterUtil.getAliveRoot(player)
 		if root and player:GetAttribute("Escaped") ~= true then
 			local position = root.Position
-			-- Anti-teleport: lompatan posisi yang mustahil diabaikan untuk tick ini
-			local previous = lastSample[player]
-			local plausible = true
-			if previous then
-				plausible = ObjectiveRules.isPlausibleMove(
-					(position - previous.position).Magnitude,
-					now - previous.time,
-					EscapeCfg.MaxPlausibleSpeed,
-					EscapeCfg.PlausibilityMargin
-				)
+			local tracker = trackers[player]
+			if not tracker then
+				tracker = ObjectiveRules.newEscapeTracker()
+				trackers[player] = tracker
 			end
-			lastSample[player] = { position = position, time = now }
+			local result = ObjectiveRules.stepEscapeTracker(tracker, {
+				x = position.X,
+				y = position.Y,
+				z = position.Z,
+				t = now,
+				inMarket = inside(market, position),
+				-- jalur gerbang hanya dihitung setelah gerbang benar-benar terbuka
+				inGate = gateOpen and inside(passage, position),
+				inZone = inside(zone, position),
+			}, ESCAPE_LIMITS)
 
-			if not plausible then
+			if result == ObjectiveRules.EscapeStep.Escaped then
+				markEscaped(player)
+			elseif result == ObjectiveRules.EscapeStep.Rejected then
 				warn(("[MatchService] Perpindahan tidak wajar dari %s diabaikan"):format(player.Name))
-			else
-				local localPos = zone.CFrame:PointToObjectSpace(position)
-				local size = zone.Size
-				if ObjectiveRules.isInsideBox(localPos.X, localPos.Y, localPos.Z, size.X, size.Y, size.Z) then
-					markEscaped(player)
-				end
+			elseif result == ObjectiveRules.EscapeStep.Rebaselined then
+				warn(("[MatchService] Posisi %s diatur ulang; progres pelarian direset"):format(player.Name))
 			end
 		end
 	end
@@ -251,6 +269,11 @@ function MatchService:Init(_registry: { [string]: any })
 
 	gate = findTagged(GameConfig.Tags.MainGate)
 	escapeZone = findTagged(GameConfig.Tags.EscapeZone)
+	gatePassage = findTagged(GameConfig.Tags.EscapeGatePassage)
+	marketBounds = findTagged(GameConfig.Tags.MarketBounds)
+	if not escapeZone or not gatePassage or not marketBounds then
+		warn("[MatchService] EscapeZone / EscapeGatePassage / MarketBounds hilang: pelarian tidak bisa dideteksi")
+	end
 	if gate then
 		gate:SetAttribute("Locked", true)
 	end
@@ -260,7 +283,8 @@ function MatchService:Start()
 	-- Respawn memindahkan karakter jauh: buang sampel lama supaya tidak dianggap teleport
 	local function watchPlayer(player: Player)
 		player.CharacterAdded:Connect(function()
-			lastSample[player] = nil
+			-- karakter baru muncul di spawn: mulai pelacakan dari awal
+			trackers[player] = nil
 		end)
 	end
 	Players.PlayerAdded:Connect(function(player: Player)
@@ -271,7 +295,7 @@ function MatchService:Start()
 		watchPlayer(player)
 	end
 	Players.PlayerRemoving:Connect(function(player: Player)
-		lastSample[player] = nil
+		trackers[player] = nil
 		-- Tunggu pemain benar-benar keluar dari daftar sebelum menghitung ulang
 		task.defer(function()
 			updateCounts()

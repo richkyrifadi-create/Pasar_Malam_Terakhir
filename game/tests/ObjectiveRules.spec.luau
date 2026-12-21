@@ -123,4 +123,102 @@ T.test("feedbackText", function()
 	T.eq(R.feedbackText({ kind = "Unknown" }, "Budi"), nil)
 end)
 
+-- ---------------------------------------------------------------------------
+-- Pelacak pelarian (review GPT PR #2)
+-- Geometri meniru map: pasar z < 129, jalur gerbang z 123..135, EscapeZone z 134..148
+-- ---------------------------------------------------------------------------
+local LIM = { maxSpeed = 40, margin = 8, maxElapsed = 1, maxRejectStreak = 10 }
+local ES = R.EscapeStep
+local function sample(z, t, x)
+	x = x or 0
+	return {
+		x = x, y = 3, z = z, t = t,
+		inMarket = z < 129 and math.abs(x) < 149,
+		inGate = z >= 123 and z <= 135 and math.abs(x) <= 10,
+		inZone = z >= 134 and z <= 148 and math.abs(x) <= 14,
+	}
+end
+-- Jalan lurus dari z0 ke z1 dengan kecepatan v, sampel tiap dt; kembalikan hasil terakhir & waktu
+local function walk(tr, z0, z1, t0, v, dt)
+	local t, z, res = t0, z0, nil
+	while true do
+		res = R.stepEscapeTracker(tr, sample(z, t), LIM)
+		if res == ES.Escaped or z >= z1 then return res, t end
+		z = math.min(z + v * dt, z1); t += dt
+	end
+end
+
+T.test("escape sah: jalan dari spawn lewat gerbang ke zona", function()
+	local tr = R.newEscapeTracker()
+	local res = walk(tr, 116, 141, 0, 12, 0.2)
+	T.eq(res, ES.Escaped)
+end)
+T.test("escape sah juga saat lari cepat (22 stud/s)", function()
+	local tr = R.newEscapeTracker()
+	T.eq((walk(tr, 100, 141, 0, 22, 0.2)), ES.Escaped)
+end)
+T.test("GPT: normal -> teleport ke zona ditolak -> tetap di zona -> BELUM kabur", function()
+	local tr = R.newEscapeTracker()
+	T.eq(R.stepEscapeTracker(tr, sample(60, 0.0), LIM), ES.Tracking)
+	T.eq(R.stepEscapeTracker(tr, sample(62, 0.2), LIM), ES.Tracking)
+	-- teleport 78 stud dalam 0.2 detik
+	T.eq(R.stepEscapeTracker(tr, sample(140, 0.4), LIM), ES.Rejected)
+	-- diam di zona beberapa tick: baseline lama (z=62) tetap dipakai -> terus ditolak
+	for i = 1, 8 do
+		local res = R.stepEscapeTracker(tr, sample(140, 0.4 + i * 0.2), LIM)
+		T.truthy(res ~= ES.Escaped, "tick " .. i)
+	end
+	T.eq(tr.passedGate, false)
+end)
+T.test("menunggu lama tidak membuat teleport jadi wajar (maxElapsed)", function()
+	local tr = R.newEscapeTracker()
+	R.stepEscapeTracker(tr, sample(60, 0), LIM)
+	-- 9 detik kemudian, lompat 80 stud: batas = 40*1 + 8 = 48 -> ditolak
+	T.eq(R.stepEscapeTracker(tr, sample(140, 9), LIM), ES.Rejected)
+end)
+T.test("ditolak terus -> baseline ulang di zona, progres direset, tetap BELUM kabur", function()
+	local tr = R.newEscapeTracker()
+	R.stepEscapeTracker(tr, sample(60, 0), LIM)
+	local last
+	for i = 1, 10 do
+		last = R.stepEscapeTracker(tr, sample(140, i * 0.2), LIM)
+	end
+	T.eq(last, ES.Rebaselined)
+	T.eq(tr.seenInside, false); T.eq(tr.passedGate, false)
+	-- diam di zona: wajar, tapi belum pernah terlihat di pasar -> tidak kabur
+	for i = 11, 20 do
+		T.truthy(R.stepEscapeTracker(tr, sample(140, i * 0.2), LIM) ~= ES.Escaped)
+	end
+end)
+T.test("teleport ke jalur gerbang lalu jalan ke zona: ditolak (gerbang tidak terhitung)", function()
+	local tr = R.newEscapeTracker()
+	R.stepEscapeTracker(tr, sample(20, 0), LIM)
+	T.eq(R.stepEscapeTracker(tr, sample(128, 0.2), LIM), ES.Rejected)
+	T.eq(R.stepEscapeTracker(tr, sample(136, 0.4), LIM), ES.Rejected)
+	T.eq(tr.passedGate, false)
+end)
+T.test("berada di luar pagar sebelum diamati (mis. noclip) tidak langsung kabur", function()
+	local tr = R.newEscapeTracker()
+	-- sampel pertama sudah di zona
+	T.eq(R.stepEscapeTracker(tr, sample(140, 0), LIM), ES.Tracking)
+	T.eq(R.stepEscapeTracker(tr, sample(141, 0.2), LIM), ES.Tracking)
+	T.eq(tr.seenInside, false)
+end)
+T.test("lag/rubber-band di dalam pasar pulih dan tetap bisa kabur", function()
+	local tr = R.newEscapeTracker()
+	R.stepEscapeTracker(tr, sample(0, 0), LIM)
+	-- server tiba-tiba melihat pemain 60 stud jauhnya berkali-kali (rubber-band)
+	local t = 0
+	for i = 1, 10 do t += 0.2; R.stepEscapeTracker(tr, sample(60, t), LIM) end
+	T.eq(tr.hasBaseline, true); T.eq(tr.z, 60)
+	-- lanjut jalan normal ke luar gerbang
+	T.eq((walk(tr, 60, 141, t + 0.2, 12, 0.2)), ES.Escaped)
+end)
+T.test("jalan memutar di luar jalur gerbang (x jauh) tidak mengaktifkan passedGate", function()
+	local tr = R.newEscapeTracker()
+	R.stepEscapeTracker(tr, sample(120, 0, 40), LIM)
+	R.stepEscapeTracker(tr, sample(124, 0.2, 40), LIM)
+	T.eq(tr.passedGate, false)
+end)
+
 T.finish("ObjectiveRules")

@@ -87,6 +87,8 @@ local GameConfig = {
 		ElectricalPanel = "ElectricalPanel",
 		MainGate = "MainGate",
 		EscapeZone = "EscapeZone",
+		EscapeGatePassage = "EscapeGatePassage", -- jalur gerbang yang wajib dilewati
+		MarketBounds = "MarketBounds", -- area dalam pagar pasar
 		Fuse = "Fuse", -- sekring yang di-spawn saat runtime
 		FlickerLight = "FlickerLight",
 	},
@@ -101,9 +103,11 @@ local GameConfig = {
 		GateOpenDuration = 3, -- detik animasi gerbang turun ke tanah
 		GateSinkDepth = 11.5, -- seberapa dalam gerbang turun
 		CheckInterval = 0.2, -- detik antar pengecekan posisi pemain di escape trigger
-		-- Anti-teleport: kecepatan maksimal yang masih wajar (stud/detik) + toleransi
-		MaxPlausibleSpeed = 40,
-		PlausibilityMargin = 8,
+		-- Anti-teleport (lihat ObjectiveRules.stepEscapeTracker):
+		MaxPlausibleSpeed = 40, -- stud/detik; jauh di atas kecepatan lari normal
+		PlausibilityMargin = 8, -- toleransi stud per sampel
+		MaxSampleElapsed = 1, -- detik; selang lebih lama tidak menambah jarak yang diizinkan
+		MaxRejectStreak = 10, -- sampel ditolak berturut-turut sebelum baseline diatur ulang (progres direset)
 	},
 
 	Debug = {

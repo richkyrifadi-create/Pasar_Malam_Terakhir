@@ -150,11 +150,15 @@ function MapValidator.validate(): Report
 		table.insert(errors, ("Harus ada tepat 1 MainGate, ditemukan %d"):format(#gates))
 	end
 
-	-- 8. Escape trigger di luar gerbang (Fase B)
-	local escapeZones = tagged(tags.EscapeZone)
-	summary.EscapeZones = #escapeZones
-	if #escapeZones ~= 1 then
-		table.insert(errors, ("Harus ada tepat 1 EscapeZone, ditemukan %d"):format(#escapeZones))
+	-- 8. Escape trigger, jalur gerbang, dan batas pasar (Fase B)
+	for _, escapeTag in ipairs({ tags.EscapeZone, tags.EscapeGatePassage, tags.MarketBounds }) do
+		local found = tagged(escapeTag)
+		summary[escapeTag] = #found
+		if #found ~= 1 then
+			table.insert(errors, ("Harus ada tepat 1 %s, ditemukan %d"):format(escapeTag, #found))
+		elseif not found[1]:IsA("BasePart") then
+			table.insert(errors, ("%s harus berupa BasePart"):format(escapeTag))
+		end
 	end
 
 	summary.FlickerLights = #tagged(tags.FlickerLight)
@@ -170,7 +174,14 @@ end
 -- Marker titik sekring & patroli terlihat di Studio supaya gampang diatur,
 -- tapi harus tak terlihat saat dimainkan.
 function MapValidator.hideMarkers()
-	for _, tag in ipairs({ GameConfig.Tags.FuseSpawn, GameConfig.Tags.PatrolPoint, GameConfig.Tags.EscapeZone }) do
+	local markerTags = {
+		GameConfig.Tags.FuseSpawn,
+		GameConfig.Tags.PatrolPoint,
+		GameConfig.Tags.EscapeZone,
+		GameConfig.Tags.EscapeGatePassage,
+		GameConfig.Tags.MarketBounds,
+	}
+	for _, tag in ipairs(markerTags) do
 		for _, marker in ipairs(tagged(tag)) do
 			if marker:IsA("BasePart") then
 				marker.Transparency = 1

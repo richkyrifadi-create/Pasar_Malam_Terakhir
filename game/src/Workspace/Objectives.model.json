@@ -502,6 +502,118 @@
      "EscapeZone"
     ]
    }
+  },
+  {
+   "Name": "EscapeGatePassage",
+   "ClassName": "Part",
+   "Properties": {
+    "Anchored": true,
+    "Size": [
+     20,
+     8,
+     12
+    ],
+    "CFrame": {
+     "CFrame": {
+      "position": [
+       0,
+       4,
+       129
+      ],
+      "orientation": [
+       [
+        1,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        0
+       ],
+       [
+        0,
+        0,
+        1
+       ]
+      ]
+     }
+    },
+    "Color": {
+     "Color3uint8": [
+      255,
+      200,
+      60
+     ]
+    },
+    "Material": "ForceField",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CanCollide": false,
+    "CanQuery": false,
+    "CanTouch": false,
+    "CastShadow": true,
+    "Transparency": 0.85,
+    "Tags": [
+     "EscapeGatePassage"
+    ]
+   }
+  },
+  {
+   "Name": "MarketBounds",
+   "ClassName": "Part",
+   "Properties": {
+    "Anchored": true,
+    "Size": [
+     298,
+     30,
+     258
+    ],
+    "CFrame": {
+     "CFrame": {
+      "position": [
+       0,
+       10,
+       0
+      ],
+      "orientation": [
+       [
+        1,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        0
+       ],
+       [
+        0,
+        0,
+        1
+       ]
+      ]
+     }
+    },
+    "Color": {
+     "Color3uint8": [
+      80,
+      160,
+      255
+     ]
+    },
+    "Material": "ForceField",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CanCollide": false,
+    "CanQuery": false,
+    "CanTouch": false,
+    "CastShadow": true,
+    "Transparency": 0.97,
+    "Tags": [
+     "MarketBounds"
+    ]
+   }
   }
  ]
 }

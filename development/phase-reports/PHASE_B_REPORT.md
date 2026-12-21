@@ -17,7 +17,7 @@ Status: **menunggu review GPT dan keputusan Richky. Playtest Roblox Studio: Not 
 | Client | `StarterPlayerScripts/ClientMain`, `Controllers/HUDController`, `Controllers/FeedbackController` | HUD progres 0/5 dengan 5 indikator (kuning = terkumpul, hijau = terpasang), objektif saat ini, toast, banner akhir. Ada juga kilatan cahaya dan suara. |
 | Remote | `ReplicatedStorage/Remotes/ObjectiveFeedback` | Hanya **server → client** (notifikasi). Server tidak punya `OnServerEvent` sama sekali. |
 | Map | `tools/build_map.py` | Menambahkan kantong pelarian berpagar di luar gerbang (`Map/Entrance/EscapeWall*`), `Objectives/EscapeZone` (tag `EscapeZone`), dan satu lampu di luar gerbang. |
-| Tes | `game/tests/*.spec.luau`, `game/tools/luaurun` | 25 unit test untuk logika murni, plus runner Luau untuk menjalankannya. |
+| Tes | `game/tests/*.spec.luau`, `game/tools/luaurun` | 34 unit test untuk logika murni, plus runner Luau untuk menjalankannya. |
 
 ### Alur bermain
 1. Pemain muncul di depan gerbang yang terkunci. HUD menampilkan `0/5`.
@@ -33,7 +33,10 @@ Status: **menunggu review GPT dan keputusan Richky. Playtest Roblox Studio: Not 
 - Setiap ProximityPrompt divalidasi ulang di server. Server mengecek fase, karakter hidup, belum kabur, jarak (≤ 12 stud), dan cooldown. Untuk sekring juga dicek sudah diambil atau belum, untuk panel dicek jumlah sekring.
 - **Anti-duplikat:** status sekring dicatat sebelum ada yield, lalu prompt dan part langsung dihancurkan. Dua pemain yang menekan bersamaan hanya menghasilkan satu pengambilan.
 - **Aksi panel ditentukan dari state server**, bukan dari teks prompt di client.
-- **Anti-teleport (sederhana):** perpindahan > 40 stud/detik + 8 stud antar sampel diabaikan dan dicatat di Output. Respawn mereset sampel.
+- **Anti-teleport + wajib lewat gerbang** (diperbaiki setelah review GPT). Pemain baru dianggap kabur kalau server melihat urutan ini: di dalam pasar (`MarketBounds`) → jalur gerbang (`EscapeGatePassage`, hanya setelah gerbang terbuka) → `EscapeZone`. Setiap langkahnya harus berkecepatan wajar (≤ 40 stud/detik + 8 stud).
+  - Sampel yang ditolak **tidak** dijadikan baseline, dan selang waktu dibatasi 1 detik. Jadi teleport lalu diam atau menunggu lama tetap ditolak.
+  - Setelah 10 penolakan berturut-turut (misalnya lag parah), baseline diatur ulang, tapi progres jalur ikut direset.
+  - Respawn juga mereset pelacak. Logikanya ada di `ObjectiveRules.stepEscapeTracker` dan sudah dites.
 - Semua penolakan ditulis ke Output (`GameConfig.Debug.LogRejectedInteractions`) supaya gampang dicek saat playtest.
 
 ### Keputusan desain yang perlu dikonfirmasi
@@ -47,7 +50,7 @@ Status: **menunggu review GPT dan keputusan Richky. Playtest Roblox Studio: Not 
 |---|---|
 | `selene src` (parse + lint Luau) | 0 error, 0 warning |
 | `rojo build` (Rojo 7.8.1) | `builds/PasarMalamTerakhir_FaseB.rbxlx` berhasil dibuat |
-| Unit test `ObjectiveRules.spec.luau` | 20 lulus, 0 gagal |
+| Unit test `ObjectiveRules.spec.luau` | 29 lulus, 0 gagal (termasuk 9 tes pelacak pelarian. Uji mutasi: kalau perilaku lama dikembalikan, 3 tes anti-teleport gagal) |
 | Unit test `FuseSelection.spec.luau` | 5 lulus, 0 gagal (termasuk 1000 seed: selalu 5 sekring di 5 zona berbeda) |
 | Simulasi navigasi 2D (`build_map.py --check`) | 43/43 titik tercapai pemain dan Pak Darto. EscapeZone **tidak** tercapai saat gerbang tertutup, dan tercapai saat gerbang terbuka. |
 
@@ -83,6 +86,7 @@ Isi kolom hasil dengan **Pass / Fail / Blocked**. Buka **View → Output** selam
 | B15 | Mobile | Test → Device → Phone (beberapa ukuran) | Tombol prompt bisa di-tap. HUD terbaca dan tidak menutupi tombol lompat atau joystick. | Not run |
 | B16 | Suara | Ambil sekring / nyalakan panel | Ada bunyi "ping". Kalau tidak terdengar, catat (lihat bagian 5). | Not run |
 | B17 | Jalur ke escape | Sebelum panel menyala, coba keluar gerbang | Tidak bisa, gerbang solid. | Not run |
+| B18 | Teleport tidak dihitung kabur | Setelah gerbang terbuka, di Command Bar jendela **Server**: `game.Players:GetPlayers()[1].Character:PivotTo(CFrame.new(0,4,141))` | Output: `Perpindahan tidak wajar ... diabaikan`. **Tidak** ada "berhasil kabur" walau karakter berdiri di zona. Setelah ±2 detik muncul `progres pelarian direset`. | Not run |
 
 Tes exploit lanjutan (opsional): ini mensimulasikan client curang yang memicu prompt dari jauh.
 1. Stop game. Di `ReplicatedStorage/Shared/Config/FuseConfig`, ubah sementara `PromptMaxDistance = 30` (jangan ubah `ServerMaxDistance`).
@@ -91,15 +95,15 @@ Tes exploit lanjutan (opsional): ini mensimulasikan client curang yang memicu pr
 4. Kembalikan `PromptMaxDistance = 8`.
 
 ## 5. Keterbatasan & catatan jujur
-- **Belum dites di Roblox Studio.** Seluruh checklist B1–B17 masih Not run.
+- **Belum dites di Roblox Studio.** Seluruh checklist B1–B18 masih Not run.
 - **Suara:** default memakai `rbxasset://sounds/electronicpingshort.wav`, suara bawaan client Roblox yang saya yakini ada, tapi belum terverifikasi. Kalau tidak terdengar, ganti `SoundId` di `AudioConfig` dengan aset dari Creator Store. Audio atmosfer (angin, mesin, langkah) tetap dijadwalkan di Fase E.
 - **Sekring di meja loket (`FS_ENT_1`)** berada tepat di atas meja jendela. Kalau prompt sulit muncul karena line-of-sight, geser marker ±0,3 stud ke atas di `build_map.py`.
-- **Anti-teleport hanya sederhana.** Cek ini tidak bisa menahan exploit yang bergerak cepat tapi masih di bawah batas kecepatan. Untuk prototipe sudah cukup karena tidak ada remote yang bisa disalahgunakan.
+- **Batas anti-teleport.** Exploit yang bergerak di bawah 40 stud/detik melewati jalur gerbang (misalnya speed-hack ringan atau noclip pelan) masih lolos, karena secara posisi ia memang lewat gerbang. Untuk prototipe ini sudah cukup karena tidak ada remote yang bisa disalahgunakan.
 - Belum ada siklus ronde (restart) maupun kondisi kalah (subuh/tertangkap). Ini menunggu keputusan desain dan Fase C.
 - Status sembunyi dan meter napas di HUD masuk Fase D.
 
 ## 6. Perubahan di luar scope Fase A (dengan alasan)
-- **Map:** ditambah kantong pelarian dan EscapeZone (dibutuhkan escape trigger) plus satu tiang lampu. Layout dalam pasar tidak berubah.
+- **Map:** ditambah kantong pelarian, `EscapeZone`, `EscapeGatePassage`, `MarketBounds` (semua part tak terlihat saat Play), dan satu tiang lampu. Layout dalam pasar tidak berubah.
 - **`StarterGui/HUD` (folder kosong) dihapus.** HUD sekarang `ScreenGui` bernama `HUD` yang dibuat `HUDController` di PlayerGui. Dengan begitu layout responsif ada di kode dan bisa di-review.
 - **`GameConfig.Phases`** sekarang mengambil dari `ObjectiveRules.Phase` (satu sumber nama fase untuk server, client, dan tes).
 - **Build lama `PasarMalamTerakhir_FaseA.rbxlx` dihapus.** Build Fase B sudah mencakup semua isi Fase A, dan versi lama masih bisa diambil dari riwayat Git.

@@ -136,6 +136,117 @@ function ObjectiveRules.isPlausibleMove(distance: number, elapsed: number, maxSp
 	return distance <= maxSpeed * math.max(elapsed, 0) + margin
 end
 
+--[[
+	Pelacak pelarian (anti-teleport + wajib lewat gerbang).
+
+	Server mengambil sampel posisi tiap pemain secara berkala. Pemain baru
+	dianggap kabur jika server melihat urutan ini, dengan setiap langkah
+	berkecepatan wajar:
+	    di dalam pasar  ->  di jalur gerbang  ->  di EscapeZone
+
+	Aturan penting (perbaikan dari review GPT, PR #2):
+	  - Sampel yang DITOLAK (perpindahan mustahil) TIDAK menjadi baseline.
+	    Teleport ke EscapeZone lalu diam di sana tetap tidak dihitung kabur.
+	  - Selang waktu dibatasi (maxElapsed) supaya menunggu lama tidak
+	    membuat lompatan jauh menjadi "wajar".
+	  - Kalau ditolak terus-menerus (mis. lag parah / rubber-band), baseline
+	    diatur ulang ke posisi sekarang TAPI progres jalur direset, jadi
+	    pemain harus kembali melewati pasar -> gerbang -> zona.
+]]
+export type EscapeTracker = {
+	hasBaseline: boolean,
+	x: number,
+	y: number,
+	z: number,
+	t: number,
+	seenInside: boolean,
+	passedGate: boolean,
+	rejectStreak: number,
+}
+
+export type EscapeSample = {
+	x: number,
+	y: number,
+	z: number,
+	t: number,
+	inMarket: boolean,
+	inGate: boolean,
+	inZone: boolean,
+}
+
+export type EscapeLimits = {
+	maxSpeed: number,
+	margin: number,
+	maxElapsed: number,
+	maxRejectStreak: number,
+}
+
+ObjectiveRules.EscapeStep = table.freeze({
+	Tracking = "Tracking",
+	Rejected = "Rejected",
+	Rebaselined = "Rebaselined",
+	Escaped = "Escaped",
+})
+local EscapeStep = ObjectiveRules.EscapeStep
+
+function ObjectiveRules.newEscapeTracker(): EscapeTracker
+	return {
+		hasBaseline = false,
+		x = 0,
+		y = 0,
+		z = 0,
+		t = 0,
+		seenInside = false,
+		passedGate = false,
+		rejectStreak = 0,
+	}
+end
+
+local function setBaseline(tracker: EscapeTracker, sample: EscapeSample)
+	tracker.hasBaseline = true
+	tracker.x, tracker.y, tracker.z, tracker.t = sample.x, sample.y, sample.z, sample.t
+end
+
+-- Memproses satu sampel. Mengubah `tracker` dan mengembalikan hasil langkahnya.
+function ObjectiveRules.stepEscapeTracker(tracker: EscapeTracker, sample: EscapeSample, limits: EscapeLimits): string
+	if not tracker.hasBaseline then
+		setBaseline(tracker, sample)
+		tracker.seenInside = sample.inMarket
+		tracker.passedGate = false
+		tracker.rejectStreak = 0
+		return EscapeStep.Tracking
+	end
+
+	local dx, dy, dz = sample.x - tracker.x, sample.y - tracker.y, sample.z - tracker.z
+	local distance = math.sqrt(dx * dx + dy * dy + dz * dz)
+	local elapsed = math.min(sample.t - tracker.t, limits.maxElapsed)
+	if not ObjectiveRules.isPlausibleMove(distance, elapsed, limits.maxSpeed, limits.margin) then
+		tracker.rejectStreak += 1
+		if tracker.rejectStreak >= limits.maxRejectStreak then
+			setBaseline(tracker, sample)
+			tracker.seenInside = false
+			tracker.passedGate = false
+			tracker.rejectStreak = 0
+			return EscapeStep.Rebaselined
+		end
+		-- baseline TIDAK diperbarui
+		return EscapeStep.Rejected
+	end
+
+	tracker.rejectStreak = 0
+	setBaseline(tracker, sample)
+	if sample.inMarket then
+		tracker.seenInside = true
+	end
+	if tracker.seenInside and sample.inGate then
+		tracker.passedGate = true
+	end
+	if tracker.passedGate and sample.inZone then
+		return EscapeStep.Escaped
+	end
+	return EscapeStep.Tracking
+end
+
 export type EscapeSummary = { complete: boolean, escaped: number, total: number }
 
 -- Match selesai jika ada pemain dan SEMUA pemain yang masih di server sudah kabur.
