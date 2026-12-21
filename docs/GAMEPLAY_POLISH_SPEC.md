@@ -44,7 +44,37 @@ Prinsip teknis:
 - Efek senter yang bersifat lokal dapat ditangani client, tetapi tidak boleh menjadi sumber kebenaran untuk objective.
 - Batasi jumlah lampu dengan shadow dan efek berat agar tetap ramah perangkat mobile.
 
-## 3. Difficulty System v1
+## 3. Map Polish — arah visual Abandoned
+
+Status: **Gaya visual Abandoned disetujui Richky (2026-12-21).**
+
+### Arah artistik
+Pasar malam terlihat sudah lama ditinggalkan setelah tragedi, tetapi bentuk dan identitas tempatnya masih mudah dikenali. Suasana dibangun melalui kerusakan karena waktu dan kurang perawatan, bukan kehancuran ekstrem akibat bencana.
+
+### Panduan visual
+- Pertahankan layout zona, batas map, objective, spawn, jalur utama, jalur alternatif, dan marker gameplay yang sudah ada kecuali Richky menyetujui perubahan.
+- Tambahkan kepadatan secara terarah: kelompok kios/gerobak, meja-kursi plastik, loket, papan menu dan spanduk pudar, peti/kardus, sampah, kabel, perkakas, serta properti kecil yang masuk akal.
+- Variasikan siluet dan detail tiap zona agar Entrance, Food Street, Carnival/Ferris Wheel, Cart Yard, dan Maintenance dapat dikenali.
+- Gunakan material kusam, cat mengelupas, karat, debu, noda, kain robek, dan kerusakan ringan-sedang. Hindari menjadikan seluruh area reruntuhan.
+- Buat area tengah dan kiri terasa lebih terisi melalui cluster dekorasi dan landmark kecil; Food Street dan area bianglala juga perlu detail tambahan.
+- Sisakan ruang navigasi yang cukup untuk pemain, kejaran Pak Darto, akses objective, serta hiding spot Phase D. Jangan menutup jalur atau membuat prop dekorasi menjadi penghalang pathfinding yang tidak disengaja.
+- Detail harus mendukung cerita bahwa tempat ini pernah ramai dan kini terbengkalai; hindari dekorasi acak yang tidak punya konteks.
+
+### Batasan teknis
+- Prioritaskan aset modular/reusable dan pengelompokan dekorasi.
+- Jaga collision sederhana pada prop dekoratif yang tidak perlu diinjak.
+- Batasi lampu realtime, shadow, part transparan, dan efek berat untuk menjaga performa PC/mobile.
+- Jangan mengubah posisi lima FuseSpawn, ElectricalPanel, PlayerSpawn, EscapeZone, EscapeGatePassage, PatrolPoint, dan HidingSpot tanpa pemeriksaan dampak dan persetujuan.
+- Map Polish harus di-review lewat screenshot top-down dan sudut pandang pemain, lalu diuji navigasi/pathfinding di Roblox Studio.
+
+### Kriteria penerimaan
+- Tidak ada area utama yang terasa kosong tanpa alasan desain.
+- Setiap zona memiliki identitas visual yang jelas.
+- Jalur objective dan rute pengejaran tetap terbaca dan dapat dilalui.
+- Dekorasi tidak menutupi fuse, panel, exit, atau marker gameplay.
+- Visual tetap terbaca dalam kondisi gelap dengan senter sebagai sumber cahaya utama.
+
+## 4. Difficulty System v1
 
 Pemilihan kesulitan dilakukan sebelum ronde dimulai. Host memilih satu kesulitan dan pilihan berlaku untuk seluruh pemain dalam ronde.
 
@@ -64,7 +94,7 @@ Aturan:
 - Nilai numerik final untuk speed, detection range, dan search aggression harus dituning melalui playtest; tabel ini menetapkan arah relatif, bukan angka final.
 - Mode Solo dan Co-op menggunakan pilihan difficulty yang sama; host menjadi penentu konfigurasi ronde.
 
-## 4. Batasan dan urutan
+## 5. Batasan dan urutan
 
 - Jangan menandai fitur sebagai selesai hanya karena dokumen desain disetujui.
 - Jangan mengubah perilaku objective lima sekring atau syarat escape tanpa persetujuan Richky.
